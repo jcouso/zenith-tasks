@@ -77,9 +77,34 @@ export interface ViewActions {
 }
 
 /**
+ * View store actions including immediate search update.
+ */
+export interface ViewActionsExtended extends ViewActions {
+  /** Update search query immediately without debounce (for testing/programmatic use) */
+  setSearchQueryImmediate: (query: string) => void;
+}
+
+/**
  * Complete view store type combining state and actions.
  */
-export type ViewStore = ViewState & ViewActions;
+export type ViewStore = ViewState & ViewActionsExtended;
+
+/**
+ * Result type for grouped view selectors.
+ * Generic K allows for typed keys (e.g., DateString for upcoming view).
+ */
+export interface GroupedTasks<K extends string = string> {
+  /** Map of group key to tasks in that group */
+  groups: Record<K, Task[]>;
+  /** Ordered array of group keys for deterministic iteration */
+  groupOrder: K[];
+}
+
+/**
+ * View counts for sidebar badges.
+ * Provides count of tasks in each view type.
+ */
+export type ViewCounts = Record<ViewType, number>;
 
 /**
  * Input type for creating tasks via the store.

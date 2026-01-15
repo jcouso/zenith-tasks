@@ -22,8 +22,15 @@ import {
   selectAllTagsFromTasks,
   selectAllProjectsFromTasks,
   selectFilteredTasks,
+  selectTaskById,
+  selectViewCounts,
+  selectOverdueTasks,
+  createMemoizedSelector,
+  memoizedSelectViewCounts,
+  memoizedSelectFilteredTasks,
+  MAX_SEARCH_CONTENT_LENGTH,
 } from './selectors';
-import type { Task, ViewState, DateString } from './types';
+import type { Task, ViewState } from './types';
 
 // Helper to create a test task
 function createTestTask(overrides: Partial<Task> = {}): Task {
@@ -51,7 +58,7 @@ function createTestTask(overrides: Partial<Task> = {}): Task {
 
 // Helper to create a date string (YYYY-MM-DD) using local timezone
 function formatDate(date: Date): string {
-  const year = date.getFullYear();
+  const year = String(date.getFullYear());
   const month = String(date.getMonth() + 1).padStart(2, '0');
   const day = String(date.getDate()).padStart(2, '0');
   return `${year}-${month}-${day}`;
@@ -752,8 +759,8 @@ describe('selectors', () => {
       ];
 
       const result = selectTasksGroupedByProject(tasks);
-      expect(result['backend']).toHaveLength(2);
-      expect(result['frontend']).toHaveLength(1);
+      expect(result.backend).toHaveLength(2);
+      expect(result.frontend).toHaveLength(1);
       expect(result['(No Project)']).toHaveLength(1);
     });
 
@@ -761,7 +768,7 @@ describe('selectors', () => {
       const tasks = [createTestTask({ project: 'backend', status: 'archived', order: 0 })];
 
       const result = selectTasksGroupedByProject(tasks);
-      expect(result['backend']).toBeUndefined();
+      expect(result.backend).toBeUndefined();
     });
   });
 
@@ -774,8 +781,8 @@ describe('selectors', () => {
       ];
 
       const result = selectTasksGroupedByTag(tasks);
-      expect(result['work']).toHaveLength(2);
-      expect(result['urgent']).toHaveLength(1);
+      expect(result.work).toHaveLength(2);
+      expect(result.urgent).toHaveLength(1);
       expect(result['(No Tags)']).toHaveLength(1);
     });
 
@@ -783,7 +790,7 @@ describe('selectors', () => {
       const tasks = [createTestTask({ tags: ['work'], status: 'archived', order: 0 })];
 
       const result = selectTasksGroupedByTag(tasks);
-      expect(result['work']).toBeUndefined();
+      expect(result.work).toBeUndefined();
     });
   });
 
@@ -1037,6 +1044,359 @@ describe('selectors', () => {
         createViewState({ currentView: 'all', searchQuery: 'buy' })
       );
       expect(allResult).toHaveLength(3);
+    });
+  });
+
+  // ==========================================================================
+  // selectTaskById Tests
+  // ==========================================================================
+  describe('selectTaskById', () => {
+    it('should return task by ID from record', () => {
+      const task1 = createTestTask({ id: 'task-1', title: 'Task 1' });
+      const task2 = createTestTask({ id: 'task-2', title: 'Task 2' });
+      const tasks: Record<string, Task> = {
+        'task-1': task1,
+        'task-2': task2,
+      };
+
+      const result = selectTaskById(tasks, 'task-1');
+      expect(result).toBe(task1);
+      expect(result?.title).toBe('Task 1');
+    });
+
+    it('should return undefined for non-existent ID', () => {
+      const tasks: Record<string, Task> = {
+        'task-1': createTestTask({ id: 'task-1' }),
+      };
+
+      const result = selectTaskById(tasks, 'non-existent');
+      expect(result).toBeUndefined();
+    });
+
+    it('should return undefined for empty record', () => {
+      const tasks: Record<string, Task> = {};
+
+      const result = selectTaskById(tasks, 'any-id');
+      expect(result).toBeUndefined();
+    });
+  });
+
+  // ==========================================================================
+  // selectOverdueTasks Tests
+  // ==========================================================================
+  describe('selectOverdueTasks', () => {
+    it('should return only overdue tasks', () => {
+      const yesterday = getRelativeDate(-1);
+      const twoDaysAgo = getRelativeDate(-2);
+      const tomorrow = getRelativeDate(1);
+
+      const tasks = [
+        createTestTask({ dueDate: formatDate(yesterday), status: 'inbox', order: 0 }),
+        createTestTask({ dueDate: formatDate(twoDaysAgo), status: 'inbox', order: 1 }),
+        createTestTask({ dueDate: formatDate(tomorrow), status: 'inbox', order: 2 }),
+      ];
+
+      const result = selectOverdueTasks(tasks, new Date());
+      expect(result).toHaveLength(2);
+    });
+
+    it('should sort by due date ascending (oldest first)', () => {
+      const yesterday = getRelativeDate(-1);
+      const twoDaysAgo = getRelativeDate(-2);
+      const threeDaysAgo = getRelativeDate(-3);
+
+      const tasks = [
+        createTestTask({ title: 'Yesterday', dueDate: formatDate(yesterday), status: 'inbox' }),
+        createTestTask({
+          title: 'Three days ago',
+          dueDate: formatDate(threeDaysAgo),
+          status: 'inbox',
+        }),
+        createTestTask({ title: 'Two days ago', dueDate: formatDate(twoDaysAgo), status: 'inbox' }),
+      ];
+
+      const result = selectOverdueTasks(tasks, new Date());
+      expect(result[0]?.title).toBe('Three days ago');
+      expect(result[1]?.title).toBe('Two days ago');
+      expect(result[2]?.title).toBe('Yesterday');
+    });
+
+    it('should exclude done tasks', () => {
+      const yesterday = getRelativeDate(-1);
+      const tasks = [
+        createTestTask({
+          dueDate: formatDate(yesterday),
+          status: 'done',
+          completedAt: new Date().toISOString(),
+        }),
+      ];
+
+      const result = selectOverdueTasks(tasks, new Date());
+      expect(result).toHaveLength(0);
+    });
+
+    it('should exclude archived tasks', () => {
+      const yesterday = getRelativeDate(-1);
+      const tasks = [createTestTask({ dueDate: formatDate(yesterday), status: 'archived' })];
+
+      const result = selectOverdueTasks(tasks, new Date());
+      expect(result).toHaveLength(0);
+    });
+  });
+
+  // ==========================================================================
+  // selectViewCounts Tests
+  // ==========================================================================
+  describe('selectViewCounts', () => {
+    it('should count inbox tasks', () => {
+      const tasks = [
+        createTestTask({ status: 'inbox' }),
+        createTestTask({ status: 'inbox' }),
+        createTestTask({ status: 'today' }),
+      ];
+
+      const counts = selectViewCounts(tasks);
+      expect(counts.inbox).toBe(2);
+    });
+
+    it('should count today tasks including status, due today, and overdue', () => {
+      const today = new Date();
+      const yesterday = getRelativeDate(-1);
+
+      const tasks = [
+        createTestTask({ status: 'today' }),
+        createTestTask({ status: 'inbox', dueDate: formatDate(today) }),
+        createTestTask({ status: 'inbox', dueDate: formatDate(yesterday) }), // overdue
+        createTestTask({ status: 'inbox' }), // no due date
+      ];
+
+      const counts = selectViewCounts(tasks, today);
+      expect(counts.today).toBe(3);
+    });
+
+    it('should count upcoming tasks with due dates in next 7 days', () => {
+      const threeDays = getRelativeDate(3);
+      const fiveDays = getRelativeDate(5);
+      const tenDays = getRelativeDate(10);
+
+      const tasks = [
+        createTestTask({ status: 'inbox', dueDate: formatDate(threeDays) }),
+        createTestTask({ status: 'inbox', dueDate: formatDate(fiveDays) }),
+        createTestTask({ status: 'inbox', dueDate: formatDate(tenDays) }), // outside range
+      ];
+
+      const counts = selectViewCounts(tasks);
+      expect(counts.upcoming).toBe(2);
+    });
+
+    it('should count someday tasks', () => {
+      const tasks = [
+        createTestTask({ status: 'someday' }),
+        createTestTask({ status: 'someday' }),
+        createTestTask({ status: 'inbox' }),
+      ];
+
+      const counts = selectViewCounts(tasks);
+      expect(counts.someday).toBe(2);
+    });
+
+    it('should count completed tasks from last 30 days', () => {
+      const now = new Date();
+      const fifteenDaysAgo = new Date(now);
+      fifteenDaysAgo.setDate(fifteenDaysAgo.getDate() - 15);
+      const fortyDaysAgo = new Date(now);
+      fortyDaysAgo.setDate(fortyDaysAgo.getDate() - 40);
+
+      const tasks = [
+        createTestTask({ status: 'done', completedAt: now.toISOString() }),
+        createTestTask({ status: 'done', completedAt: fifteenDaysAgo.toISOString() }),
+        createTestTask({ status: 'done', completedAt: fortyDaysAgo.toISOString() }), // too old
+      ];
+
+      const counts = selectViewCounts(tasks, now);
+      expect(counts.completed).toBe(2);
+    });
+
+    it('should count all non-archived tasks', () => {
+      const tasks = [
+        createTestTask({ status: 'inbox' }),
+        createTestTask({ status: 'today' }),
+        createTestTask({ status: 'done', completedAt: new Date().toISOString() }),
+        createTestTask({ status: 'archived' }), // excluded
+      ];
+
+      const counts = selectViewCounts(tasks);
+      expect(counts.all).toBe(3);
+    });
+
+    it('should set projects and tags counts equal to all', () => {
+      const tasks = [
+        createTestTask({ status: 'inbox' }),
+        createTestTask({ status: 'today' }),
+        createTestTask({ status: 'archived' }), // excluded
+      ];
+
+      const counts = selectViewCounts(tasks);
+      expect(counts.projects).toBe(counts.all);
+      expect(counts.tags).toBe(counts.all);
+      expect(counts.projects).toBe(2);
+    });
+
+    it('should return all zeros for empty array', () => {
+      const counts = selectViewCounts([]);
+      expect(counts.inbox).toBe(0);
+      expect(counts.today).toBe(0);
+      expect(counts.upcoming).toBe(0);
+      expect(counts.someday).toBe(0);
+      expect(counts.projects).toBe(0);
+      expect(counts.tags).toBe(0);
+      expect(counts.all).toBe(0);
+      expect(counts.completed).toBe(0);
+    });
+  });
+
+  // ==========================================================================
+  // MAX_SEARCH_CONTENT_LENGTH Tests
+  // ==========================================================================
+  describe('matchesSearch with MAX_SEARCH_CONTENT_LENGTH', () => {
+    it('should have MAX_SEARCH_CONTENT_LENGTH constant defined', () => {
+      expect(MAX_SEARCH_CONTENT_LENGTH).toBe(500);
+    });
+
+    it('should find match within truncation limit in description', () => {
+      const description = 'A'.repeat(400) + 'FINDME' + 'B'.repeat(200);
+      const task = createTestTask({ title: 'Task', description });
+
+      expect(matchesSearch(task, 'FINDME')).toBe(true);
+    });
+
+    it('should not find match beyond truncation limit in description', () => {
+      const description = 'A'.repeat(MAX_SEARCH_CONTENT_LENGTH + 10) + 'FINDME';
+      const task = createTestTask({ title: 'Task', description });
+
+      expect(matchesSearch(task, 'FINDME')).toBe(false);
+    });
+
+    it('should find match within truncation limit in notes', () => {
+      const noteContent = 'A'.repeat(400) + 'FINDME' + 'B'.repeat(200);
+      const task = createTestTask({
+        title: 'Task',
+        notes: [{ id: '1', content: noteContent, createdAt: new Date().toISOString() }],
+      });
+
+      expect(matchesSearch(task, 'FINDME')).toBe(true);
+    });
+
+    it('should not find match beyond truncation limit in notes', () => {
+      const noteContent = 'A'.repeat(MAX_SEARCH_CONTENT_LENGTH + 10) + 'FINDME';
+      const task = createTestTask({
+        title: 'Task',
+        notes: [{ id: '1', content: noteContent, createdAt: new Date().toISOString() }],
+      });
+
+      expect(matchesSearch(task, 'FINDME')).toBe(false);
+    });
+
+    it('should always search full title regardless of length', () => {
+      const title = 'A'.repeat(1000) + 'FINDME';
+      const task = createTestTask({ title });
+
+      expect(matchesSearch(task, 'FINDME')).toBe(true);
+    });
+  });
+
+  // ==========================================================================
+  // createMemoizedSelector Tests
+  // ==========================================================================
+  describe('createMemoizedSelector', () => {
+    it('should return same result for same reference arguments', () => {
+      let callCount = 0;
+      const selector = (tasks: Task[]) => {
+        callCount++;
+        return tasks.length;
+      };
+
+      const memoized = createMemoizedSelector(selector);
+      const tasks = [createTestTask()];
+
+      const result1 = memoized(tasks);
+      const result2 = memoized(tasks);
+
+      expect(result1).toBe(result2);
+      expect(callCount).toBe(1); // Only called once due to memoization
+    });
+
+    it('should recompute for different reference arguments', () => {
+      let callCount = 0;
+      const selector = (tasks: Task[]) => {
+        callCount++;
+        return tasks.length;
+      };
+
+      const memoized = createMemoizedSelector(selector);
+      const tasks1 = [createTestTask()];
+      const tasks2 = [createTestTask()];
+
+      memoized(tasks1);
+      memoized(tasks2);
+
+      expect(callCount).toBe(2); // Called twice for different references
+    });
+
+    it('should work with multiple arguments', () => {
+      let callCount = 0;
+      const selector = (tasks: Task[], _now: Date) => {
+        callCount++;
+        return tasks.length;
+      };
+
+      const memoized = createMemoizedSelector(selector);
+      const tasks = [createTestTask()];
+      const now = new Date();
+
+      memoized(tasks, now);
+      memoized(tasks, now);
+
+      expect(callCount).toBe(1);
+    });
+
+    it('should recompute if any argument changes', () => {
+      let callCount = 0;
+      const selector = (tasks: Task[], _now: Date) => {
+        callCount++;
+        return tasks.length;
+      };
+
+      const memoized = createMemoizedSelector(selector);
+      const tasks = [createTestTask()];
+      const now1 = new Date();
+      const now2 = new Date();
+
+      memoized(tasks, now1);
+      memoized(tasks, now2); // Different Date reference
+
+      expect(callCount).toBe(2);
+    });
+  });
+
+  // ==========================================================================
+  // Memoized Selector Exports Tests
+  // ==========================================================================
+  describe('memoized selector exports', () => {
+    it('memoizedSelectViewCounts should be a function', () => {
+      expect(typeof memoizedSelectViewCounts).toBe('function');
+    });
+
+    it('memoizedSelectFilteredTasks should be a function', () => {
+      expect(typeof memoizedSelectFilteredTasks).toBe('function');
+    });
+
+    it('memoizedSelectViewCounts should work correctly', () => {
+      const tasks = [createTestTask({ status: 'inbox' }), createTestTask({ status: 'today' })];
+
+      const result = memoizedSelectViewCounts(tasks);
+      expect(result.inbox).toBe(1);
+      expect(result.today).toBe(1);
     });
   });
 });

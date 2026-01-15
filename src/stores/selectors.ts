@@ -10,7 +10,7 @@ import {
   isAfter,
   parseISO,
 } from 'date-fns';
-import type { Task, ViewType, ViewState, DateString, DateRange } from './types';
+import type { Task, ViewType, ViewState, DateString, DateRange, ViewCounts } from './types';
 
 /**
  * Parse a date string to a Date object.
@@ -20,6 +20,16 @@ import type { Task, ViewType, ViewState, DateString, DateRange } from './types';
 function parseDateString(dateStr: string): Date {
   return parseISO(dateStr);
 }
+
+// ============================================================================
+// Constants
+// ============================================================================
+
+/**
+ * Maximum content length to search in descriptions and notes.
+ * Limits search scope to prevent UI jank on large datasets.
+ */
+export const MAX_SEARCH_CONTENT_LENGTH = 500;
 
 // ============================================================================
 // Utility Functions
@@ -36,25 +46,32 @@ export function toDateString(date: Date): DateString {
 /**
  * Case-insensitive search matching in task title, description, and notes.
  * Returns true if query matches any of these fields.
+ * Description and note content are truncated to MAX_SEARCH_CONTENT_LENGTH for performance.
  */
 export function matchesSearch(task: Task, query: string): boolean {
   if (!query.trim()) return true;
 
   const lowerQuery = query.toLowerCase();
 
-  // Check title
+  // Check title (always search full title)
   if (task.title.toLowerCase().includes(lowerQuery)) {
     return true;
   }
 
-  // Check description
-  if (task.description && task.description.toLowerCase().includes(lowerQuery)) {
-    return true;
+  // Check description (truncated for performance)
+  if (task.description) {
+    const truncatedDesc = task.description.slice(0, MAX_SEARCH_CONTENT_LENGTH);
+    if (truncatedDesc.toLowerCase().includes(lowerQuery)) {
+      return true;
+    }
   }
 
-  // Check notes
-  if (task.notes.some((note) => note.content.toLowerCase().includes(lowerQuery))) {
-    return true;
+  // Check notes (truncated for performance)
+  for (const note of task.notes) {
+    const truncatedContent = note.content.slice(0, MAX_SEARCH_CONTENT_LENGTH);
+    if (truncatedContent.toLowerCase().includes(lowerQuery)) {
+      return true;
+    }
   }
 
   return false;
@@ -201,8 +218,9 @@ export function selectUpcomingTasks(
     })
     .sort((a, b) => {
       // Sort by due date first, then by order
-      const dateA = new Date(a.dueDate!).getTime();
-      const dateB = new Date(b.dueDate!).getTime();
+      // At this point we know dueDate exists due to isDueInRange filter
+      const dateA = a.dueDate ? new Date(a.dueDate).getTime() : 0;
+      const dateB = b.dueDate ? new Date(b.dueDate).getTime() : 0;
       if (dateA !== dateB) return dateA - dateB;
       return a.order - b.order;
     });
@@ -235,8 +253,9 @@ export function selectCompletedTasks(tasks: Task[], now: Date = new Date()): Tas
     })
     .sort((a, b) => {
       // Sort by completedAt descending (most recent first)
-      const dateA = new Date(a.completedAt!).getTime();
-      const dateB = new Date(b.completedAt!).getTime();
+      // At this point we know completedAt exists due to filter above
+      const dateA = a.completedAt ? new Date(a.completedAt).getTime() : 0;
+      const dateB = b.completedAt ? new Date(b.completedAt).getTime() : 0;
       return dateB - dateA;
     });
 }
@@ -293,10 +312,10 @@ export function selectUpcomingTasksGrouped(
   const grouped: Record<DateString, Task[]> = {};
 
   for (const task of upcomingTasks) {
-    const dateKey = toDateString(parseDateString(task.dueDate!));
-    if (!grouped[dateKey]) {
-      grouped[dateKey] = [];
-    }
+    // We know dueDate exists because selectUpcomingTasks filters for it
+    if (!task.dueDate) continue;
+    const dateKey = toDateString(parseDateString(task.dueDate));
+    grouped[dateKey] ??= [];
     grouped[dateKey].push(task);
   }
 
@@ -315,15 +334,16 @@ export function selectTasksGroupedByProject(tasks: Task[]): Record<string, Task[
     if (task.status === 'archived') continue;
 
     const projectKey = task.project ?? '(No Project)';
-    if (!grouped[projectKey]) {
-      grouped[projectKey] = [];
-    }
+    grouped[projectKey] ??= [];
     grouped[projectKey].push(task);
   }
 
   // Sort tasks within each group by order
   for (const key of Object.keys(grouped)) {
-    grouped[key].sort((a, b) => a.order - b.order);
+    const group = grouped[key];
+    if (group) {
+      group.sort((a, b) => a.order - b.order);
+    }
   }
 
   return grouped;
@@ -343,16 +363,12 @@ export function selectTasksGroupedByTag(tasks: Task[]): Record<string, Task[]> {
     if (task.tags.length === 0) {
       // Tasks without tags go to '(No Tags)' group
       const key = '(No Tags)';
-      if (!grouped[key]) {
-        grouped[key] = [];
-      }
+      grouped[key] ??= [];
       grouped[key].push(task);
     } else {
       // Task appears in each of its tag groups
       for (const tag of task.tags) {
-        if (!grouped[tag]) {
-          grouped[tag] = [];
-        }
+        grouped[tag] ??= [];
         grouped[tag].push(task);
       }
     }
@@ -360,7 +376,10 @@ export function selectTasksGroupedByTag(tasks: Task[]): Record<string, Task[]> {
 
   // Sort tasks within each group by order
   for (const key of Object.keys(grouped)) {
-    grouped[key].sort((a, b) => a.order - b.order);
+    const group = grouped[key];
+    if (group) {
+      group.sort((a, b) => a.order - b.order);
+    }
   }
 
   return grouped;
@@ -517,3 +536,142 @@ export function selectFilteredTasks(
       return a.order - b.order;
     });
 }
+
+// ============================================================================
+// Individual Task Selectors
+// ============================================================================
+
+/**
+ * Select a single task by ID (for detail panel).
+ * Returns undefined if task not found.
+ *
+ * @param tasks - Tasks record map (id -> Task)
+ * @param id - Task ID to find
+ */
+export function selectTaskById(tasks: Record<string, Task>, id: string): Task | undefined {
+  return tasks[id];
+}
+
+/**
+ * Select all overdue tasks (for notifications/badges).
+ * Sorted by due date ascending (oldest overdue first).
+ *
+ * @param tasks - All tasks array
+ * @param now - Optional reference date (defaults to new Date())
+ */
+export function selectOverdueTasks(tasks: Task[], now: Date = new Date()): Task[] {
+  return tasks
+    .filter((task) => isOverdue(task, now))
+    .sort((a, b) => {
+      // We know dueDate exists because isOverdue returns false for tasks without dueDate
+      const dateA = a.dueDate ? new Date(a.dueDate).getTime() : 0;
+      const dateB = b.dueDate ? new Date(b.dueDate).getTime() : 0;
+      return dateA - dateB; // Oldest overdue first
+    });
+}
+
+// ============================================================================
+// View Counts Selector
+// ============================================================================
+
+/**
+ * Calculate task counts for each view (for sidebar badges).
+ * Single-pass through tasks for efficiency.
+ *
+ * @param tasks - All tasks array
+ * @param now - Optional reference date (defaults to new Date())
+ */
+export function selectViewCounts(tasks: Task[], now: Date = new Date()): ViewCounts {
+  const counts: ViewCounts = {
+    inbox: 0,
+    today: 0,
+    upcoming: 0,
+    someday: 0,
+    projects: 0,
+    tags: 0,
+    all: 0,
+    completed: 0,
+  };
+
+  const thirtyDaysAgo = subDays(now, 30);
+  const sevenDaysFromNow = addDays(now, 7);
+
+  // Single pass through tasks
+  for (const task of tasks) {
+    if (task.status === 'archived') continue;
+
+    // All non-archived tasks
+    counts.all++;
+
+    // Inbox count
+    if (task.status === 'inbox') counts.inbox++;
+
+    // Someday count
+    if (task.status === 'someday') counts.someday++;
+
+    // Today count: status 'today', due today, or overdue
+    if (task.status === 'today' || isDueToday(task, now) || isOverdue(task, now)) {
+      counts.today++;
+    }
+
+    // Completed count: done in last 30 days
+    if (task.status === 'done' && task.completedAt) {
+      const completedAt = new Date(task.completedAt);
+      if (!isBefore(completedAt, startOfDay(thirtyDaysAgo))) {
+        counts.completed++;
+      }
+    }
+
+    // Upcoming count: due in next 7 days (excluding today)
+    if (task.dueDate && isDueInRange(task, now, sevenDaysFromNow)) {
+      counts.upcoming++;
+    }
+  }
+
+  // Projects and tags show all non-archived tasks
+  counts.projects = counts.all;
+  counts.tags = counts.all;
+
+  return counts;
+}
+
+// ============================================================================
+// Memoization Utilities
+// ============================================================================
+
+/**
+ * Simple memoization helper with reference equality check.
+ * Caches the last result and returns it if all arguments are reference-equal.
+ *
+ * Note: This is a simple single-entry cache. For more complex scenarios,
+ * consider using libraries like reselect or proxy-memoize.
+ *
+ * @param selector - The selector function to memoize
+ */
+export function createMemoizedSelector<Args extends unknown[], R>(
+  selector: (...args: Args) => R
+): (...args: Args) => R {
+  let lastArgs: Args | null = null;
+  let lastResult: R;
+
+  return (...args: Args): R => {
+    // Check if all arguments are reference-equal to last call
+    const cachedArgs = lastArgs;
+    if (
+      cachedArgs &&
+      args.length === cachedArgs.length &&
+      args.every((arg, i) => arg === cachedArgs[i])
+    ) {
+      return lastResult;
+    }
+
+    // Compute new result
+    lastArgs = args;
+    lastResult = selector(...args);
+    return lastResult;
+  };
+}
+
+// Export memoized versions of frequently-used selectors
+export const memoizedSelectViewCounts = createMemoizedSelector(selectViewCounts);
+export const memoizedSelectFilteredTasks = createMemoizedSelector(selectFilteredTasks);

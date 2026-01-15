@@ -177,8 +177,8 @@ describe('viewStore integration', () => {
       const tasks = getTasksArray();
       const grouped = selectTasksGroupedByProject(tasks);
 
-      expect(grouped['backend']).toHaveLength(1);
-      expect(grouped['frontend']).toHaveLength(1);
+      expect(grouped.backend).toHaveLength(1);
+      expect(grouped.frontend).toHaveLength(1);
       expect(grouped['(No Project)']).toHaveLength(1);
     });
 
@@ -200,9 +200,9 @@ describe('viewStore integration', () => {
       const grouped = selectTasksGroupedByTag(tasks);
 
       // workTask + workUrgentTask both have 'work' tag
-      expect(grouped['work']).toHaveLength(2);
+      expect(grouped.work).toHaveLength(2);
       // Only workUrgentTask has 'urgent' tag
-      expect(grouped['urgent']).toHaveLength(1);
+      expect(grouped.urgent).toHaveLength(1);
       // noTagsTask goes to '(No Tags)' group
       expect(grouped['(No Tags)']).toHaveLength(1);
     });
@@ -466,8 +466,8 @@ describe('viewStore integration', () => {
     });
 
     it('should clear all filters while preserving view', async () => {
-      const task1 = createTestTask({ status: 'completed', order: 0 });
-      const task2 = createTestTask({ status: 'completed', order: 1 });
+      const task1 = createTestTask({ status: 'done', order: 0 });
+      const task2 = createTestTask({ status: 'done', order: 1 });
       await db.tasks.bulkAdd([task1, task2]);
 
       await act(async () => {
@@ -500,7 +500,6 @@ describe('viewStore integration', () => {
   // ==========================================================================
   describe('date range integration', () => {
     it('should use custom date range for upcoming view', async () => {
-      const sevenDays = getRelativeDate(7);
       const fourteenDays = getRelativeDate(14);
 
       const withinDefaultRange = createTestTask({

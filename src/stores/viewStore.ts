@@ -15,9 +15,21 @@ const DEFAULT_VIEW_STATE: ViewState = {
 };
 
 /**
+ * Debounce delay for search query updates in milliseconds.
+ * Exported for testing and configuration purposes.
+ */
+export const SEARCH_DEBOUNCE_MS = 150;
+
+/**
  * Debounce timeout handle for search query updates.
  */
 let searchDebounceTimeout: ReturnType<typeof setTimeout> | null = null;
+
+/**
+ * Pending search query waiting for debounce to complete.
+ * Used by flushSearchDebounce to execute pending updates.
+ */
+let pendingSearchQuery: string | null = null;
 
 /**
  * View store managing current view state, filters, and search.
@@ -46,11 +58,26 @@ export const useViewStore = create<ViewStore>()(
           clearTimeout(searchDebounceTimeout);
         }
 
+        // Store the pending query for potential flush
+        pendingSearchQuery = query;
+
         // Debounce the search query update
         searchDebounceTimeout = setTimeout(() => {
           set({ searchQuery: query });
           searchDebounceTimeout = null;
-        }, 150);
+          pendingSearchQuery = null;
+        }, SEARCH_DEBOUNCE_MS);
+      },
+
+      // Update search query immediately without debounce
+      setSearchQueryImmediate: (query: string): void => {
+        // Clear any pending debounce
+        if (searchDebounceTimeout) {
+          clearTimeout(searchDebounceTimeout);
+          searchDebounceTimeout = null;
+        }
+        pendingSearchQuery = null;
+        set({ searchQuery: query });
       },
 
       // Add a tag to the filter (no duplicates)
@@ -132,10 +159,16 @@ export function clearSearchDebounce(): void {
 
 /**
  * Flush pending search debounce immediately (for testing).
+ * Executes the pending search query update if one exists.
  */
 export function flushSearchDebounce(): void {
   if (searchDebounceTimeout) {
     clearTimeout(searchDebounceTimeout);
     searchDebounceTimeout = null;
+  }
+  // Execute pending query if one exists
+  if (pendingSearchQuery !== null) {
+    useViewStore.setState({ searchQuery: pendingSearchQuery });
+    pendingSearchQuery = null;
   }
 }

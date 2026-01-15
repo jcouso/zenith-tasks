@@ -1,7 +1,12 @@
 // src/stores/viewStore.test.ts
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { act } from '@testing-library/react';
-import { useViewStore, clearSearchDebounce } from './viewStore';
+import {
+  useViewStore,
+  clearSearchDebounce,
+  flushSearchDebounce,
+  SEARCH_DEBOUNCE_MS,
+} from './viewStore';
 import type { ViewType, DateRange } from './types';
 
 // Reset store state to initial values
@@ -124,9 +129,9 @@ describe('viewStore', () => {
       // Before debounce completes
       expect(useViewStore.getState().searchQuery).toBe('');
 
-      // After debounce (150ms)
+      // After debounce (SEARCH_DEBOUNCE_MS)
       act(() => {
-        vi.advanceTimersByTime(150);
+        vi.advanceTimersByTime(SEARCH_DEBOUNCE_MS);
       });
 
       expect(useViewStore.getState().searchQuery).toBe('test query');
@@ -142,7 +147,7 @@ describe('viewStore', () => {
 
       // After debounce - only the last value should be set
       act(() => {
-        vi.advanceTimersByTime(150);
+        vi.advanceTimersByTime(SEARCH_DEBOUNCE_MS);
       });
 
       expect(useViewStore.getState().searchQuery).toBe('abc');
@@ -152,7 +157,7 @@ describe('viewStore', () => {
       // First set a value
       act(() => {
         useViewStore.getState().setSearchQuery('test');
-        vi.advanceTimersByTime(150);
+        vi.advanceTimersByTime(SEARCH_DEBOUNCE_MS);
       });
 
       expect(useViewStore.getState().searchQuery).toBe('test');
@@ -160,10 +165,127 @@ describe('viewStore', () => {
       // Then clear it
       act(() => {
         useViewStore.getState().setSearchQuery('');
-        vi.advanceTimersByTime(150);
+        vi.advanceTimersByTime(SEARCH_DEBOUNCE_MS);
       });
 
       expect(useViewStore.getState().searchQuery).toBe('');
+    });
+
+    it('should use SEARCH_DEBOUNCE_MS constant for debounce timing', () => {
+      expect(SEARCH_DEBOUNCE_MS).toBe(150);
+
+      act(() => {
+        useViewStore.getState().setSearchQuery('test');
+      });
+
+      // Just before debounce completes
+      act(() => {
+        vi.advanceTimersByTime(SEARCH_DEBOUNCE_MS - 1);
+      });
+      expect(useViewStore.getState().searchQuery).toBe('');
+
+      // At exactly debounce time
+      act(() => {
+        vi.advanceTimersByTime(1);
+      });
+      expect(useViewStore.getState().searchQuery).toBe('test');
+    });
+  });
+
+  // ==========================================================================
+  // setSearchQueryImmediate Tests
+  // ==========================================================================
+  describe('setSearchQueryImmediate', () => {
+    it('should update search query immediately without debounce', () => {
+      act(() => {
+        useViewStore.getState().setSearchQueryImmediate('immediate query');
+      });
+
+      // Should be updated immediately without waiting for debounce
+      expect(useViewStore.getState().searchQuery).toBe('immediate query');
+    });
+
+    it('should cancel pending debounced updates', () => {
+      // Start a debounced update
+      act(() => {
+        useViewStore.getState().setSearchQuery('debounced');
+      });
+
+      // Before debounce completes, set immediate value
+      act(() => {
+        useViewStore.getState().setSearchQueryImmediate('immediate');
+      });
+
+      // Immediate value should be set
+      expect(useViewStore.getState().searchQuery).toBe('immediate');
+
+      // After debounce time, the debounced value should NOT have been applied
+      act(() => {
+        vi.advanceTimersByTime(SEARCH_DEBOUNCE_MS);
+      });
+
+      expect(useViewStore.getState().searchQuery).toBe('immediate');
+    });
+
+    it('should handle empty string', () => {
+      act(() => {
+        useViewStore.getState().setSearchQueryImmediate('test');
+      });
+      expect(useViewStore.getState().searchQuery).toBe('test');
+
+      act(() => {
+        useViewStore.getState().setSearchQueryImmediate('');
+      });
+      expect(useViewStore.getState().searchQuery).toBe('');
+    });
+  });
+
+  // ==========================================================================
+  // flushSearchDebounce Tests
+  // ==========================================================================
+  describe('flushSearchDebounce', () => {
+    it('should execute pending search query immediately', () => {
+      act(() => {
+        useViewStore.getState().setSearchQuery('pending query');
+      });
+
+      // Before flush, query should not be applied
+      expect(useViewStore.getState().searchQuery).toBe('');
+
+      // Flush the pending update
+      act(() => {
+        flushSearchDebounce();
+      });
+
+      // Now it should be applied
+      expect(useViewStore.getState().searchQuery).toBe('pending query');
+    });
+
+    it('should do nothing if no pending query', () => {
+      const currentQuery = useViewStore.getState().searchQuery;
+
+      act(() => {
+        flushSearchDebounce();
+      });
+
+      expect(useViewStore.getState().searchQuery).toBe(currentQuery);
+    });
+
+    it('should clear the debounce timeout', () => {
+      act(() => {
+        useViewStore.getState().setSearchQuery('test');
+      });
+
+      act(() => {
+        flushSearchDebounce();
+      });
+
+      // After flush and additional time, no double-application should occur
+      act(() => {
+        vi.advanceTimersByTime(SEARCH_DEBOUNCE_MS * 2);
+      });
+
+      expect(useViewStore.getState().searchQuery).toBe('test');
     });
   });
 
@@ -416,7 +538,7 @@ describe('viewStore', () => {
       // We can verify this by checking what would be serialized
       const stored = localStorage.getItem('taskflow-view-state');
       if (stored) {
-        const parsed = JSON.parse(stored);
+        const parsed = JSON.parse(stored) as { state: Record<string, unknown> };
         expect(parsed.state).toHaveProperty('currentView');
         // Filters should not be in persisted state
         expect(parsed.state.searchQuery).toBeUndefined();
