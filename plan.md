@@ -125,7 +125,7 @@
 **Tests:** Valid data passes, invalid data rejected with correct error messages
 
 ### Chunk 2.2: Task Store (Zustand) - Core CRUD
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 1.6, 1.9 -->
 <!-- effort: medium -->
 - Create Zustand store for task state
