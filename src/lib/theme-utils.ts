@@ -44,6 +44,40 @@ export const computeEffectiveTheme = (
 };
 
 /**
+ * Subscribe to system theme preference changes.
+ * Returns a cleanup function to remove the listener.
+ *
+ * This function is extracted for testability - it wraps the matchMedia API
+ * in a way that can be easily mocked and tested.
+ *
+ * @param callback - Function called with 'light' or 'dark' when system preference changes
+ * @returns Cleanup function to remove the event listener
+ */
+export const subscribeToSystemTheme = (
+  callback: (theme: 'light' | 'dark') => void
+): (() => void) => {
+  if (typeof window === 'undefined') {
+    // SSR safety: return no-op cleanup function
+    // eslint-disable-next-line @typescript-eslint/no-empty-function
+    return () => {};
+  }
+
+  const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+  const handleChange = (e: MediaQueryListEvent | MediaQueryList) => {
+    callback(e.matches ? 'dark' : 'light');
+  };
+
+  // Add listener
+  mediaQuery.addEventListener('change', handleChange);
+
+  // Return cleanup function
+  return () => {
+    mediaQuery.removeEventListener('change', handleChange);
+  };
+};
+
+/**
  * Inline script for index.html to prevent Flash of Unstyled Content (FOUC).
  * This script runs synchronously before CSS loads to apply the correct theme immediately.
  *

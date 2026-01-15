@@ -3,6 +3,7 @@ import { describe, it, expect, beforeEach, afterEach, vi, type Mock } from 'vite
 import { act, renderHook } from '@testing-library/react';
 import {
   useUIStore,
+  NO_SELECTION,
   selectSidebarCollapsed,
   selectDetailPanelOpen,
   selectSelectedTaskId,
@@ -123,6 +124,45 @@ describe('uiStore', () => {
       // Default mock returns light theme
       const state = useUIStore.getState();
       expect(['light', 'dark']).toContain(state.systemTheme);
+    });
+
+    it('initial currentSelectionIndex equals NO_SELECTION', () => {
+      const state = useUIStore.getState();
+      expect(state.currentSelectionIndex).toBe(NO_SELECTION);
+    });
+  });
+
+  // ==========================================================================
+  // NO_SELECTION Constant Tests
+  // ==========================================================================
+  describe('NO_SELECTION constant', () => {
+    it('is exported and equals -1', () => {
+      expect(NO_SELECTION).toBe(-1);
+    });
+
+    it('is used consistently for no selection state', () => {
+      // Set a selection
+      act(() => {
+        useUIStore.getState().setSelectionIndex(5);
+      });
+      expect(useUIStore.getState().currentSelectionIndex).toBe(5);
+
+      // Clear selection using clearSelection
+      act(() => {
+        useUIStore.getState().clearSelection();
+      });
+      expect(useUIStore.getState().currentSelectionIndex).toBe(NO_SELECTION);
+
+      // Set another selection
+      act(() => {
+        useUIStore.getState().setSelectionIndex(3);
+      });
+
+      // Clear by setting NO_SELECTION directly
+      act(() => {
+        useUIStore.getState().setSelectionIndex(NO_SELECTION);
+      });
+      expect(useUIStore.getState().currentSelectionIndex).toBe(NO_SELECTION);
     });
   });
 
@@ -619,6 +659,93 @@ describe('uiStore', () => {
         useUIStore.getState().toggleTheme();
       });
       expect(useUIStore.getState().themePreference).toBe('system');
+    });
+
+    it('toggleTheme called 3 times completes full cycle and returns to original', () => {
+      // Start at system
+      expect(useUIStore.getState().themePreference).toBe('system');
+
+      // Call toggleTheme 3 times in rapid succession
+      act(() => {
+        useUIStore.getState().toggleTheme();
+        useUIStore.getState().toggleTheme();
+        useUIStore.getState().toggleTheme();
+      });
+
+      // Should be back at system
+      expect(useUIStore.getState().themePreference).toBe('system');
+    });
+
+    it('toggleTheme works correctly from light initial state', () => {
+      // Set initial state to light
+      act(() => {
+        useUIStore.setState({ themePreference: 'light' });
+      });
+
+      // light -> dark -> system -> light
+      act(() => {
+        useUIStore.getState().toggleTheme();
+      });
+      expect(useUIStore.getState().themePreference).toBe('dark');
+
+      act(() => {
+        useUIStore.getState().toggleTheme();
+      });
+      expect(useUIStore.getState().themePreference).toBe('system');
+
+      act(() => {
+        useUIStore.getState().toggleTheme();
+      });
+      expect(useUIStore.getState().themePreference).toBe('light');
+    });
+
+    it('toggleTheme works correctly from dark initial state', () => {
+      // Set initial state to dark
+      act(() => {
+        useUIStore.setState({ themePreference: 'dark' });
+      });
+
+      // dark -> system -> light -> dark
+      act(() => {
+        useUIStore.getState().toggleTheme();
+      });
+      expect(useUIStore.getState().themePreference).toBe('system');
+
+      act(() => {
+        useUIStore.getState().toggleTheme();
+      });
+      expect(useUIStore.getState().themePreference).toBe('light');
+
+      act(() => {
+        useUIStore.getState().toggleTheme();
+      });
+      expect(useUIStore.getState().themePreference).toBe('dark');
+    });
+
+    it('applies correct theme class after each toggle', () => {
+      // Clean state
+      document.documentElement.classList.remove('dark');
+      act(() => {
+        useUIStore.setState({ themePreference: 'system', systemTheme: 'light' });
+      });
+
+      // system (light) -> light
+      act(() => {
+        useUIStore.getState().toggleTheme();
+      });
+      expect(document.documentElement.classList.contains('dark')).toBe(false);
+
+      // light -> dark
+      act(() => {
+        useUIStore.getState().toggleTheme();
+      });
+      expect(document.documentElement.classList.contains('dark')).toBe(true);
+
+      // dark -> system (light)
+      act(() => {
+        useUIStore.getState().toggleTheme();
+      });
+      expect(document.documentElement.classList.contains('dark')).toBe(false);
     });
   });
 

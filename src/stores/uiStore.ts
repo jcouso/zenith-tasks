@@ -1,8 +1,11 @@
 // src/stores/uiStore.ts
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
-import type { UIState, UIActions, ThemePreference } from '@/types/ui';
+import { NO_SELECTION, type UIState, type UIActions, type ThemePreference } from '@/types/ui';
 import { getSystemTheme, applyTheme, computeEffectiveTheme } from '@/lib/theme-utils';
+
+// Re-export NO_SELECTION for convenient access by store consumers
+export { NO_SELECTION } from '@/types/ui';
 
 /**
  * Complete UI store type combining state and actions.
@@ -16,7 +19,7 @@ export type UIStore = UIState & UIActions;
 const INITIAL_TRANSIENT_STATE = {
   detailPanelOpen: false,
   selectedTaskId: null,
-  currentSelectionIndex: -1,
+  currentSelectionIndex: NO_SELECTION,
   isShortcutsModalOpen: false,
   isCommandPaletteOpen: false,
 } as const;
@@ -60,15 +63,17 @@ export const useUIStore = create<UIStore>()(
       // ========================================================================
       setSelectedTaskId: (taskId) => set({ selectedTaskId: taskId }),
       setSelectionIndex: (index) => {
-        // Validate: handle NaN, Infinity, and ensure -1 minimum
-        // Floor to handle floating point values, default to -1 for invalid inputs
-        const validIndex = Number.isFinite(index) ? Math.max(-1, Math.floor(index)) : -1;
+        // Validate: handle NaN, Infinity, and ensure NO_SELECTION (-1) minimum
+        // Floor to handle floating point values, default to NO_SELECTION for invalid inputs
+        const validIndex = Number.isFinite(index)
+          ? Math.max(NO_SELECTION, Math.floor(index))
+          : NO_SELECTION;
         set({ currentSelectionIndex: validIndex });
       },
       clearSelection: () =>
         set({
           selectedTaskId: null,
-          currentSelectionIndex: -1,
+          currentSelectionIndex: NO_SELECTION,
           detailPanelOpen: false,
         }),
 

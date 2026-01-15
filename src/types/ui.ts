@@ -1,6 +1,23 @@
 // src/types/ui.ts
 
 /**
+ * Sentinel value indicating no selection in the task list.
+ * Used for currentSelectionIndex when no task is selected.
+ *
+ * Using a named constant instead of magic number -1 ensures:
+ * - Consistent semantics between setSelectionIndex and clearSelection
+ * - Self-documenting code
+ * - Single source of truth for "no selection" state
+ */
+export const NO_SELECTION = -1 as const;
+
+/**
+ * Effective theme after resolving user preference and system theme.
+ * This is the actual theme applied to the UI.
+ */
+export type EffectiveTheme = 'light' | 'dark';
+
+/**
  * Theme preference options.
  * - 'light': Force light mode
  * - 'dark': Force dark mode
