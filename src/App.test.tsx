@@ -7,9 +7,9 @@ describe('App', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('TaskFlow Pro')
   })
 
-  it('renders the initialization message', () => {
+  it('renders the welcome message', () => {
     render(<App />)
-    expect(screen.getByText('Application initialized successfully.')).toBeInTheDocument()
+    expect(screen.getByText('Welcome to TaskFlow Pro')).toBeInTheDocument()
   })
 
   it('verifies cleanup runs between tests by checking DOM is clean', () => {
