@@ -170,7 +170,7 @@
 **Tests:** UI state persists across reloads, dark mode syncs with system preference
 
 ### Chunk 2.6: Import Data Validation Schema
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 2.1 -->
 <!-- effort: small -->
 - Define schema for import data validation (JSON format)
