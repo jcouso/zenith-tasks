@@ -209,7 +209,7 @@
 **Tests:** Component renders correctly, priority colors match design tokens
 
 ### Chunk 3.4: Modal and Confirm Dialog
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 3.1 -->
 <!-- effort: medium -->
 - Modal component with backdrop and focus trap

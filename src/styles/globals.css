@@ -48,6 +48,14 @@
   /* Transition durations */
   --transition-duration-150: 150ms;
   --transition-duration-200: 200ms;
+
+  /* Z-index scale */
+  --z-dropdown: 40;
+  --z-modal-backdrop: 50;
+  --z-modal-content: 51;
+  --z-modal-nested: 60;
+  --z-toast: 70;
+  --z-tooltip: 80;
 }
 
 /* Animations - defined as CSS for Tailwind v4 */

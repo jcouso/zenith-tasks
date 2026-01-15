@@ -69,4 +69,25 @@ export const layoutWidths = {
   mainListMin: '400px',
 } as const;
 
+/**
+ * Z-index scale for layered components.
+ * Use these values to ensure consistent stacking across the application.
+ *
+ * Scale:
+ * - dropdown: 40 - Dropdowns and popovers
+ * - modalBackdrop: 50 - Modal overlay/backdrop
+ * - modalContent: 51 - Modal content (above backdrop)
+ * - modalNested: 60 - Nested modals (if needed)
+ * - toast: 70 - Toast notifications (always visible)
+ * - tooltip: 80 - Tooltips (highest priority UI)
+ */
+export const zIndex = {
+  dropdown: 40,
+  modalBackdrop: 50,
+  modalContent: 51,
+  modalNested: 60,
+  toast: 70,
+  tooltip: 80,
+} as const;
+
 export type Theme = 'light' | 'dark';
