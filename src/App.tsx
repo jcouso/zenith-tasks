@@ -1,4 +1,9 @@
+import { useSystemThemeListener } from '@/hooks/useSystemThemeListener';
+
 function App() {
+  // Listen for system theme changes and update the UI store
+  useSystemThemeListener();
+
   return (
     <div className="min-h-screen bg-surface-primary text-content-primary">
       <header className="bg-surface-secondary p-4 shadow-sm">

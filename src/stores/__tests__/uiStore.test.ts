@@ -13,6 +13,7 @@ import {
   selectSystemTheme,
   selectEffectiveTheme,
   selectIsAnyModalOpen,
+  selectIsDarkMode,
 } from '../uiStore';
 import type { ThemePreference } from '@/types/ui';
 
@@ -222,6 +223,76 @@ describe('uiStore', () => {
     });
   });
 
+  describe('selection and panel state interaction', () => {
+    it('closeDetailPanel preserves selectedTaskId for peek behavior', () => {
+      // Open panel with task
+      act(() => {
+        useUIStore.getState().openDetailPanel('task-1');
+      });
+
+      expect(useUIStore.getState().detailPanelOpen).toBe(true);
+      expect(useUIStore.getState().selectedTaskId).toBe('task-1');
+
+      // Close panel - peek mode preserves selection
+      act(() => {
+        useUIStore.getState().closeDetailPanel();
+      });
+
+      expect(useUIStore.getState().detailPanelOpen).toBe(false);
+      expect(useUIStore.getState().selectedTaskId).toBe('task-1'); // Preserved for peek
+    });
+
+    it('clearSelection resets both selection and panel', () => {
+      // Open panel with task
+      act(() => {
+        useUIStore.getState().openDetailPanel('task-1');
+      });
+
+      expect(useUIStore.getState().detailPanelOpen).toBe(true);
+      expect(useUIStore.getState().selectedTaskId).toBe('task-1');
+
+      // Clear selection - full reset
+      act(() => {
+        useUIStore.getState().clearSelection();
+      });
+
+      expect(useUIStore.getState().detailPanelOpen).toBe(false);
+      expect(useUIStore.getState().selectedTaskId).toBeNull(); // Cleared
+      expect(useUIStore.getState().currentSelectionIndex).toBe(-1);
+    });
+
+    it('demonstrates the different use cases for each action', () => {
+      // Use case 1: User opens task detail, then closes panel but wants quick reopen
+      act(() => {
+        useUIStore.getState().openDetailPanel('task-abc');
+        useUIStore.getState().setSelectionIndex(3);
+      });
+
+      // Close panel (peek mode)
+      act(() => {
+        useUIStore.getState().closeDetailPanel();
+      });
+
+      // Selection state preserved - user can press Enter to reopen same task
+      expect(useUIStore.getState().selectedTaskId).toBe('task-abc');
+      expect(useUIStore.getState().currentSelectionIndex).toBe(3);
+
+      // Use case 2: User presses Escape - wants full reset
+      act(() => {
+        useUIStore.getState().openDetailPanel('task-xyz');
+      });
+
+      act(() => {
+        useUIStore.getState().clearSelection();
+      });
+
+      // Full reset - no task selected, ready for fresh navigation
+      expect(useUIStore.getState().selectedTaskId).toBeNull();
+      expect(useUIStore.getState().currentSelectionIndex).toBe(-1);
+      expect(useUIStore.getState().detailPanelOpen).toBe(false);
+    });
+  });
+
   // ==========================================================================
   // Selection Tests
   // ==========================================================================
@@ -293,6 +364,42 @@ describe('uiStore', () => {
         useUIStore.getState().setSelectionIndex(-100);
       });
       expect(useUIStore.getState().currentSelectionIndex).toBe(-1);
+    });
+
+    it('should handle NaN by setting -1', () => {
+      act(() => {
+        useUIStore.getState().setSelectionIndex(NaN);
+      });
+      expect(useUIStore.getState().currentSelectionIndex).toBe(-1);
+    });
+
+    it('should handle Infinity by setting -1', () => {
+      act(() => {
+        useUIStore.getState().setSelectionIndex(Infinity);
+      });
+      expect(useUIStore.getState().currentSelectionIndex).toBe(-1);
+
+      act(() => {
+        useUIStore.getState().setSelectionIndex(-Infinity);
+      });
+      expect(useUIStore.getState().currentSelectionIndex).toBe(-1);
+    });
+
+    it('should floor floating point values', () => {
+      act(() => {
+        useUIStore.getState().setSelectionIndex(2.7);
+      });
+      expect(useUIStore.getState().currentSelectionIndex).toBe(2);
+
+      act(() => {
+        useUIStore.getState().setSelectionIndex(5.9);
+      });
+      expect(useUIStore.getState().currentSelectionIndex).toBe(5);
+
+      act(() => {
+        useUIStore.getState().setSelectionIndex(0.5);
+      });
+      expect(useUIStore.getState().currentSelectionIndex).toBe(0);
     });
   });
 
@@ -619,6 +726,34 @@ describe('uiStore', () => {
     });
   });
 
+  describe('selectIsDarkMode', () => {
+    it('should return true when effective theme is dark', () => {
+      act(() => {
+        useUIStore.setState({ themePreference: 'dark', systemTheme: 'light' });
+      });
+      expect(selectIsDarkMode(useUIStore.getState())).toBe(true);
+    });
+
+    it('should return false when effective theme is light', () => {
+      act(() => {
+        useUIStore.setState({ themePreference: 'light', systemTheme: 'dark' });
+      });
+      expect(selectIsDarkMode(useUIStore.getState())).toBe(false);
+    });
+
+    it('should follow system theme when preference is system', () => {
+      act(() => {
+        useUIStore.setState({ themePreference: 'system', systemTheme: 'dark' });
+      });
+      expect(selectIsDarkMode(useUIStore.getState())).toBe(true);
+
+      act(() => {
+        useUIStore.setState({ themePreference: 'system', systemTheme: 'light' });
+      });
+      expect(selectIsDarkMode(useUIStore.getState())).toBe(false);
+    });
+  });
+
   describe('selectIsAnyModalOpen', () => {
     it('should return false when no modal is open', () => {
       const state = useUIStore.getState();
@@ -808,6 +943,59 @@ describe('uiStore', () => {
         expect(parsed.state.currentSelectionIndex).toBeUndefined();
         expect(parsed.state.isShortcutsModalOpen).toBeUndefined();
         expect(parsed.state.isCommandPaletteOpen).toBeUndefined();
+      }
+    });
+
+    it('sidebarCollapsed persists across store recreation', () => {
+      // Set sidebar to collapsed
+      act(() => {
+        useUIStore.getState().toggleSidebar();
+      });
+      expect(useUIStore.getState().sidebarCollapsed).toBe(true);
+
+      // Verify it was persisted to localStorage with correct value
+      const stored = localStorage.getItem('taskflow-ui');
+      expect(stored).not.toBeNull();
+
+      if (stored) {
+        const parsed = JSON.parse(stored) as { state: Record<string, unknown> };
+        // This proves the value will be restored on next store creation
+        expect(parsed.state.sidebarCollapsed).toBe(true);
+      }
+
+      // Toggle again to false
+      act(() => {
+        useUIStore.getState().toggleSidebar();
+      });
+      expect(useUIStore.getState().sidebarCollapsed).toBe(false);
+
+      // Verify false value is also persisted
+      const storedAfterToggle = localStorage.getItem('taskflow-ui');
+      if (storedAfterToggle) {
+        const parsed = JSON.parse(storedAfterToggle) as { state: Record<string, unknown> };
+        expect(parsed.state.sidebarCollapsed).toBe(false);
+      }
+    });
+
+    it('themePreference persists across store recreation', () => {
+      // Cycle through all theme preferences and verify each is persisted
+      const preferences: ThemePreference[] = ['light', 'dark', 'system'];
+
+      for (const pref of preferences) {
+        act(() => {
+          useUIStore.getState().setThemePreference(pref);
+        });
+        expect(useUIStore.getState().themePreference).toBe(pref);
+
+        // Verify it was persisted to localStorage
+        const stored = localStorage.getItem('taskflow-ui');
+        expect(stored).not.toBeNull();
+
+        if (stored) {
+          const parsed = JSON.parse(stored) as { state: Record<string, unknown> };
+          // This proves the value will be restored on next store creation
+          expect(parsed.state.themePreference).toBe(pref);
+        }
       }
     });
   });

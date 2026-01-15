@@ -60,8 +60,9 @@ export const useUIStore = create<UIStore>()(
       // ========================================================================
       setSelectedTaskId: (taskId) => set({ selectedTaskId: taskId }),
       setSelectionIndex: (index) => {
-        // Validate: must be -1 (no selection) or non-negative
-        const validIndex = index < -1 ? -1 : index;
+        // Validate: handle NaN, Infinity, and ensure -1 minimum
+        // Floor to handle floating point values, default to -1 for invalid inputs
+        const validIndex = Number.isFinite(index) ? Math.max(-1, Math.floor(index)) : -1;
         set({ currentSelectionIndex: validIndex });
       },
       clearSelection: () =>
@@ -179,3 +180,9 @@ export const selectEffectiveTheme = (state: UIStore): 'light' | 'dark' =>
  */
 export const selectIsAnyModalOpen = (state: UIStore) =>
   state.isShortcutsModalOpen || state.isCommandPaletteOpen;
+
+/**
+ * Check if dark mode is active.
+ * Convenience selector for components that just need a boolean.
+ */
+export const selectIsDarkMode = (state: UIStore): boolean => selectEffectiveTheme(state) === 'dark';
