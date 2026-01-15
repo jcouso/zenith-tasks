@@ -71,7 +71,7 @@
 **Tests:** Unit tests for UUID generation and slug creation
 
 ### Chunk 1.7: Date Formatting and Comparison Utilities
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 1.2, 1.5 -->
 <!-- effort: small -->
 - Date formatting utilities (ISO dates, HH:mm times)
