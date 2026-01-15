@@ -20,7 +20,7 @@
 **Tests:** Project builds and runs successfully with `npm run dev`
 
 ### Chunk 1.2: Testing Infrastructure
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 1.1 -->
 <!-- effort: small -->
 - Configure Vitest with React Testing Library
