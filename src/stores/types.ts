@@ -4,6 +4,83 @@ import type { Task, TaskStatus, TaskPriority, Subtask, Note, RecurrenceRule } fr
 // Re-export for convenience
 export type { Task, TaskStatus, TaskPriority, Subtask, Note, RecurrenceRule };
 
+// ============================================================================
+// View Types
+// ============================================================================
+
+/**
+ * Available view types for the application.
+ * Note: 'search' is NOT a view type - search is a filter that operates on any view.
+ */
+export type ViewType =
+  | 'inbox'
+  | 'today'
+  | 'upcoming'
+  | 'someday'
+  | 'projects'
+  | 'tags'
+  | 'all'
+  | 'completed';
+
+/**
+ * Branded type for ISO date strings (YYYY-MM-DD format).
+ * Used as keys in grouped selectors for type safety and consistency.
+ */
+export type DateString = string & { readonly __brand: 'DateString' };
+
+/**
+ * Date range for filtering tasks (e.g., upcoming view customization).
+ */
+export interface DateRange {
+  start: Date;
+  end: Date;
+}
+
+/**
+ * View store state shape.
+ */
+export interface ViewState {
+  /** Currently active view */
+  currentView: ViewType;
+  /** Search query filter (operates on top of any view) */
+  searchQuery: string;
+  /** Selected tags filter (AND logic - task must have ALL selected tags) */
+  selectedTags: string[];
+  /** Selected project filter (null means no filter) */
+  selectedProject: string | null;
+  /** Custom date range for upcoming view (null uses default 7 days) */
+  dateRange: DateRange | null;
+}
+
+/**
+ * View store actions.
+ */
+export interface ViewActions {
+  /** Switch to a different view */
+  setView: (view: ViewType) => void;
+  /** Update search query (debounced internally) */
+  setSearchQuery: (query: string) => void;
+  /** Add a tag to the filter (no duplicates) */
+  addTagFilter: (tag: string) => void;
+  /** Remove a tag from the filter */
+  removeTagFilter: (tag: string) => void;
+  /** Clear all tag filters */
+  clearTagFilters: () => void;
+  /** Set or clear project filter */
+  setProjectFilter: (project: string | null) => void;
+  /** Set custom date range for upcoming view */
+  setDateRange: (range: DateRange | null) => void;
+  /** Clear all filters but preserve current view */
+  clearAllFilters: () => void;
+  /** Reset to default state (inbox view, no filters) */
+  resetView: () => void;
+}
+
+/**
+ * Complete view store type combining state and actions.
+ */
+export type ViewStore = ViewState & ViewActions;
+
 /**
  * Input type for creating tasks via the store.
  * Minimal required fields with sensible defaults applied by the store.

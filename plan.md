@@ -146,7 +146,7 @@
 **Tests:** Bulk operations work, reordering persists correctly
 
 ### Chunk 2.4: View & Filter Store with Selectors
-<!-- status: pending -->
+<!-- status: in_progress -->
 <!-- depends_on: 2.2 -->
 <!-- effort: medium -->
 - Create store for current view state
