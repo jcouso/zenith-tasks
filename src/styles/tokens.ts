@@ -34,7 +34,7 @@ export const colors = {
     p3: '#3b82f6',
     p4: '#94a3b8',
   },
-} as const
+} as const;
 
 export const spacing = {
   1: '4px',
@@ -43,30 +43,30 @@ export const spacing = {
   4: '16px',
   6: '24px',
   8: '32px',
-} as const
+} as const;
 
 export const borderRadius = {
   sm: '4px',
   md: '8px',
   lg: '12px',
-} as const
+} as const;
 
 export const shadows = {
   sm: '0 1px 2px rgba(0,0,0,0.05)',
   md: '0 4px 6px rgba(0,0,0,0.07)',
   lg: '0 10px 15px rgba(0,0,0,0.1)',
-} as const
+} as const;
 
 export const durations = {
   fast: '150ms',
   normal: '200ms',
-} as const
+} as const;
 
 export const layoutWidths = {
   sidebar: '240px',
   sidebarCollapsed: '60px',
   detailPanel: '400px',
   mainListMin: '400px',
-} as const
+} as const;
 
-export type Theme = 'light' | 'dark'
+export type Theme = 'light' | 'dark';
