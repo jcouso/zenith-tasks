@@ -10,6 +10,15 @@ export { useFocusTrap, type UseFocusTrapOptions } from './useFocusTrap';
 // System theme listener
 export { useSystemThemeListener } from './useSystemThemeListener';
 
+// Floating position for dropdowns and tooltips
+export {
+  useFloatingPosition,
+  fitsInViewport,
+  type UseFloatingPositionOptions,
+  type FloatingPosition,
+  type FloatingPlacement,
+} from './useFloatingPosition';
+
 // Task selectors
 export {
   useFilteredTaskList,

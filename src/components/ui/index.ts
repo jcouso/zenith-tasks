@@ -14,3 +14,13 @@ export {
   type ModalBodyProps,
   type ModalFooterProps,
 } from './Modal';
+export {
+  Dropdown,
+  type DropdownProps,
+  type DropdownTriggerProps,
+  type DropdownMenuProps,
+  type DropdownItemProps,
+  type DropdownSeparatorProps,
+} from './Dropdown';
+export { FloatingPortal, type FloatingPortalProps } from './FloatingPortal';
+export { Tooltip, type TooltipProps } from './Tooltip';
