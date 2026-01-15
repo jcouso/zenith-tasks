@@ -50,6 +50,48 @@
   --transition-duration-200: 200ms;
 }
 
+/* Animations - defined as CSS for Tailwind v4 */
+@keyframes shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  10%,
+  30%,
+  50%,
+  70%,
+  90% {
+    transform: translateX(-4px);
+  }
+  20%,
+  40%,
+  60%,
+  80% {
+    transform: translateX(4px);
+  }
+}
+
+@keyframes pop {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.2);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes checkmark-draw {
+  0% {
+    stroke-dashoffset: 24;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
 @layer base {
   /* NOTE: The 'dark' class must be applied to <html> for proper CSS variable cascading */
   :root {
@@ -130,5 +172,18 @@
   }
   .priority-p4 {
     color: var(--color-p4);
+  }
+
+  /* Animation utilities */
+  .animate-shake {
+    animation: shake var(--duration-fast, 150ms) ease-out;
+  }
+
+  .animate-pop {
+    animation: pop var(--duration-fast, 150ms) ease-out;
+  }
+
+  .animate-checkmark-draw {
+    animation: checkmark-draw var(--duration-fast, 150ms) ease-out forwards;
   }
 }
