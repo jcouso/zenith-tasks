@@ -60,6 +60,26 @@ export interface TaskActions {
   uncompleteTask: (id: string, targetStatus?: TaskStatus) => Promise<Task>;
   /** Synchronous getter for a task by id */
   getTask: (id: string) => Task | undefined;
+  /**
+   * Deletes multiple tasks. Non-existent IDs are silently skipped.
+   */
+  bulkDelete: (ids: string[]) => Promise<void>;
+  /**
+   * Applies updates to multiple tasks. Non-existent IDs are skipped.
+   * Returns array of successfully updated tasks.
+   */
+  bulkUpdate: (ids: string[], updates: TaskUpdates) => Promise<Task[]>;
+  /**
+   * Moves a task to a specific index. Clamps index to valid range.
+   * Does nothing if task doesn't exist or is already at target position.
+   */
+  moveTask: (id: string, toIndex: number) => Promise<void>;
+  /**
+   * Reorders tasks according to provided ID array.
+   * Duplicates are deduplicated (first occurrence kept).
+   * IDs not in the array retain their relative positions after provided IDs.
+   */
+  reorderTasks: (orderedIds: string[]) => Promise<void>;
 }
 
 /**

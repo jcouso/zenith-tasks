@@ -5,6 +5,24 @@ import { generateUUID } from '@/lib/utils/uuid';
 import type { Task, TaskStore, StoreCreateTaskInput, TaskUpdates, TaskStatus } from './types';
 
 /**
+ * Applies completion timestamp logic based on status changes.
+ * Sets completedAt when transitioning to 'done', clears it when leaving 'done'.
+ */
+function applyCompletionTimestamp(
+  task: Task,
+  updates: TaskUpdates,
+  now: string
+): { completedAt: string | null } | Record<string, never> {
+  if (updates.status === 'done' && task.status !== 'done') {
+    return { completedAt: now };
+  }
+  if (updates.status && updates.status !== 'done' && task.status === 'done') {
+    return { completedAt: null };
+  }
+  return {};
+}
+
+/**
  * Task store with CRUD operations and IndexedDB persistence.
  *
  * Design decisions:
@@ -113,13 +131,15 @@ export const useTaskStore = create<TaskStore>((set, get) => ({
       throw new Error(`Task not found: ${id}`);
     }
 
+    const now = new Date().toISOString();
     const updatedTask: Task = {
       ...existingTask,
       ...updates,
+      ...applyCompletionTimestamp(existingTask, updates, now),
       // Preserve immutable fields regardless of updates
       id: existingTask.id,
       createdAt: existingTask.createdAt,
-      updatedAt: new Date().toISOString(),
+      updatedAt: now,
     };
 
     const previousTasks = tasks;
@@ -246,6 +266,176 @@ export const useTaskStore = create<TaskStore>((set, get) => ({
     }
 
     return updatedTask;
+  },
+
+  // Bulk delete multiple tasks
+  bulkDelete: async (ids: string[]): Promise<void> => {
+    if (ids.length === 0) return;
+
+    const { tasks: previousTasks, taskIds: previousTaskIds } = get();
+
+    // Filter to only existing task IDs
+    const existingIds = ids.filter((id) => previousTasks[id]);
+    if (existingIds.length === 0) return;
+
+    // Build new state without the deleted tasks
+    const idsToRemove = new Set(existingIds);
+    const newTasks = Object.fromEntries(
+      Object.entries(previousTasks).filter(([id]) => !idsToRemove.has(id))
+    );
+    const newTaskIds = previousTaskIds.filter((id) => !idsToRemove.has(id));
+
+    // Optimistic update
+    set({ tasks: newTasks, taskIds: newTaskIds });
+
+    // Persist with rollback on failure
+    try {
+      await db.tasks.bulkDelete(existingIds);
+    } catch (error) {
+      set({ tasks: previousTasks, taskIds: previousTaskIds });
+      throw error;
+    }
+  },
+
+  // Bulk update multiple tasks with the same updates
+  bulkUpdate: async (ids: string[], updates: TaskUpdates): Promise<Task[]> => {
+    if (ids.length === 0) return [];
+
+    const { tasks: previousTasks, taskIds } = get();
+    const now = new Date().toISOString();
+
+    // Filter to only existing task IDs
+    const existingIds = ids.filter((id) => previousTasks[id]);
+    if (existingIds.length === 0) return [];
+
+    // Build updated tasks array (existingIds are already filtered to existing tasks)
+    const updatedTasks: Task[] = existingIds
+      .map((id) => previousTasks[id])
+      .filter((task): task is Task => task !== undefined)
+      .map((task) => ({
+        ...task,
+        ...updates,
+        ...applyCompletionTimestamp(task, updates, now),
+        // Preserve immutable fields
+        id: task.id,
+        createdAt: task.createdAt,
+        updatedAt: now,
+      }));
+
+    // Build new tasks map
+    const newTasks = { ...previousTasks };
+    updatedTasks.forEach((task) => {
+      newTasks[task.id] = task;
+    });
+
+    // Optimistic update
+    set({ tasks: newTasks, taskIds });
+
+    // Persist with rollback on failure
+    try {
+      await db.tasks.bulkPut(updatedTasks);
+    } catch (error) {
+      set({ tasks: previousTasks, taskIds });
+      throw error;
+    }
+
+    return updatedTasks;
+  },
+
+  // Move a task to a specific index
+  moveTask: async (id: string, toIndex: number): Promise<void> => {
+    const { tasks: previousTasks, taskIds: previousTaskIds } = get();
+
+    const task = previousTasks[id];
+    if (!task) return;
+
+    const currentIndex = previousTaskIds.indexOf(id);
+    if (currentIndex === -1) return;
+
+    // Clamp index to valid range
+    const clampedIndex = Math.max(0, Math.min(toIndex, previousTaskIds.length - 1));
+    if (currentIndex === clampedIndex) return;
+
+    // Build new taskIds array with moved task
+    const newTaskIds = [...previousTaskIds];
+    newTaskIds.splice(currentIndex, 1);
+    newTaskIds.splice(clampedIndex, 0, id);
+
+    const now = new Date().toISOString();
+    const newTasks = { ...previousTasks };
+    const tasksToUpdate: Task[] = [];
+
+    // Update order field only for tasks whose order changed
+    newTaskIds.forEach((taskId, index) => {
+      const existingTask = newTasks[taskId];
+      if (existingTask && existingTask.order !== index) {
+        const updated = { ...existingTask, order: index, updatedAt: now };
+        newTasks[taskId] = updated;
+        tasksToUpdate.push(updated);
+      }
+    });
+
+    // Optimistic update
+    set({ tasks: newTasks, taskIds: newTaskIds });
+
+    // Persist with rollback on failure
+    try {
+      if (tasksToUpdate.length > 0) {
+        await db.tasks.bulkPut(tasksToUpdate);
+      }
+    } catch (error) {
+      set({ tasks: previousTasks, taskIds: previousTaskIds });
+      throw error;
+    }
+  },
+
+  // Reorder tasks according to provided ID array
+  reorderTasks: async (orderedIds: string[]): Promise<void> => {
+    const { tasks: previousTasks, taskIds: previousTaskIds } = get();
+
+    if (orderedIds.length === 0) return;
+
+    // Deduplicate while preserving first occurrence order, filter out non-existent IDs
+    const seen = new Set<string>();
+    const deduplicatedIds = orderedIds.filter((id) => {
+      if (seen.has(id) || !previousTasks[id]) return false;
+      seen.add(id);
+      return true;
+    });
+
+    if (deduplicatedIds.length === 0) return;
+
+    // Build new order: provided IDs first, then remaining IDs in their original relative order
+    const orderedSet = new Set(deduplicatedIds);
+    const remainingIds = previousTaskIds.filter((id) => !orderedSet.has(id));
+    const newTaskIds = [...deduplicatedIds, ...remainingIds];
+
+    const now = new Date().toISOString();
+    const newTasks = { ...previousTasks };
+    const tasksToUpdate: Task[] = [];
+
+    // Update order field only for tasks whose order changed
+    newTaskIds.forEach((taskId, index) => {
+      const existingTask = newTasks[taskId];
+      if (existingTask && existingTask.order !== index) {
+        const updated = { ...existingTask, order: index, updatedAt: now };
+        newTasks[taskId] = updated;
+        tasksToUpdate.push(updated);
+      }
+    });
+
+    // Optimistic update
+    set({ tasks: newTasks, taskIds: newTaskIds });
+
+    // Persist with rollback on failure
+    try {
+      if (tasksToUpdate.length > 0) {
+        await db.tasks.bulkPut(tasksToUpdate);
+      }
+    } catch (error) {
+      set({ tasks: previousTasks, taskIds: previousTaskIds });
+      throw error;
+    }
   },
 }));
 
