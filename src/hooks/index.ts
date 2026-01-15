@@ -32,3 +32,17 @@ export {
   useOverdueTasks,
   useViewState,
 } from './useTaskSelectors';
+
+// Toast notifications
+export {
+  useToast,
+  ToastProvider,
+  MAX_TOASTS,
+  DEFAULT_DURATIONS,
+  DEDUP_WINDOW_MS,
+  type Toast,
+  type ToastVariant,
+  type ToastOptions,
+  type ToastContextValue,
+  type ToastProviderProps,
+} from './useToast';

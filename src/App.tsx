@@ -1,6 +1,8 @@
 import { useSystemThemeListener } from '@/hooks/useSystemThemeListener';
+import { ToastProvider } from '@/hooks/useToast';
+import { ToastContainer } from '@/components/ui/ToastContainer';
 
-function App() {
+function AppContent() {
   // Listen for system theme changes and update the UI store
   useSystemThemeListener();
 
@@ -18,7 +20,16 @@ function App() {
           <span className="priority-p4 font-medium">P4</span>
         </div>
       </main>
+      <ToastContainer />
     </div>
+  );
+}
+
+function App() {
+  return (
+    <ToastProvider>
+      <AppContent />
+    </ToastProvider>
   );
 }
 
