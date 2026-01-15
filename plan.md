@@ -182,7 +182,7 @@
 <!-- status: pending -->
 
 ### Chunk 3.1: Button and Icon Components
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 1.3 -->
 <!-- effort: small -->
 - Button component (variants: primary, secondary, ghost, danger; sizes: sm, md, lg)
@@ -265,7 +265,7 @@
 **Tests:** Sidebar collapses, view counts display correctly
 
 ### Chunk 3.10: Header Component
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 3.2, 2.4, 2.5 -->
 <!-- effort: small -->
 - Header component with search input
@@ -275,7 +275,7 @@
 **Tests:** Search focuses correctly, dark mode toggle works
 
 ### Chunk 3.11: Main Layout Shell
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 3.9, 3.10 -->
 <!-- effort: small -->
 - Main content area with proper responsive behavior
@@ -284,7 +284,7 @@
 **Tests:** Layout responds to breakpoints correctly
 
 ### Chunk 3.12: Detail Panel Container
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 3.11, 2.5 -->
 <!-- effort: small -->
 - Detail panel container (slide-in from right)
