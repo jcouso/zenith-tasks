@@ -81,7 +81,7 @@
 **Tests:** Unit tests for all date utilities with edge cases
 
 ### Chunk 1.8: Recurrence Calculation Utilities
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 1.7 -->
 <!-- effort: medium -->
 - Calculate next occurrence for daily recurrence
