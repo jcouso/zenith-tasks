@@ -218,7 +218,7 @@
 **Tests:** Modals trap focus, escape closes, screen reader announcements work
 
 ### Chunk 3.5: Dropdown and Tooltip Components
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 3.1 -->
 <!-- effort: small -->
 - Dropdown menu component
