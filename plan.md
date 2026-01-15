@@ -200,7 +200,7 @@
 **Tests:** Components render correctly, animations work, accessibility attributes present
 
 ### Chunk 3.3: Badge Component
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 3.1 -->
 <!-- effort: small -->
 - Badge component for tags and priority indicators
