@@ -1,0 +1,17 @@
+import { describe, it, expect } from 'vitest'
+import { render, screen } from '@testing-library/react'
+import App from '@/App'
+
+describe('App', () => {
+  it('renders correctly with expected content', () => {
+    render(<App />)
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('TaskFlow Pro')
+    expect(screen.getByText('Application initialized successfully.')).toBeInTheDocument()
+  })
+
+  it('renders without crashing', () => {
+    const { container } = render(<App />)
+    expect(container).toBeTruthy()
+  })
+})
