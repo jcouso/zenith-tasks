@@ -136,7 +136,7 @@
 **Tests:** Store actions work correctly, persistence verified
 
 ### Chunk 2.3: Task Store - Bulk Operations and Reordering
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 2.2 -->
 <!-- effort: small -->
 - Implement bulk operations (bulkDelete, bulkUpdate)
