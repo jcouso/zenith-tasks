@@ -1,0 +1,772 @@
+// src/lib/utils/dates.test.ts
+
+import { describe, it, expect } from 'vitest';
+import {
+  DEFAULT_UPCOMING_DAYS,
+  normalizeToDate,
+  startOfDay,
+  endOfDay,
+  isValidISODate,
+  isValidTime,
+  parseISODate,
+  parseTime,
+  combineDateAndTime,
+  formatISODate,
+  formatTime,
+  formatDisplayTime,
+  getRelativeDayLabel,
+  formatDisplayDate,
+  formatRelativeDate,
+  isToday,
+  isTomorrow,
+  isYesterday,
+  isOverdue,
+  isUpcoming,
+  isSameDay,
+  isPast,
+  isFuture,
+  addDays,
+  getDaysDifference,
+  getWeekday,
+  getWeekdayName,
+} from './dates';
+
+// ============================================================================
+// Core Helper Tests
+// ============================================================================
+
+describe('normalizeToDate', () => {
+  it('returns same Date object when given Date input', () => {
+    const date = new Date(2025, 0, 15, 10, 30);
+    const result = normalizeToDate(date);
+
+    expect(result).toBeInstanceOf(Date);
+    expect(result?.getTime()).toBe(date.getTime());
+  });
+
+  it('parses valid ISO string and returns Date', () => {
+    const result = normalizeToDate('2025-01-15');
+
+    expect(result).toBeInstanceOf(Date);
+    expect(result?.getFullYear()).toBe(2025);
+    expect(result?.getMonth()).toBe(0); // January
+    expect(result?.getDate()).toBe(15);
+  });
+
+  it('returns null for invalid string', () => {
+    expect(normalizeToDate('invalid')).toBe(null);
+    expect(normalizeToDate('2025-13-01')).toBe(null);
+    expect(normalizeToDate('not-a-date')).toBe(null);
+  });
+
+  it('returns null for invalid Date object', () => {
+    const invalidDate = new Date('invalid');
+    expect(normalizeToDate(invalidDate)).toBe(null);
+  });
+});
+
+describe('startOfDay', () => {
+  it('returns date with time set to 00:00:00.000', () => {
+    const date = new Date(2025, 0, 15, 14, 30, 45, 123);
+    const result = startOfDay(date);
+
+    expect(result.getFullYear()).toBe(2025);
+    expect(result.getMonth()).toBe(0);
+    expect(result.getDate()).toBe(15);
+    expect(result.getHours()).toBe(0);
+    expect(result.getMinutes()).toBe(0);
+    expect(result.getSeconds()).toBe(0);
+    expect(result.getMilliseconds()).toBe(0);
+  });
+
+  it('does not modify the original date', () => {
+    const date = new Date(2025, 0, 15, 14, 30);
+    startOfDay(date);
+
+    expect(date.getHours()).toBe(14);
+    expect(date.getMinutes()).toBe(30);
+  });
+});
+
+describe('endOfDay', () => {
+  it('returns date with time set to 23:59:59.999', () => {
+    const date = new Date(2025, 0, 15, 10, 15, 30, 0);
+    const result = endOfDay(date);
+
+    expect(result.getFullYear()).toBe(2025);
+    expect(result.getMonth()).toBe(0);
+    expect(result.getDate()).toBe(15);
+    expect(result.getHours()).toBe(23);
+    expect(result.getMinutes()).toBe(59);
+    expect(result.getSeconds()).toBe(59);
+    expect(result.getMilliseconds()).toBe(999);
+  });
+
+  it('does not modify the original date', () => {
+    const date = new Date(2025, 0, 15, 10, 15);
+    endOfDay(date);
+
+    expect(date.getHours()).toBe(10);
+    expect(date.getMinutes()).toBe(15);
+  });
+});
+
+// ============================================================================
+// Validation Tests
+// ============================================================================
+
+describe('isValidISODate', () => {
+  it('returns true for valid date format', () => {
+    expect(isValidISODate('2025-01-15')).toBe(true);
+    expect(isValidISODate('2024-12-31')).toBe(true);
+    expect(isValidISODate('2020-02-29')).toBe(true); // Leap year
+  });
+
+  it('returns false for invalid formats', () => {
+    expect(isValidISODate('01-15-2025')).toBe(false);
+    expect(isValidISODate('2025/01/15')).toBe(false);
+    expect(isValidISODate('2025-1-15')).toBe(false); // Missing leading zero
+    expect(isValidISODate('25-01-15')).toBe(false); // Short year
+    expect(isValidISODate('invalid')).toBe(false);
+    expect(isValidISODate('')).toBe(false);
+  });
+
+  it('returns false for impossible dates', () => {
+    expect(isValidISODate('2025-02-30')).toBe(false); // Feb 30
+    expect(isValidISODate('2025-04-31')).toBe(false); // Apr 31
+    expect(isValidISODate('2025-13-01')).toBe(false); // Month 13
+    expect(isValidISODate('2025-00-15')).toBe(false); // Month 0
+    expect(isValidISODate('2025-01-32')).toBe(false); // Day 32
+  });
+
+  it('returns false for invalid leap year date', () => {
+    expect(isValidISODate('2023-02-29')).toBe(false); // 2023 is not a leap year
+    expect(isValidISODate('2100-02-29')).toBe(false); // 2100 is not a leap year
+  });
+
+  it('handles leap year dates correctly', () => {
+    expect(isValidISODate('2024-02-29')).toBe(true); // Leap year
+    expect(isValidISODate('2000-02-29')).toBe(true); // Divisible by 400
+  });
+});
+
+describe('isValidTime', () => {
+  it('returns true for valid HH:mm format', () => {
+    expect(isValidTime('00:00')).toBe(true);
+    expect(isValidTime('12:30')).toBe(true);
+    expect(isValidTime('23:59')).toBe(true);
+    expect(isValidTime('09:05')).toBe(true);
+  });
+
+  it('returns false for invalid formats', () => {
+    expect(isValidTime('25:00')).toBe(false); // Invalid hours
+    expect(isValidTime('12:60')).toBe(false); // Invalid minutes
+    expect(isValidTime('1:30')).toBe(false); // Missing leading zero
+    expect(isValidTime('12:5')).toBe(false); // Missing leading zero
+    expect(isValidTime('12:30:00')).toBe(false); // Too many parts
+    expect(isValidTime('invalid')).toBe(false);
+    expect(isValidTime('')).toBe(false);
+  });
+});
+
+// ============================================================================
+// Parsing Tests
+// ============================================================================
+
+describe('parseISODate', () => {
+  it('parses valid YYYY-MM-DD string to Date object', () => {
+    const result = parseISODate('2025-01-15');
+
+    expect(result).toBeInstanceOf(Date);
+    expect(result?.getFullYear()).toBe(2025);
+    expect(result?.getMonth()).toBe(0);
+    expect(result?.getDate()).toBe(15);
+  });
+
+  it('returns Date at start of day', () => {
+    const result = parseISODate('2025-01-15');
+
+    expect(result?.getHours()).toBe(0);
+    expect(result?.getMinutes()).toBe(0);
+    expect(result?.getSeconds()).toBe(0);
+    expect(result?.getMilliseconds()).toBe(0);
+  });
+
+  it('returns null for invalid date string', () => {
+    expect(parseISODate('invalid')).toBe(null);
+    expect(parseISODate('01-15-2025')).toBe(null);
+    expect(parseISODate('')).toBe(null);
+  });
+
+  it('returns null for impossible dates', () => {
+    expect(parseISODate('2025-02-30')).toBe(null);
+    expect(parseISODate('2025-04-31')).toBe(null);
+  });
+
+  it('handles leap year dates correctly', () => {
+    const leapYearDate = parseISODate('2024-02-29');
+    expect(leapYearDate).toBeInstanceOf(Date);
+    expect(leapYearDate?.getMonth()).toBe(1);
+    expect(leapYearDate?.getDate()).toBe(29);
+  });
+
+  it('returns null for invalid leap year date', () => {
+    expect(parseISODate('2023-02-29')).toBe(null);
+  });
+});
+
+describe('parseTime', () => {
+  it('parses valid HH:mm string to hours and minutes', () => {
+    expect(parseTime('14:30')).toEqual({ hours: 14, minutes: 30 });
+    expect(parseTime('00:00')).toEqual({ hours: 0, minutes: 0 });
+    expect(parseTime('23:59')).toEqual({ hours: 23, minutes: 59 });
+  });
+
+  it('returns null for out-of-range hours or minutes', () => {
+    expect(parseTime('25:00')).toBe(null);
+    expect(parseTime('12:60')).toBe(null);
+    expect(parseTime('-1:30')).toBe(null);
+  });
+
+  it('returns null for invalid format', () => {
+    expect(parseTime('invalid')).toBe(null);
+    expect(parseTime('1:30')).toBe(null);
+    expect(parseTime('')).toBe(null);
+  });
+});
+
+describe('combineDateAndTime', () => {
+  it('creates correct Date from date and time strings', () => {
+    const result = combineDateAndTime('2025-01-15', '14:30');
+
+    expect(result).toBeInstanceOf(Date);
+    expect(result?.getFullYear()).toBe(2025);
+    expect(result?.getMonth()).toBe(0);
+    expect(result?.getDate()).toBe(15);
+    expect(result?.getHours()).toBe(14);
+    expect(result?.getMinutes()).toBe(30);
+    expect(result?.getSeconds()).toBe(0);
+  });
+
+  it('returns null for invalid date', () => {
+    expect(combineDateAndTime('invalid', '14:30')).toBe(null);
+    expect(combineDateAndTime('2025-02-30', '14:30')).toBe(null);
+  });
+
+  it('returns null for invalid time', () => {
+    expect(combineDateAndTime('2025-01-15', 'invalid')).toBe(null);
+    expect(combineDateAndTime('2025-01-15', '25:00')).toBe(null);
+  });
+
+  it('returns null when both inputs are invalid', () => {
+    expect(combineDateAndTime('invalid', 'invalid')).toBe(null);
+  });
+});
+
+// ============================================================================
+// Formatting Tests
+// ============================================================================
+
+describe('formatISODate', () => {
+  it('returns correct YYYY-MM-DD format', () => {
+    const date = new Date(2025, 0, 15);
+    expect(formatISODate(date)).toBe('2025-01-15');
+  });
+
+  it('handles single-digit months and days with zero-padding', () => {
+    const date = new Date(2025, 0, 5); // Jan 5
+    expect(formatISODate(date)).toBe('2025-01-05');
+
+    const date2 = new Date(2025, 8, 9); // Sep 9
+    expect(formatISODate(date2)).toBe('2025-09-09');
+  });
+
+  it('handles December correctly', () => {
+    const date = new Date(2025, 11, 31); // Dec 31
+    expect(formatISODate(date)).toBe('2025-12-31');
+  });
+});
+
+describe('formatTime', () => {
+  it('returns correct HH:mm 24-hour format', () => {
+    const date = new Date(2025, 0, 15, 15, 5);
+    expect(formatTime(date)).toBe('15:05');
+  });
+
+  it('handles midnight correctly', () => {
+    const date = new Date(2025, 0, 15, 0, 0);
+    expect(formatTime(date)).toBe('00:00');
+  });
+
+  it('handles noon correctly', () => {
+    const date = new Date(2025, 0, 15, 12, 0);
+    expect(formatTime(date)).toBe('12:00');
+  });
+
+  it('handles single-digit hours and minutes with zero-padding', () => {
+    const date = new Date(2025, 0, 15, 9, 5);
+    expect(formatTime(date)).toBe('09:05');
+  });
+});
+
+describe('formatDisplayTime', () => {
+  it('converts 24-hour to 12-hour format correctly', () => {
+    expect(formatDisplayTime('14:30')).toBe('2:30 PM');
+    expect(formatDisplayTime('09:15')).toBe('9:15 AM');
+    expect(formatDisplayTime('23:45')).toBe('11:45 PM');
+  });
+
+  it('handles noon correctly', () => {
+    expect(formatDisplayTime('12:00')).toBe('12:00 PM');
+    expect(formatDisplayTime('12:30')).toBe('12:30 PM');
+  });
+
+  it('handles midnight correctly', () => {
+    expect(formatDisplayTime('00:00')).toBe('12:00 AM');
+    expect(formatDisplayTime('00:30')).toBe('12:30 AM');
+  });
+
+  it('returns original string for invalid input', () => {
+    expect(formatDisplayTime('invalid')).toBe('invalid');
+    expect(formatDisplayTime('25:00')).toBe('25:00');
+  });
+});
+
+describe('getRelativeDayLabel', () => {
+  const now = new Date(2025, 0, 15, 12, 0); // Jan 15, 2025, noon
+
+  it('returns correct label for today/tomorrow/yesterday', () => {
+    expect(getRelativeDayLabel(new Date(2025, 0, 15), now)).toBe('today');
+    expect(getRelativeDayLabel(new Date(2025, 0, 16), now)).toBe('tomorrow');
+    expect(getRelativeDayLabel(new Date(2025, 0, 14), now)).toBe('yesterday');
+  });
+
+  it('returns null for other dates', () => {
+    expect(getRelativeDayLabel(new Date(2025, 0, 17), now)).toBe(null);
+    expect(getRelativeDayLabel(new Date(2025, 0, 13), now)).toBe(null);
+    expect(getRelativeDayLabel(new Date(2024, 0, 15), now)).toBe(null);
+  });
+
+  it('works with ISO string input', () => {
+    expect(getRelativeDayLabel('2025-01-15', now)).toBe('today');
+    expect(getRelativeDayLabel('2025-01-16', now)).toBe('tomorrow');
+  });
+
+  it('returns null for invalid input', () => {
+    expect(getRelativeDayLabel('invalid', now)).toBe(null);
+  });
+});
+
+describe('formatDisplayDate', () => {
+  const now = new Date(2025, 0, 15, 12, 0); // Jan 15, 2025, noon
+
+  it('returns "Today" for current date', () => {
+    expect(formatDisplayDate(new Date(2025, 0, 15, 8, 30), now)).toBe('Today');
+    expect(formatDisplayDate(new Date(2025, 0, 15, 23, 59), now)).toBe('Today');
+  });
+
+  it('returns "Tomorrow" for next day', () => {
+    expect(formatDisplayDate(new Date(2025, 0, 16), now)).toBe('Tomorrow');
+  });
+
+  it('returns "Yesterday" for previous day', () => {
+    expect(formatDisplayDate(new Date(2025, 0, 14), now)).toBe('Yesterday');
+  });
+
+  it('handles string input by parsing internally', () => {
+    expect(formatDisplayDate('2025-01-15', now)).toBe('Today');
+    expect(formatDisplayDate('2025-01-16', now)).toBe('Tomorrow');
+  });
+
+  it('returns weekday and date for dates within current year', () => {
+    // Jan 20, 2025 is a Monday
+    const result = formatDisplayDate(new Date(2025, 0, 20), now);
+    expect(result).toBe('Mon, Jan 20');
+
+    // Mar 15, 2025 is a Saturday
+    const result2 = formatDisplayDate(new Date(2025, 2, 15), now);
+    expect(result2).toBe('Sat, Mar 15');
+  });
+
+  it('includes year for dates in different year', () => {
+    expect(formatDisplayDate(new Date(2024, 0, 15), now)).toBe('Jan 15, 2024');
+    expect(formatDisplayDate(new Date(2026, 5, 20), now)).toBe('Jun 20, 2026');
+  });
+
+  it('returns original string for invalid input', () => {
+    expect(formatDisplayDate('invalid', now)).toBe('invalid');
+  });
+});
+
+describe('formatRelativeDate', () => {
+  const now = new Date(2025, 0, 15, 12, 0); // Jan 15, 2025, noon
+
+  it('returns "today" for current date', () => {
+    expect(formatRelativeDate(new Date(2025, 0, 15), now)).toBe('today');
+    expect(formatRelativeDate('2025-01-15', now)).toBe('today');
+  });
+
+  it('returns "in X days" for future dates', () => {
+    expect(formatRelativeDate(new Date(2025, 0, 17), now)).toBe('in 2 days');
+    expect(formatRelativeDate(new Date(2025, 0, 20), now)).toBe('in 5 days');
+  });
+
+  it('returns "X days ago" for past dates', () => {
+    expect(formatRelativeDate(new Date(2025, 0, 13), now)).toBe('2 days ago');
+    expect(formatRelativeDate(new Date(2025, 0, 10), now)).toBe('5 days ago');
+  });
+
+  it('handles singular day correctly', () => {
+    expect(formatRelativeDate(new Date(2025, 0, 16), now)).toBe('tomorrow');
+    expect(formatRelativeDate(new Date(2025, 0, 14), now)).toBe('yesterday');
+  });
+
+  it('returns original string for invalid input', () => {
+    expect(formatRelativeDate('invalid', now)).toBe('invalid');
+  });
+});
+
+// ============================================================================
+// Comparison Tests
+// ============================================================================
+
+describe('isToday', () => {
+  const now = new Date(2025, 0, 15, 12, 0); // Jan 15, 2025, noon
+
+  it('returns true for current date, false for yesterday/tomorrow', () => {
+    expect(isToday(new Date(2025, 0, 15), now)).toBe(true);
+    expect(isToday(new Date(2025, 0, 14), now)).toBe(false);
+    expect(isToday(new Date(2025, 0, 16), now)).toBe(false);
+  });
+
+  it('works with both Date objects and ISO strings', () => {
+    expect(isToday(new Date(2025, 0, 15, 8, 30), now)).toBe(true);
+    expect(isToday('2025-01-15', now)).toBe(true);
+    expect(isToday('2025-01-14', now)).toBe(false);
+  });
+
+  it('handles dates at day boundaries', () => {
+    // 23:59:59 today is still today
+    expect(isToday(new Date(2025, 0, 15, 23, 59, 59), now)).toBe(true);
+    // 00:00:00 today is still today
+    expect(isToday(new Date(2025, 0, 15, 0, 0, 0), now)).toBe(true);
+  });
+
+  it('returns false for invalid input', () => {
+    expect(isToday('invalid', now)).toBe(false);
+  });
+});
+
+describe('isTomorrow', () => {
+  const now = new Date(2025, 0, 15, 12, 0);
+
+  it('returns true only for next calendar day', () => {
+    expect(isTomorrow(new Date(2025, 0, 16), now)).toBe(true);
+    expect(isTomorrow(new Date(2025, 0, 15), now)).toBe(false);
+    expect(isTomorrow(new Date(2025, 0, 17), now)).toBe(false);
+  });
+
+  it('works with ISO strings', () => {
+    expect(isTomorrow('2025-01-16', now)).toBe(true);
+    expect(isTomorrow('2025-01-15', now)).toBe(false);
+  });
+});
+
+describe('isYesterday', () => {
+  const now = new Date(2025, 0, 15, 12, 0);
+
+  it('returns true only for previous calendar day', () => {
+    expect(isYesterday(new Date(2025, 0, 14), now)).toBe(true);
+    expect(isYesterday(new Date(2025, 0, 15), now)).toBe(false);
+    expect(isYesterday(new Date(2025, 0, 13), now)).toBe(false);
+  });
+
+  it('works with ISO strings', () => {
+    expect(isYesterday('2025-01-14', now)).toBe(true);
+    expect(isYesterday('2025-01-15', now)).toBe(false);
+  });
+});
+
+describe('isOverdue', () => {
+  const now = new Date(2025, 0, 15, 12, 0);
+
+  it('returns true for dates before today, false for today and future', () => {
+    expect(isOverdue(new Date(2025, 0, 14), now)).toBe(true);
+    expect(isOverdue(new Date(2025, 0, 10), now)).toBe(true);
+    expect(isOverdue(new Date(2025, 0, 15), now)).toBe(false); // Today
+    expect(isOverdue(new Date(2025, 0, 16), now)).toBe(false); // Tomorrow
+  });
+
+  it('compares calendar days, not datetime', () => {
+    // Even at 23:59, yesterday is overdue
+    expect(isOverdue(new Date(2025, 0, 14, 23, 59), now)).toBe(true);
+    // Even at 00:00, today is not overdue
+    expect(isOverdue(new Date(2025, 0, 15, 0, 0), now)).toBe(false);
+  });
+
+  it('works with ISO strings', () => {
+    expect(isOverdue('2025-01-14', now)).toBe(true);
+    expect(isOverdue('2025-01-15', now)).toBe(false);
+  });
+});
+
+describe('isUpcoming', () => {
+  const now = new Date(2025, 0, 15, 12, 0); // Jan 15, 2025
+
+  it('returns true for dates from tomorrow through N days out', () => {
+    // With default 7 days
+    expect(isUpcoming(new Date(2025, 0, 16), 7, now)).toBe(true); // Tomorrow
+    expect(isUpcoming(new Date(2025, 0, 18), 7, now)).toBe(true); // 3 days out
+    expect(isUpcoming(new Date(2025, 0, 22), 7, now)).toBe(true); // 7 days out
+  });
+
+  it('returns false for today', () => {
+    expect(isUpcoming(new Date(2025, 0, 15), 7, now)).toBe(false);
+  });
+
+  it('returns false for dates beyond N days', () => {
+    expect(isUpcoming(new Date(2025, 0, 23), 7, now)).toBe(false); // 8 days out
+    expect(isUpcoming(new Date(2025, 1, 1), 7, now)).toBe(false);
+  });
+
+  it('returns false for past dates', () => {
+    expect(isUpcoming(new Date(2025, 0, 14), 7, now)).toBe(false);
+    expect(isUpcoming(new Date(2025, 0, 10), 7, now)).toBe(false);
+  });
+
+  it('uses DEFAULT_UPCOMING_DAYS (7) when not specified', () => {
+    expect(DEFAULT_UPCOMING_DAYS).toBe(7);
+    expect(isUpcoming(new Date(2025, 0, 22), undefined, now)).toBe(true); // 7 days
+    expect(isUpcoming(new Date(2025, 0, 23), undefined, now)).toBe(false); // 8 days
+  });
+
+  it('respects custom days parameter', () => {
+    expect(isUpcoming(new Date(2025, 0, 17), 2, now)).toBe(true); // 2 days
+    expect(isUpcoming(new Date(2025, 0, 18), 2, now)).toBe(false); // 3 days
+  });
+
+  it('works with ISO strings', () => {
+    expect(isUpcoming('2025-01-16', 7, now)).toBe(true);
+    expect(isUpcoming('2025-01-15', 7, now)).toBe(false);
+  });
+});
+
+describe('isSameDay', () => {
+  it('returns true for same calendar day regardless of time', () => {
+    const date1 = new Date(2025, 0, 15, 8, 0);
+    const date2 = new Date(2025, 0, 15, 20, 30);
+    expect(isSameDay(date1, date2)).toBe(true);
+  });
+
+  it('returns false for different days', () => {
+    const date1 = new Date(2025, 0, 15);
+    const date2 = new Date(2025, 0, 16);
+    expect(isSameDay(date1, date2)).toBe(false);
+  });
+
+  it('works with mixed Date objects and ISO strings', () => {
+    expect(isSameDay(new Date(2025, 0, 15), '2025-01-15')).toBe(true);
+    expect(isSameDay('2025-01-15', new Date(2025, 0, 15))).toBe(true);
+    expect(isSameDay('2025-01-15', '2025-01-15')).toBe(true);
+    expect(isSameDay('2025-01-15', '2025-01-16')).toBe(false);
+  });
+
+  it('returns false for invalid inputs', () => {
+    expect(isSameDay('invalid', new Date())).toBe(false);
+    expect(isSameDay(new Date(), 'invalid')).toBe(false);
+  });
+});
+
+describe('isPast and isFuture', () => {
+  const now = new Date(2025, 0, 15, 12, 0, 0, 0); // Noon on Jan 15
+
+  it('isPast considers time component, not just date', () => {
+    // Same day, earlier time
+    expect(isPast(new Date(2025, 0, 15, 11, 59, 59), now)).toBe(true);
+    // Same day, same time
+    expect(isPast(new Date(2025, 0, 15, 12, 0, 0, 0), now)).toBe(false);
+    // Same day, later time
+    expect(isPast(new Date(2025, 0, 15, 12, 0, 1), now)).toBe(false);
+  });
+
+  it('isFuture considers time component, not just date', () => {
+    // Same day, later time
+    expect(isFuture(new Date(2025, 0, 15, 12, 0, 1), now)).toBe(true);
+    // Same day, same time
+    expect(isFuture(new Date(2025, 0, 15, 12, 0, 0, 0), now)).toBe(false);
+    // Same day, earlier time
+    expect(isFuture(new Date(2025, 0, 15, 11, 59, 59), now)).toBe(false);
+  });
+
+  it('work with ISO strings (parsed as start of day)', () => {
+    // ISO strings are parsed as start of day (00:00)
+    // So a string for today at noon will be in the past
+    expect(isPast('2025-01-15', now)).toBe(true); // 00:00 < 12:00
+    expect(isPast('2025-01-14', now)).toBe(true);
+
+    expect(isFuture('2025-01-16', now)).toBe(true); // Tomorrow 00:00 > today 12:00
+  });
+});
+
+// ============================================================================
+// Calculation Tests
+// ============================================================================
+
+describe('addDays', () => {
+  it('adds positive days correctly', () => {
+    const date = new Date(2025, 0, 15);
+    const result = addDays(date, 5);
+
+    expect(result.getFullYear()).toBe(2025);
+    expect(result.getMonth()).toBe(0);
+    expect(result.getDate()).toBe(20);
+  });
+
+  it('subtracts days when given negative number', () => {
+    const date = new Date(2025, 0, 15);
+    const result = addDays(date, -5);
+
+    expect(result.getFullYear()).toBe(2025);
+    expect(result.getMonth()).toBe(0);
+    expect(result.getDate()).toBe(10);
+  });
+
+  it('handles month boundaries correctly', () => {
+    const date = new Date(2025, 0, 31); // Jan 31
+    const result = addDays(date, 1);
+
+    expect(result.getMonth()).toBe(1); // February
+    expect(result.getDate()).toBe(1);
+  });
+
+  it('handles year boundaries correctly', () => {
+    const date = new Date(2024, 11, 31); // Dec 31, 2024
+    const result = addDays(date, 1);
+
+    expect(result.getFullYear()).toBe(2025);
+    expect(result.getMonth()).toBe(0);
+    expect(result.getDate()).toBe(1);
+  });
+
+  it('handles leap year boundary correctly', () => {
+    const date = new Date(2024, 1, 28); // Feb 28, 2024 (leap year)
+    const result = addDays(date, 1);
+
+    expect(result.getMonth()).toBe(1);
+    expect(result.getDate()).toBe(29);
+
+    const result2 = addDays(date, 2);
+    expect(result2.getMonth()).toBe(2); // March
+    expect(result2.getDate()).toBe(1);
+  });
+
+  it('does not modify the original date', () => {
+    const date = new Date(2025, 0, 15);
+    addDays(date, 5);
+
+    expect(date.getDate()).toBe(15);
+  });
+});
+
+describe('getDaysDifference', () => {
+  it('returns positive when date2 > date1', () => {
+    expect(getDaysDifference(new Date(2025, 0, 15), new Date(2025, 0, 20))).toBe(5);
+    expect(getDaysDifference('2025-01-15', '2025-01-20')).toBe(5);
+  });
+
+  it('returns negative when date1 > date2', () => {
+    expect(getDaysDifference(new Date(2025, 0, 20), new Date(2025, 0, 15))).toBe(-5);
+  });
+
+  it('returns 0 for same calendar day regardless of time', () => {
+    const date1 = new Date(2025, 0, 15, 8, 0);
+    const date2 = new Date(2025, 0, 15, 20, 30);
+    expect(getDaysDifference(date1, date2)).toBe(0);
+  });
+
+  it('handles cross-month differences', () => {
+    expect(getDaysDifference('2025-01-31', '2025-02-02')).toBe(2);
+  });
+
+  it('handles cross-year differences', () => {
+    expect(getDaysDifference('2024-12-31', '2025-01-01')).toBe(1);
+  });
+
+  it('returns 0 for invalid inputs', () => {
+    expect(getDaysDifference('invalid', '2025-01-15')).toBe(0);
+    expect(getDaysDifference('2025-01-15', 'invalid')).toBe(0);
+  });
+});
+
+describe('getWeekday', () => {
+  it('returns correct day number (0-6)', () => {
+    // Jan 15, 2025 is a Wednesday
+    expect(getWeekday(new Date(2025, 0, 15))).toBe(3);
+    // Jan 19, 2025 is a Sunday
+    expect(getWeekday(new Date(2025, 0, 19))).toBe(0);
+    // Jan 18, 2025 is a Saturday
+    expect(getWeekday(new Date(2025, 0, 18))).toBe(6);
+  });
+
+  it('works with ISO strings', () => {
+    expect(getWeekday('2025-01-15')).toBe(3); // Wednesday
+  });
+
+  it('returns -1 for invalid input', () => {
+    expect(getWeekday('invalid')).toBe(-1);
+  });
+});
+
+describe('getWeekdayName', () => {
+  it('returns correct short name', () => {
+    // Jan 15, 2025 is a Wednesday
+    expect(getWeekdayName(new Date(2025, 0, 15))).toBe('Wed');
+    expect(getWeekdayName(new Date(2025, 0, 15), 'short')).toBe('Wed');
+  });
+
+  it('returns correct long name', () => {
+    expect(getWeekdayName(new Date(2025, 0, 15), 'long')).toBe('Wednesday');
+  });
+
+  it('works with ISO strings', () => {
+    expect(getWeekdayName('2025-01-15')).toBe('Wed');
+    expect(getWeekdayName('2025-01-15', 'long')).toBe('Wednesday');
+  });
+
+  it('returns empty string for invalid input', () => {
+    expect(getWeekdayName('invalid')).toBe('');
+  });
+});
+
+// ============================================================================
+// Edge Cases
+// ============================================================================
+
+describe('Edge Cases', () => {
+  it('all comparison functions handle end-of-year dates correctly', () => {
+    const now = new Date(2024, 11, 31, 12, 0); // Dec 31, 2024
+
+    expect(isToday(new Date(2024, 11, 31), now)).toBe(true);
+    expect(isTomorrow(new Date(2025, 0, 1), now)).toBe(true);
+    expect(isYesterday(new Date(2024, 11, 30), now)).toBe(true); // Dec 30 is yesterday from Dec 31
+    expect(isOverdue(new Date(2024, 11, 29), now)).toBe(true); // Dec 29 is overdue from Dec 31
+  });
+
+  it('all functions handle string dates and Date objects interchangeably', () => {
+    const now = new Date(2025, 0, 15);
+    const dateObj = new Date(2025, 0, 20);
+    const dateStr = '2025-01-20';
+
+    // Formatting
+    expect(formatDisplayDate(dateObj, now)).toBe(formatDisplayDate(dateStr, now));
+    expect(formatRelativeDate(dateObj, now)).toBe(formatRelativeDate(dateStr, now));
+
+    // Comparisons
+    expect(isToday(dateObj, dateObj)).toBe(isToday(dateStr, dateObj));
+    expect(isSameDay(dateObj, dateStr)).toBe(true);
+
+    // Calculations
+    expect(getDaysDifference(now, dateObj)).toBe(getDaysDifference(now, dateStr));
+    expect(getWeekday(dateObj)).toBe(getWeekday(dateStr));
+  });
+});
