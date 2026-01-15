@@ -40,7 +40,7 @@
 **Tests:** Tailwind classes apply correctly, CSS variables defined
 
 ### Chunk 1.4: ESLint + Prettier Configuration
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 1.1 -->
 <!-- effort: small -->
 - Configure ESLint for React/TypeScript
