@@ -227,7 +227,7 @@
 **Tests:** Dropdown opens/closes correctly, tooltip positioning works
 
 ### Chunk 3.6: Toast Notification System
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 3.1 -->
 <!-- effort: small -->
 - Toast notification system with auto-dismiss
