@@ -236,7 +236,7 @@
 **Tests:** Toasts auto-dismiss, screen reader announcements work
 
 ### Chunk 3.7: Empty States and Loading Components
-<!-- status: pending -->
+<!-- status: in_progress -->
 <!-- depends_on: 3.1 -->
 <!-- effort: small -->
 - Empty state component with illustration placeholder and CTA

@@ -1,0 +1,33 @@
+/**
+ * Pre-built empty state variant content.
+ * Extracted for maintainability and future i18n support.
+ */
+export const EMPTY_STATE_CONTENT = {
+  inbox: {
+    title: 'Inbox is empty',
+    description: 'Tasks you add without a specific date will appear here.',
+    iconName: 'inbox' as const,
+  },
+  today: {
+    title: 'All caught up!',
+    description: "You've completed all your tasks for today.",
+    iconName: 'checkCircle' as const,
+  },
+  search: {
+    title: 'No results found',
+    description: 'Try adjusting your search terms or filters.',
+    iconName: 'search' as const,
+  },
+  tasks: {
+    title: 'No tasks yet',
+    description: 'Create your first task to get started.',
+    iconName: 'plus' as const,
+  },
+  error: {
+    title: 'Something went wrong',
+    description: 'Please try again or contact support if the problem persists.',
+    iconName: 'alertCircle' as const,
+  },
+} as const;
+
+export type EmptyStateVariant = keyof typeof EMPTY_STATE_CONTENT | 'custom';
