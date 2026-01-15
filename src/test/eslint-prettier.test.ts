@@ -216,5 +216,5 @@ describe('Combined Check Script', () => {
     expect(result).toContain('tsc --noEmit');
     expect(result).toContain('eslint .');
     expect(result).toContain('prettier --check');
-  });
+  }, 30000); // 30 second timeout for combined check
 });

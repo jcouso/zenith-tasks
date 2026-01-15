@@ -74,3 +74,38 @@ export {
   createTaskInputSchema,
 } from './taskSchema';
 export type { TaskInput, TaskUpdate, NoteInput } from './taskSchema';
+
+// ============================================================================
+// Import schemas
+// ============================================================================
+export {
+  MAX_IMPORT_TASKS,
+  MAX_TEXT_LINES,
+  importModeSchema,
+  importSourceSchema,
+  importOptionsSchema,
+  importValidationErrorSchema,
+  importValidationResultSchema,
+  importNoteSchema,
+  importSubtaskSchema,
+  importTaskSchema,
+  jsonImportSchema,
+  todoistDueSchema,
+  todoistTaskSchema,
+  todoistImportSchema,
+  plainTextImportSchema,
+  todoistToImportTask,
+} from './importSchema';
+export type {
+  ImportTask,
+  JsonImportData,
+  TodoistTask,
+  TodoistImportData,
+  ImportOptions,
+  ImportMode,
+  ImportSource,
+  ImportValidationError,
+  ImportValidationResult,
+  ImportNote,
+  ImportSubtask,
+} from './importSchema';
