@@ -114,7 +114,7 @@
 <!-- status: pending -->
 
 ### Chunk 2.1: Form Validation Schemas
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 1.5 -->
 <!-- effort: small -->
 - Define Zod schema for task creation/editing
