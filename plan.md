@@ -91,7 +91,7 @@
 **Tests:** Unit tests for all recurrence patterns with edge cases
 
 ### Chunk 1.9: IndexedDB Schema with Dexie
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 1.5 -->
 <!-- effort: small -->
 - Configure Dexie database with Task table
