@@ -50,7 +50,7 @@
 **Tests:** Lint and format commands run without errors
 
 ### Chunk 1.5: Core Type Definitions
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 1.1 -->
 <!-- effort: small -->
 - Define Task interface with all fields (id, title, description, status, priority, dates, tags, project, recurrence, subtasks, notes, timestamps, order)
