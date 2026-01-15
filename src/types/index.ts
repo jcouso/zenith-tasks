@@ -42,3 +42,6 @@ export type {
 
 // Constants
 export { TASK_CONSTRAINTS, PRIORITY_ORDER, DEFAULT_SORT } from './constants';
+
+// Re-export UUID type from utils for convenience
+export type { UUID } from '@/lib/utils/uuid';
