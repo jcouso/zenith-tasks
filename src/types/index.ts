@@ -1,0 +1,44 @@
+// src/types/index.ts
+
+// Task types
+export type {
+  TaskStatus,
+  TaskPriority,
+  Subtask,
+  Note,
+  Task,
+  CreateSubtaskInput,
+  CreateNoteInput,
+  CreateTaskInput,
+  UpdateTaskInput,
+} from './task';
+
+// Recurrence types
+export type {
+  DayOfWeek,
+  WeekOrdinal,
+  DailyRecurrence,
+  WeeklyRecurrence,
+  MonthlyByDateRecurrence,
+  MonthlyByWeekdayRecurrence,
+  MonthlyRecurrence,
+  CustomRecurrence,
+  RecurrenceRule,
+} from './recurrence';
+export { isMonthlyRecurrence } from './recurrence';
+
+// View types
+export type {
+  ViewId,
+  ViewDefinition,
+  SortDirection,
+  SortField,
+  SortConfig,
+  DateRangeFilter,
+  TaskFilter,
+  ViewConfig,
+  TaskGroup,
+} from './views';
+
+// Constants
+export { TASK_CONSTRAINTS, PRIORITY_ORDER, DEFAULT_SORT } from './constants';
