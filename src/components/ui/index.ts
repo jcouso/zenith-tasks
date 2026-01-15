@@ -36,10 +36,7 @@ export {
   type SkeletonTextProps,
   type SkeletonTaskItemProps,
   type SkeletonTaskListProps,
+  type SkeletonTaskListGap,
 } from './Skeleton';
-export {
-  EmptyState,
-  type EmptyStateProps,
-  type EmptyStateAction,
-} from './EmptyState';
+export { EmptyState, type EmptyStateProps, type EmptyStateAction } from './EmptyState';
 export { EMPTY_STATE_CONTENT, type EmptyStateVariant } from './emptyStateContent';

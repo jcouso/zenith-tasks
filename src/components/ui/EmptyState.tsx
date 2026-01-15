@@ -1,12 +1,5 @@
 import { type ReactNode } from 'react';
-import {
-  Inbox,
-  CheckCircle,
-  Search,
-  Plus,
-  AlertCircle,
-  type LucideIcon,
-} from 'lucide-react';
+import { Inbox, CheckCircle, Search, Plus, AlertCircle, type LucideIcon } from 'lucide-react';
 import { cn } from '../../lib/cn';
 import { Button, type ButtonProps } from './Button';
 import { Icon } from './Icon';
@@ -51,6 +44,8 @@ export interface EmptyStateProps {
   className?: string;
   /** Custom children content */
   children?: ReactNode;
+  /** Test ID for testing */
+  'data-testid'?: string;
 }
 
 const sizeStyles = {
@@ -102,12 +97,12 @@ export function EmptyState({
   size = 'md',
   className,
   children,
+  'data-testid': testId = 'empty-state',
 }: EmptyStateProps) {
   const styles = sizeStyles[size];
 
   // Get variant defaults if not custom
-  const variantContent =
-    variant !== 'custom' ? EMPTY_STATE_CONTENT[variant] : null;
+  const variantContent = variant !== 'custom' ? EMPTY_STATE_CONTENT[variant] : null;
 
   // Props override variant defaults
   const title = titleProp ?? variantContent?.title;
@@ -119,20 +114,9 @@ export function EmptyState({
     const IconComponent = iconMap[variantContent.iconName];
     if (IconComponent) {
       resolvedIcon = (
-        <Icon
-          icon={IconComponent}
-          size={styles.iconSize}
-          className="text-content-muted"
-        />
+        <Icon icon={IconComponent} size={styles.iconSize} className="text-content-muted" />
       );
     }
-  }
-
-  // Dev warning for missing title with custom variant
-  if (process.env.NODE_ENV === 'development' && variant === 'custom' && !title) {
-    console.warn(
-      'EmptyState: title is required when variant is "custom". Please provide a title prop.'
-    );
   }
 
   return (
@@ -143,8 +127,8 @@ export function EmptyState({
         className
       )}
       role="region"
-      aria-label={title || 'Empty state'}
-      data-testid="empty-state"
+      aria-label={title ?? 'Empty state'}
+      data-testid={testId}
     >
       {/* Icon placeholder */}
       {resolvedIcon && (
@@ -161,22 +145,18 @@ export function EmptyState({
       )}
 
       {/* Title */}
-      {title && (
-        <h3 className={cn('text-content-primary', styles.title)}>{title}</h3>
-      )}
+      {title && <h3 className={cn('text-content-primary', styles.title)}>{title}</h3>}
 
       {/* Description */}
       {description && (
-        <p className={cn('text-content-secondary mt-2', styles.description)}>
-          {description}
-        </p>
+        <p className={cn('text-content-secondary mt-2', styles.description)}>{description}</p>
       )}
 
       {/* Custom children */}
       {children}
 
       {/* Actions */}
-      {(renderAction || action || secondaryAction) && (
+      {(renderAction ?? action ?? secondaryAction) && (
         <div className={cn('flex items-center', styles.actions)}>
           {renderAction ? (
             renderAction()
@@ -184,7 +164,7 @@ export function EmptyState({
             <>
               {action && (
                 <Button
-                  variant={action.variant || 'primary'}
+                  variant={action.variant ?? 'primary'}
                   size={size === 'lg' ? 'lg' : size === 'sm' ? 'sm' : 'md'}
                   onClick={action.onClick}
                 >
@@ -193,7 +173,7 @@ export function EmptyState({
               )}
               {secondaryAction && (
                 <Button
-                  variant={secondaryAction.variant || 'secondary'}
+                  variant={secondaryAction.variant ?? 'secondary'}
                   size={size === 'lg' ? 'lg' : size === 'sm' ? 'sm' : 'md'}
                   onClick={secondaryAction.onClick}
                 >

@@ -45,11 +45,12 @@ export function Spinner({
   delay = 0,
   className,
 }: SpinnerProps) {
+  // Initialize to true if no delay, false otherwise
   const [visible, setVisible] = useState(delay === 0);
 
   useEffect(() => {
+    // Skip effect if delay is 0 (already visible from initial state)
     if (delay === 0) {
-      setVisible(true);
       return;
     }
 
@@ -71,17 +72,10 @@ export function Spinner({
       fill="none"
       viewBox="0 0 24 24"
       role="status"
-      aria-label={label || 'Loading'}
+      aria-label={label ?? 'Loading'}
       data-testid="spinner"
     >
-      <circle
-        className="opacity-25"
-        cx="12"
-        cy="12"
-        r="10"
-        stroke="currentColor"
-        strokeWidth="4"
-      />
+      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
       <path
         className="opacity-75"
         fill="currentColor"

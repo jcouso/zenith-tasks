@@ -41,32 +41,36 @@ describe('Spinner Component', () => {
       render(<Spinner size="sm" />);
 
       const spinner = screen.getByTestId('spinner');
-      expect(spinner.className).toContain('w-4');
-      expect(spinner.className).toContain('h-4');
+      const classes = spinner.getAttribute('class') ?? '';
+      expect(classes).toContain('w-4');
+      expect(classes).toContain('h-4');
     });
 
     it('renders medium size with correct dimensions', () => {
       render(<Spinner size="md" />);
 
       const spinner = screen.getByTestId('spinner');
-      expect(spinner.className).toContain('w-6');
-      expect(spinner.className).toContain('h-6');
+      const classes = spinner.getAttribute('class') ?? '';
+      expect(classes).toContain('w-6');
+      expect(classes).toContain('h-6');
     });
 
     it('renders large size with correct dimensions', () => {
       render(<Spinner size="lg" />);
 
       const spinner = screen.getByTestId('spinner');
-      expect(spinner.className).toContain('w-8');
-      expect(spinner.className).toContain('h-8');
+      const classes = spinner.getAttribute('class') ?? '';
+      expect(classes).toContain('w-8');
+      expect(classes).toContain('h-8');
     });
 
     it('renders extra large size with correct dimensions', () => {
       render(<Spinner size="xl" />);
 
       const spinner = screen.getByTestId('spinner');
-      expect(spinner.className).toContain('w-12');
-      expect(spinner.className).toContain('h-12');
+      const classes = spinner.getAttribute('class') ?? '';
+      expect(classes).toContain('w-12');
+      expect(classes).toContain('h-12');
     });
   });
 
@@ -75,21 +79,24 @@ describe('Spinner Component', () => {
       render(<Spinner variant="primary" />);
 
       const spinner = screen.getByTestId('spinner');
-      expect(spinner.className).toContain('text-accent');
+      const classes = spinner.getAttribute('class') ?? '';
+      expect(classes).toContain('text-accent');
     });
 
     it('renders secondary variant with gray color', () => {
       render(<Spinner variant="secondary" />);
 
       const spinner = screen.getByTestId('spinner');
-      expect(spinner.className).toContain('text-gray-400');
+      const classes = spinner.getAttribute('class') ?? '';
+      expect(classes).toContain('text-gray-400');
     });
 
     it('renders white variant with white color', () => {
       render(<Spinner variant="white" />);
 
       const spinner = screen.getByTestId('spinner');
-      expect(spinner.className).toContain('text-white');
+      const classes = spinner.getAttribute('class') ?? '';
+      expect(classes).toContain('text-white');
     });
   });
 
@@ -158,7 +165,8 @@ describe('Spinner Component', () => {
       render(<Spinner />);
 
       const spinner = screen.getByTestId('spinner');
-      expect(spinner.className).toContain('animate-spin');
+      const classes = spinner.getAttribute('class') ?? '';
+      expect(classes).toContain('animate-spin');
     });
 
     it('respects reduced motion preference via CSS class', () => {
@@ -169,7 +177,8 @@ describe('Spinner Component', () => {
       render(<Spinner />);
 
       const spinner = screen.getByTestId('spinner');
-      expect(spinner.className).toContain('animate-spin');
+      const classes = spinner.getAttribute('class') ?? '';
+      expect(classes).toContain('animate-spin');
     });
   });
 
@@ -178,17 +187,19 @@ describe('Spinner Component', () => {
       render(<Spinner className="custom-class" />);
 
       const spinner = screen.getByTestId('spinner');
-      expect(spinner.className).toContain('custom-class');
+      const classes = spinner.getAttribute('class') ?? '';
+      expect(classes).toContain('custom-class');
     });
 
     it('merges custom className with default classes', () => {
       render(<Spinner className="my-spinner" size="lg" variant="secondary" />);
 
       const spinner = screen.getByTestId('spinner');
-      expect(spinner.className).toContain('my-spinner');
-      expect(spinner.className).toContain('animate-spin');
-      expect(spinner.className).toContain('w-8');
-      expect(spinner.className).toContain('text-gray-400');
+      const classes = spinner.getAttribute('class') ?? '';
+      expect(classes).toContain('my-spinner');
+      expect(classes).toContain('animate-spin');
+      expect(classes).toContain('w-8');
+      expect(classes).toContain('text-gray-400');
     });
   });
 

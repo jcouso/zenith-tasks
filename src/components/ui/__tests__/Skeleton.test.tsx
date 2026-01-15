@@ -1,16 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import {
-  Skeleton,
-  SkeletonText,
-  SkeletonTaskItem,
-  SkeletonTaskList,
-} from '../Skeleton';
+import { Skeleton, SkeletonText, SkeletonTaskItem, SkeletonTaskList } from '../Skeleton';
 
 describe('Skeleton Component', () => {
   describe('base Skeleton', () => {
     it('renders rectangle variant by default', () => {
-      const { container } = render(<Skeleton data-testid="skeleton" />);
+      render(<Skeleton data-testid="skeleton" />);
 
       const skeleton = screen.getByTestId('skeleton');
       expect(skeleton).toBeInTheDocument();
@@ -126,6 +121,14 @@ describe('Skeleton Component', () => {
 
       const taskItem = screen.getByTestId('skeleton-task-item');
       expect(taskItem).toBeInTheDocument();
+
+      // Verify checkbox placeholder exists
+      const checkbox = screen.getByTestId('skeleton-checkbox');
+      expect(checkbox).toBeInTheDocument();
+
+      // Verify title placeholder exists
+      const title = screen.getByTestId('skeleton-title');
+      expect(title).toBeInTheDocument();
     });
 
     it('has aria-hidden for accessibility', () => {
@@ -136,21 +139,60 @@ describe('Skeleton Component', () => {
     });
 
     it('does not show metadata by default', () => {
-      const { container } = render(<SkeletonTaskItem />);
+      render(<SkeletonTaskItem />);
 
-      // Should have checkbox and title skeletons, but limited content
-      const skeletons = container.querySelectorAll('[aria-hidden="true"]');
-      // Main container (1) + checkbox (1) + title (1) = 3
-      expect(skeletons.length).toBeLessThanOrEqual(4);
+      // Metadata container should not exist
+      expect(screen.queryByTestId('skeleton-metadata')).not.toBeInTheDocument();
     });
 
     it('shows metadata when showMetadata is true', () => {
-      const { container } = render(<SkeletonTaskItem showMetadata />);
+      render(<SkeletonTaskItem showMetadata />);
 
-      // Should have more skeleton elements for metadata
-      const skeletons = container.querySelectorAll('[aria-hidden="true"]');
-      // Main container + checkbox + title + priority badge + date + tag = 6+
-      expect(skeletons.length).toBeGreaterThan(4);
+      // Metadata container should exist
+      expect(screen.getByTestId('skeleton-metadata')).toBeInTheDocument();
+    });
+
+    it('uses deterministic title width based on index (index 0 = 75%)', () => {
+      render(<SkeletonTaskItem index={0} />);
+
+      const title = screen.getByTestId('skeleton-title');
+      expect(title).toHaveStyle({ width: '75%' });
+    });
+
+    it('uses deterministic title width based on index (index 1 = 60%)', () => {
+      render(<SkeletonTaskItem index={1} />);
+
+      const title = screen.getByTestId('skeleton-title');
+      expect(title).toHaveStyle({ width: '60%' });
+    });
+
+    it('uses deterministic title width based on index (index 2 = 85%)', () => {
+      render(<SkeletonTaskItem index={2} />);
+
+      const title = screen.getByTestId('skeleton-title');
+      expect(title).toHaveStyle({ width: '85%' });
+    });
+
+    it('uses deterministic title width based on index (index 3 = 70%)', () => {
+      render(<SkeletonTaskItem index={3} />);
+
+      const title = screen.getByTestId('skeleton-title');
+      expect(title).toHaveStyle({ width: '70%' });
+    });
+
+    it('uses deterministic title width based on index (index 4 = 90%)', () => {
+      render(<SkeletonTaskItem index={4} />);
+
+      const title = screen.getByTestId('skeleton-title');
+      expect(title).toHaveStyle({ width: '90%' });
+    });
+
+    it('cycles through widths for indices beyond 4', () => {
+      render(<SkeletonTaskItem index={5} />);
+
+      const title = screen.getByTestId('skeleton-title');
+      // Index 5 should cycle back to index 0's width (75%)
+      expect(title).toHaveStyle({ width: '75%' });
     });
 
     it('accepts custom className', () => {
@@ -158,6 +200,12 @@ describe('Skeleton Component', () => {
 
       const taskItem = screen.getByTestId('skeleton-task-item');
       expect(taskItem.className).toContain('custom-item');
+    });
+
+    it('accepts custom data-testid', () => {
+      render(<SkeletonTaskItem data-testid="my-skeleton-item" />);
+
+      expect(screen.getByTestId('my-skeleton-item')).toBeInTheDocument();
     });
   });
 
@@ -198,9 +246,7 @@ describe('Skeleton Component', () => {
     });
 
     it('passes showMetadata to child items', () => {
-      const { container } = render(
-        <SkeletonTaskList count={2} showMetadata />
-      );
+      render(<SkeletonTaskList count={2} showMetadata />);
 
       // Each item should have metadata skeletons
       const taskItems = screen.getAllByTestId('skeleton-task-item');
@@ -237,6 +283,54 @@ describe('Skeleton Component', () => {
 
       const list = screen.getByTestId('skeleton-task-list');
       expect(list.className).toContain('custom-list');
+    });
+
+    it('accepts custom data-testid', () => {
+      render(<SkeletonTaskList data-testid="my-skeleton-list" />);
+
+      expect(screen.getByTestId('my-skeleton-list')).toBeInTheDocument();
+    });
+
+    it('passes correct index to each SkeletonTaskItem for deterministic widths', () => {
+      render(<SkeletonTaskList count={5} />);
+
+      // Verify each item has a different width based on its index
+      const titles = screen.getAllByTestId('skeleton-title');
+      expect(titles[0]).toHaveStyle({ width: '75%' });
+      expect(titles[1]).toHaveStyle({ width: '60%' });
+      expect(titles[2]).toHaveStyle({ width: '85%' });
+      expect(titles[3]).toHaveStyle({ width: '70%' });
+      expect(titles[4]).toHaveStyle({ width: '90%' });
+    });
+
+    describe('gap prop', () => {
+      it('applies small gap with space-y-1 class', () => {
+        render(<SkeletonTaskList gap="sm" />);
+
+        const list = screen.getByTestId('skeleton-task-list');
+        expect(list.className).toContain('space-y-1');
+      });
+
+      it('applies medium gap with space-y-0 class (default)', () => {
+        render(<SkeletonTaskList gap="md" />);
+
+        const list = screen.getByTestId('skeleton-task-list');
+        expect(list.className).toContain('space-y-0');
+      });
+
+      it('applies large gap with space-y-2 class', () => {
+        render(<SkeletonTaskList gap="lg" />);
+
+        const list = screen.getByTestId('skeleton-task-list');
+        expect(list.className).toContain('space-y-2');
+      });
+
+      it('defaults to medium gap when gap prop not provided', () => {
+        render(<SkeletonTaskList />);
+
+        const list = screen.getByTestId('skeleton-task-list');
+        expect(list.className).toContain('space-y-0');
+      });
     });
   });
 

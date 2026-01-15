@@ -1,6 +1,33 @@
 /**
  * Pre-built empty state variant content.
+ *
  * Extracted for maintainability and future i18n support.
+ *
+ * ## Adding New Variants
+ *
+ * To add a new variant:
+ * 1. Add a new entry to EMPTY_STATE_CONTENT with title, description, and iconName
+ * 2. Add the corresponding icon to the iconMap in EmptyState.tsx
+ * 3. The variant will automatically be available via the `variant` prop
+ *
+ * ## Icon Names
+ *
+ * Available icon names (mapped in EmptyState.tsx):
+ * - 'inbox' → Inbox icon
+ * - 'checkCircle' → CheckCircle icon
+ * - 'search' → Search icon
+ * - 'plus' → Plus icon
+ * - 'alertCircle' → AlertCircle icon
+ *
+ * @example
+ * // Using a pre-built variant
+ * <EmptyState variant="inbox" />
+ *
+ * // Overriding variant defaults
+ * <EmptyState variant="inbox" title="Custom Title" />
+ *
+ * // Using custom variant (requires title prop)
+ * <EmptyState variant="custom" title="Custom State" description="Custom description" />
  */
 export const EMPTY_STATE_CONTENT = {
   inbox: {
