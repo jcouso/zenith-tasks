@@ -10,7 +10,7 @@
 <!-- status: pending -->
 
 ### Chunk 1.1: Vite + React + TypeScript Setup
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: none -->
 <!-- effort: small -->
 - Initialize Vite 5 with React 18 and TypeScript strict mode
@@ -101,7 +101,7 @@
 **Tests:** Database initializes correctly, basic CRUD works
 
 ### Chunk 1.10: Database Migrations and Fallback
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 1.9 -->
 <!-- effort: small -->
 - Add database versioning and migration support
