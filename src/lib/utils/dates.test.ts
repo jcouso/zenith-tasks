@@ -29,6 +29,8 @@ import {
   getDaysDifference,
   getWeekday,
   getWeekdayName,
+  getDaysInMonth,
+  addMonths,
 } from './dates';
 
 // ============================================================================
@@ -735,6 +737,127 @@ describe('getWeekdayName', () => {
 
   it('returns empty string for invalid input', () => {
     expect(getWeekdayName('invalid')).toBe('');
+  });
+});
+
+// ============================================================================
+// Month Calculation Tests
+// ============================================================================
+
+describe('getDaysInMonth', () => {
+  it('returns correct days for 31-day months', () => {
+    expect(getDaysInMonth(2025, 1)).toBe(31); // January
+    expect(getDaysInMonth(2025, 3)).toBe(31); // March
+    expect(getDaysInMonth(2025, 5)).toBe(31); // May
+    expect(getDaysInMonth(2025, 7)).toBe(31); // July
+    expect(getDaysInMonth(2025, 8)).toBe(31); // August
+    expect(getDaysInMonth(2025, 10)).toBe(31); // October
+    expect(getDaysInMonth(2025, 12)).toBe(31); // December
+  });
+
+  it('returns correct days for 30-day months', () => {
+    expect(getDaysInMonth(2025, 4)).toBe(30); // April
+    expect(getDaysInMonth(2025, 6)).toBe(30); // June
+    expect(getDaysInMonth(2025, 9)).toBe(30); // September
+    expect(getDaysInMonth(2025, 11)).toBe(30); // November
+  });
+
+  it('returns correct days for February in non-leap years', () => {
+    expect(getDaysInMonth(2025, 2)).toBe(28);
+    expect(getDaysInMonth(2023, 2)).toBe(28);
+    expect(getDaysInMonth(2100, 2)).toBe(28); // Century not divisible by 400
+  });
+
+  it('returns correct days for February in leap years', () => {
+    expect(getDaysInMonth(2024, 2)).toBe(29);
+    expect(getDaysInMonth(2000, 2)).toBe(29); // Century divisible by 400
+    expect(getDaysInMonth(2028, 2)).toBe(29);
+  });
+});
+
+describe('addMonths', () => {
+  it('adds months correctly within the same year', () => {
+    const jan15 = new Date(2025, 0, 15);
+    const result = addMonths(jan15, 2);
+
+    expect(result.getFullYear()).toBe(2025);
+    expect(result.getMonth()).toBe(2); // March
+    expect(result.getDate()).toBe(15);
+  });
+
+  it('handles year boundary correctly', () => {
+    const nov15 = new Date(2025, 10, 15);
+    const result = addMonths(nov15, 3);
+
+    expect(result.getFullYear()).toBe(2026);
+    expect(result.getMonth()).toBe(1); // February
+    expect(result.getDate()).toBe(15);
+  });
+
+  it('subtracts months correctly', () => {
+    const mar15 = new Date(2025, 2, 15);
+    const result = addMonths(mar15, -2);
+
+    expect(result.getFullYear()).toBe(2025);
+    expect(result.getMonth()).toBe(0); // January
+    expect(result.getDate()).toBe(15);
+  });
+
+  it('clamps day when target month has fewer days', () => {
+    // Jan 31 + 1 month = Feb 28 (clamped)
+    const jan31 = new Date(2025, 0, 31);
+    const result = addMonths(jan31, 1);
+
+    expect(result.getFullYear()).toBe(2025);
+    expect(result.getMonth()).toBe(1); // February
+    expect(result.getDate()).toBe(28);
+  });
+
+  it('handles leap year February correctly', () => {
+    // Jan 31, 2024 + 1 month = Feb 29, 2024 (leap year)
+    const jan31 = new Date(2024, 0, 31);
+    const result = addMonths(jan31, 1);
+
+    expect(result.getFullYear()).toBe(2024);
+    expect(result.getMonth()).toBe(1); // February
+    expect(result.getDate()).toBe(29);
+  });
+
+  it('handles 30-day to 31-day month transitions', () => {
+    // Apr 30 + 1 month = May 30 (no clamping needed)
+    const apr30 = new Date(2025, 3, 30);
+    const result = addMonths(apr30, 1);
+
+    expect(result.getFullYear()).toBe(2025);
+    expect(result.getMonth()).toBe(4); // May
+    expect(result.getDate()).toBe(30);
+  });
+
+  it('handles subtracting into shorter month', () => {
+    // Mar 31 - 1 month = Feb 28
+    const mar31 = new Date(2025, 2, 31);
+    const result = addMonths(mar31, -1);
+
+    expect(result.getFullYear()).toBe(2025);
+    expect(result.getMonth()).toBe(1); // February
+    expect(result.getDate()).toBe(28);
+  });
+
+  it('does not modify the original date', () => {
+    const date = new Date(2025, 0, 15);
+    addMonths(date, 3);
+
+    expect(date.getMonth()).toBe(0);
+    expect(date.getDate()).toBe(15);
+  });
+
+  it('handles large month additions', () => {
+    const jan15 = new Date(2025, 0, 15);
+    const result = addMonths(jan15, 24); // 2 years
+
+    expect(result.getFullYear()).toBe(2027);
+    expect(result.getMonth()).toBe(0); // January
+    expect(result.getDate()).toBe(15);
   });
 });
 

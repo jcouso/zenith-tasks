@@ -556,3 +556,56 @@ export function getWeekdayName(date: Date | string, format: 'short' | 'long' = '
 
   return normalizedDate.toLocaleDateString('en-US', { weekday: format });
 }
+
+/**
+ * Returns the number of days in a given month.
+ *
+ * @param year - Full year (e.g., 2025)
+ * @param month - Month number (1-indexed: 1 = January, 12 = December)
+ * @returns Number of days in the month
+ *
+ * @example
+ * ```typescript
+ * getDaysInMonth(2025, 1)   // 31 (January)
+ * getDaysInMonth(2025, 2)   // 28 (February, non-leap year)
+ * getDaysInMonth(2024, 2)   // 29 (February, leap year)
+ * getDaysInMonth(2025, 4)   // 30 (April)
+ * ```
+ */
+export function getDaysInMonth(year: number, month: number): number {
+  // Using month as 1-indexed, so new Date(year, month, 0) gives last day of that month
+  return new Date(year, month, 0).getDate();
+}
+
+/**
+ * Adds (or subtracts) months from a date.
+ * Handles day overflow by clamping to the last day of the target month.
+ *
+ * @param date - Starting date
+ * @param months - Number of months to add (negative to subtract)
+ * @returns New Date with months added
+ *
+ * @example
+ * ```typescript
+ * addMonths(new Date(2025, 0, 15), 1)   // Feb 15, 2025
+ * addMonths(new Date(2025, 0, 31), 1)   // Feb 28, 2025 (clamped)
+ * addMonths(new Date(2024, 0, 31), 1)   // Feb 29, 2024 (leap year, clamped)
+ * addMonths(new Date(2025, 2, 31), -1)  // Feb 28, 2025 (clamped)
+ * ```
+ */
+export function addMonths(date: Date, months: number): Date {
+  const result = new Date(date);
+  const originalDay = result.getDate();
+
+  // Set to first of month to avoid overflow issues during month calculation
+  result.setDate(1);
+  result.setMonth(result.getMonth() + months);
+
+  // Get the number of days in the target month
+  const daysInTargetMonth = getDaysInMonth(result.getFullYear(), result.getMonth() + 1);
+
+  // Set the day, clamping to the last day of the month if necessary
+  result.setDate(Math.min(originalDay, daysInTargetMonth));
+
+  return result;
+}
