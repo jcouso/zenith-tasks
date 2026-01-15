@@ -191,7 +191,7 @@
 **Tests:** Components render correctly, variants apply proper styles, accessibility attributes present
 
 ### Chunk 3.2: Input and Checkbox Components
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 3.1 -->
 <!-- effort: small -->
 - Input component with error state and label
