@@ -6,6 +6,22 @@ export { useTaskStore, selectTaskById, selectAllTasks, selectTasksByStatus } fro
 // View Store
 export { useViewStore, getViewState, clearSearchDebounce, flushSearchDebounce } from './viewStore';
 
+// UI Store and selectors
+export {
+  useUIStore,
+  selectSidebarCollapsed,
+  selectDetailPanelOpen,
+  selectSelectedTaskId,
+  selectCurrentSelectionIndex,
+  selectIsShortcutsModalOpen,
+  selectIsCommandPaletteOpen,
+  selectThemePreference,
+  selectSystemTheme,
+  selectEffectiveTheme,
+  selectIsAnyModalOpen,
+} from './uiStore';
+export type { UIStore } from './uiStore';
+
 // View Selectors
 export {
   // Utilities

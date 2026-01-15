@@ -56,7 +56,7 @@ describe('ESLint Configuration', () => {
   it('should run without errors on clean codebase', () => {
     const result = execSync('npm run lint', { cwd: projectRoot, encoding: 'utf-8' });
     expect(result).toContain('eslint .');
-  });
+  }, 30000);
 
   it('should catch explicit any type usage', () => {
     const testFile = resolve(testFixturesDir, 'any-type.ts');

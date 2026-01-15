@@ -1,0 +1,35 @@
+// src/hooks/useSystemThemeListener.ts
+import { useEffect } from 'react';
+import { useUIStore } from '@/stores/uiStore';
+
+/**
+ * Hook that listens for system theme changes and updates the UI store.
+ *
+ * Usage: Call this hook once at the app root level (e.g., in App.tsx).
+ *
+ * Features:
+ * - Detects system theme preference on mount
+ * - Updates store when system preference changes
+ * - Store actions handle theme application (no duplicate logic)
+ */
+export function useSystemThemeListener(): void {
+  const setSystemTheme = useUIStore((state) => state.setSystemTheme);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+    const handleChange = (e: MediaQueryListEvent | MediaQueryList) => {
+      setSystemTheme(e.matches ? 'dark' : 'light');
+    };
+
+    // Set initial value
+    handleChange(mediaQuery);
+
+    // Add listener for changes
+    mediaQuery.addEventListener('change', handleChange);
+
+    return () => {
+      mediaQuery.removeEventListener('change', handleChange);
+    };
+  }, [setSystemTheme]);
+}

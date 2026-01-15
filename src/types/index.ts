@@ -40,6 +40,9 @@ export type {
   TaskGroup,
 } from './views';
 
+// UI types
+export type { ThemePreference, UIState, UIActions } from './ui';
+
 // Constants
 export { TASK_CONSTRAINTS, PRIORITY_ORDER, DEFAULT_SORT } from './constants';
 

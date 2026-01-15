@@ -158,7 +158,7 @@
 **Tests:** View switching updates correctly, selectors return correct filtered tasks
 
 ### Chunk 2.5: UI State Store
-<!-- status: pending -->
+<!-- status: in_progress -->
 <!-- depends_on: 1.3 -->
 <!-- effort: small -->
 - Create store for UI state (sidebar collapsed, detail panel open, selected task)

@@ -1,0 +1,86 @@
+// src/types/ui.ts
+
+/**
+ * Theme preference options.
+ * - 'light': Force light mode
+ * - 'dark': Force dark mode
+ * - 'system': Follow system preference
+ */
+export type ThemePreference = 'light' | 'dark' | 'system';
+
+/**
+ * UI state shape for the application.
+ * Contains all transient UI state that doesn't belong to task or view stores.
+ */
+export interface UIState {
+  /** Whether the sidebar is collapsed */
+  sidebarCollapsed: boolean;
+  /** Whether the detail panel is open */
+  detailPanelOpen: boolean;
+  /** Currently selected task ID (null if none) */
+  selectedTaskId: string | null;
+  /** Current selection index for keyboard navigation (-1 means no selection) */
+  currentSelectionIndex: number;
+  /** Whether the keyboard shortcuts modal is open */
+  isShortcutsModalOpen: boolean;
+  /** Whether the command palette is open */
+  isCommandPaletteOpen: boolean;
+  /** User's theme preference */
+  themePreference: ThemePreference;
+  /** Current system theme (detected from OS) */
+  systemTheme: 'light' | 'dark';
+}
+
+/**
+ * UI store actions for manipulating UI state.
+ */
+export interface UIActions {
+  // Sidebar Actions
+  /** Toggle sidebar collapsed state */
+  toggleSidebar: () => void;
+  /** Set sidebar collapsed to specific value */
+  setSidebarCollapsed: (collapsed: boolean) => void;
+
+  // Detail Panel Actions
+  /** Open detail panel for a specific task */
+  openDetailPanel: (taskId: string) => void;
+  /**
+   * Close detail panel but preserve selectedTaskId.
+   * Use clearSelection to close panel AND clear selection.
+   */
+  closeDetailPanel: () => void;
+
+  // Selection Actions
+  /** Set the currently selected task ID */
+  setSelectedTaskId: (taskId: string | null) => void;
+  /** Set the current selection index for keyboard navigation */
+  setSelectionIndex: (index: number) => void;
+  /** Clear all selection state (taskId, index, and close panel) */
+  clearSelection: () => void;
+
+  // Modal Actions
+  /** Open keyboard shortcuts modal */
+  openShortcutsModal: () => void;
+  /** Close keyboard shortcuts modal */
+  closeShortcutsModal: () => void;
+  /** Toggle keyboard shortcuts modal */
+  toggleShortcutsModal: () => void;
+  /** Open command palette */
+  openCommandPalette: () => void;
+  /** Close command palette */
+  closeCommandPalette: () => void;
+  /** Toggle command palette */
+  toggleCommandPalette: () => void;
+
+  // Theme Actions
+  /** Set theme preference */
+  setThemePreference: (preference: ThemePreference) => void;
+  /** Cycle through themes: system -> light -> dark -> system */
+  toggleTheme: () => void;
+  /** Update the detected system theme */
+  setSystemTheme: (theme: 'light' | 'dark') => void;
+
+  // Reset Actions
+  /** Reset transient state (for testing/debugging) */
+  resetTransientState: () => void;
+}
