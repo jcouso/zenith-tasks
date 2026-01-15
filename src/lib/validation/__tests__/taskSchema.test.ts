@@ -63,7 +63,7 @@ describe('tagsArraySchema', () => {
     const result = tagsArraySchema.safeParse(tags);
     expect(result.success).toBe(false);
     if (!result.success) {
-      expect(result.error.issues[0].message).toContain(
+      expect(result.error.issues[0]!.message).toContain(
         `Cannot have more than ${String(TASK_CONSTRAINTS.MAX_TAGS_PER_TASK)} tags`
       );
     }
@@ -237,8 +237,8 @@ describe('taskSchema', () => {
     const result = taskSchema.safeParse(timeWithoutDate);
     expect(result.success).toBe(false);
     if (!result.success) {
-      expect(result.error.issues[0].message).toBe('Due time requires a due date to be set first');
-      expect(result.error.issues[0].path).toEqual(['dueTime']);
+      expect(result.error.issues[0]!.message).toBe('Due time requires a due date to be set first');
+      expect(result.error.issues[0]!.path).toEqual(['dueTime']);
     }
   });
 
@@ -337,7 +337,7 @@ describe('taskInputSchema', () => {
     const result = taskInputSchema.safeParse(timeWithoutDate);
     expect(result.success).toBe(false);
     if (!result.success) {
-      expect(result.error.issues[0].message).toBe('Due time requires a due date to be set first');
+      expect(result.error.issues[0]!.message).toBe('Due time requires a due date to be set first');
     }
   });
 
@@ -461,7 +461,7 @@ describe('Error messages', () => {
     const result = taskInputSchema.safeParse({ title: '' });
     expect(result.success).toBe(false);
     if (!result.success) {
-      expect(result.error.issues[0].message).toBe('Task title is required');
+      expect(result.error.issues[0]!.message).toBe('Task title is required');
     }
   });
 
@@ -471,7 +471,7 @@ describe('Error messages', () => {
     });
     expect(result.success).toBe(false);
     if (!result.success) {
-      expect(result.error.issues[0].message).toBe('Task title must be at most 200 characters');
+      expect(result.error.issues[0]!.message).toBe('Task title must be at most 200 characters');
     }
   });
 
@@ -482,7 +482,7 @@ describe('Error messages', () => {
     });
     expect(result.success).toBe(false);
     if (!result.success) {
-      expect(result.error.issues[0].message).toBe('Due time requires a due date to be set first');
+      expect(result.error.issues[0]!.message).toBe('Due time requires a due date to be set first');
     }
   });
 });

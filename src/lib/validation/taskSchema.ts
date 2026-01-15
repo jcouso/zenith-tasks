@@ -243,18 +243,18 @@ export function createTaskInputSchema(defaults?: { status?: TaskStatus; priority
   }));
 }
 
-// Compile-time type alignment checks
-const _taskTypeCheck: Task = {} as z.infer<typeof taskSchema>;
-const _noteTypeCheck: Note = {} as z.infer<typeof noteSchema>;
-const _noteInputTypeCheck: CreateNoteInput = {} as z.infer<typeof noteInputSchema>;
+// Compile-time type alignment checks (void usage to satisfy no-unused-vars)
+void ({} as z.infer<typeof taskSchema> satisfies Task);
+void ({} as z.infer<typeof noteSchema> satisfies Note);
+void ({} as z.infer<typeof noteInputSchema> satisfies CreateNoteInput);
 
 // Note: CreateTaskInput and UpdateTaskInput have slightly different structures
 // (subtasks/notes use input types), so we verify the relationship is compatible
-type _CreateTaskInputCheck =
+export type CreateTaskInputCheck =
   z.infer<typeof taskInputSchema> extends Partial<Omit<CreateTaskInput, 'subtasks' | 'notes'>>
     ? true
     : never;
-type _UpdateTaskInputCheck =
+export type UpdateTaskInputCheck =
   z.infer<typeof taskUpdateSchema> extends Pick<UpdateTaskInput, 'id'> ? true : never;
 
 // Export inferred types

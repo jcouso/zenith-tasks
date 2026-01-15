@@ -52,10 +52,9 @@ export const subtaskInputsArraySchema = z
     message: `Cannot have more than ${String(TASK_CONSTRAINTS.MAX_SUBTASKS)} subtasks`,
   });
 
-// Compile-time type alignment checks
-// These ensure schemas stay in sync with TypeScript types
-const _subtaskTypeCheck: Subtask = {} as z.infer<typeof subtaskSchema>;
-const _subtaskInputTypeCheck: CreateSubtaskInput = {} as z.infer<typeof subtaskInputSchema>;
+// Compile-time type alignment checks (void usage to satisfy no-unused-vars)
+void ({} as z.infer<typeof subtaskSchema> satisfies Subtask);
+void ({} as z.infer<typeof subtaskInputSchema> satisfies CreateSubtaskInput);
 
 // Export inferred types for convenience
 export type SubtaskInput = z.infer<typeof subtaskInputSchema>;

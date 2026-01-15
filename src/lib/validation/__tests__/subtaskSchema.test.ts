@@ -273,7 +273,7 @@ describe('subtasksArraySchema', () => {
     const result = subtasksArraySchema.safeParse(subtasks);
     expect(result.success).toBe(false);
     if (!result.success) {
-      expect(result.error.issues[0].message).toContain(
+      expect(result.error.issues[0]!.message).toContain(
         `Cannot have more than ${String(TASK_CONSTRAINTS.MAX_SUBTASKS)} subtasks`
       );
     }

@@ -150,7 +150,7 @@ describe('weeklyRecurrenceSchema', () => {
     const result = weeklyRecurrenceSchema.safeParse(noDays);
     expect(result.success).toBe(false);
     if (!result.success) {
-      expect(result.error.issues[0].message).toBe('At least one day of week is required');
+      expect(result.error.issues[0]!.message).toBe('At least one day of week is required');
     }
   });
 

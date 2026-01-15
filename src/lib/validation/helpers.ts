@@ -30,7 +30,9 @@ export interface ValidationError {
  */
 export function formatZodErrors(error: z.ZodError): ValidationError[] {
   return error.issues.map((issue) => ({
-    path: issue.path,
+    path: issue.path.filter(
+      (p): p is string | number => typeof p === 'string' || typeof p === 'number'
+    ),
     message: issue.message,
     code: issue.code,
   }));

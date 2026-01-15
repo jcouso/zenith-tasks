@@ -144,17 +144,13 @@ export const recurrenceWithEndDateSchema = z.intersection(
   })
 );
 
-// Compile-time type alignment checks
-const _dailyTypeCheck: DailyRecurrence = {} as z.infer<typeof dailyRecurrenceSchema>;
-const _weeklyTypeCheck: WeeklyRecurrence = {} as z.infer<typeof weeklyRecurrenceSchema>;
-const _monthlyByDateTypeCheck: MonthlyByDateRecurrence = {} as z.infer<
-  typeof monthlyByDateRecurrenceSchema
->;
-const _monthlyByWeekdayTypeCheck: MonthlyByWeekdayRecurrence = {} as z.infer<
-  typeof monthlyByWeekdayRecurrenceSchema
->;
-const _customTypeCheck: CustomRecurrence = {} as z.infer<typeof customRecurrenceSchema>;
-const _recurrenceRuleTypeCheck: RecurrenceRule = {} as z.infer<typeof recurrenceRuleSchema>;
+// Compile-time type alignment checks (void usage to satisfy no-unused-vars)
+void ({} as z.infer<typeof dailyRecurrenceSchema> satisfies DailyRecurrence);
+void ({} as z.infer<typeof weeklyRecurrenceSchema> satisfies WeeklyRecurrence);
+void ({} as z.infer<typeof monthlyByDateRecurrenceSchema> satisfies MonthlyByDateRecurrence);
+void ({} as z.infer<typeof monthlyByWeekdayRecurrenceSchema> satisfies MonthlyByWeekdayRecurrence);
+void ({} as z.infer<typeof customRecurrenceSchema> satisfies CustomRecurrence);
+void ({} as z.infer<typeof recurrenceRuleSchema> satisfies RecurrenceRule);
 
 // Export inferred types
 export type DailyRecurrenceInput = z.infer<typeof dailyRecurrenceSchema>;

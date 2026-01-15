@@ -195,7 +195,7 @@ describe('nonEmptyString', () => {
     const result = schema.safeParse('');
     expect(result.success).toBe(false);
     if (!result.success) {
-      expect(result.error.issues[0].message).toBe('Username is required');
+      expect(result.error.issues[0]!.message).toBe('Username is required');
     }
   });
 });
@@ -331,7 +331,7 @@ describe('formatZodErrors', () => {
 
     if (!result.success) {
       const errors = formatZodErrors(result.error);
-      expect(errors[0].path).toEqual(['user', 'email']);
+      expect(errors[0]!.path).toEqual(['user', 'email']);
     }
   });
 });
@@ -354,7 +354,7 @@ describe('safeValidate', () => {
     expect(result.success).toBe(false);
     if (!result.success) {
       expect(result.errors).toHaveLength(1);
-      expect(result.errors[0].message).toBe('Required');
+      expect(result.errors[0]!.message).toBe('Required');
     }
   });
 });
