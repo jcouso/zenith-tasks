@@ -46,3 +46,6 @@ export {
   type ToastContextValue,
   type ToastProviderProps,
 } from './useToast';
+
+// Crash reporting
+export { useCrashReporter, type UseCrashReporterReturn } from './useCrashReporter';

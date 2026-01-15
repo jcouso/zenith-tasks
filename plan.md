@@ -246,7 +246,7 @@
 **Tests:** Empty states show appropriate messages, loading states render
 
 ### Chunk 3.8: Error Boundary Component
-<!-- status: pending -->
+<!-- status: in_progress -->
 <!-- depends_on: 3.1 -->
 <!-- effort: small -->
 - Error boundary component with recovery UI

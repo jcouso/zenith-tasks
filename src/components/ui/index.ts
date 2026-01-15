@@ -40,3 +40,10 @@ export {
 } from './Skeleton';
 export { EmptyState, type EmptyStateProps, type EmptyStateAction } from './EmptyState';
 export { EMPTY_STATE_CONTENT, type EmptyStateVariant } from './emptyStateContent';
+export {
+  ErrorBoundary,
+  withErrorBoundary,
+  type ErrorBoundaryProps,
+  type ErrorBoundaryState,
+} from './ErrorBoundary';
+export { ErrorFallback, type ErrorFallbackProps } from './ErrorFallback';

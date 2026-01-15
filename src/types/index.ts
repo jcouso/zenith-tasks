@@ -43,6 +43,14 @@ export type {
 // UI types
 export type { ThemePreference, UIState, UIActions } from './ui';
 
+// Error types
+export type {
+  CrashReport,
+  ErrorBoundaryProps,
+  ErrorBoundaryState,
+  ErrorFallbackProps,
+} from './error';
+
 // Constants
 export { TASK_CONSTRAINTS, PRIORITY_ORDER, DEFAULT_SORT } from './constants';
 
