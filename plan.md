@@ -344,7 +344,7 @@
 **Tests:** Animations smooth, 150ms timing correct
 
 ### Chunk 4.6: Task Detail Panel Shell
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 3.12, 4.1 -->
 <!-- effort: small -->
 - Task detail view container
