@@ -489,7 +489,7 @@
 **Tests:** Reordering persists across page reload, correct insertion point shown
 
 ### Chunk 5.4: Cross-View Drag
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 5.3, 3.9, 2.4 -->
 <!-- effort: medium -->
 - Drag task from one view to another (e.g., Inbox to Today)
