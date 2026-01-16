@@ -11,6 +11,8 @@ import { FixedSizeList as List, areEqual } from 'react-window';
 import { AutoSizer } from 'react-virtualized-auto-sizer';
 import { cn } from '@/lib/cn';
 import { TaskItem } from './TaskItem';
+import { useUIStore, selectJustCreatedTaskId, selectRemovingTaskIds } from '@/stores/uiStore';
+import { ANIMATION_DURATION_MS } from '@/lib/constants/animation';
 import type { Task } from '@/types';
 
 /**
@@ -66,6 +68,8 @@ interface ItemData {
   onTaskToggle: ((taskId: string, completed: boolean) => void) | undefined;
   onTaskDelete: ((taskId: string) => void) | undefined;
   totalCount: number;
+  justCreatedTaskId: string | null;
+  removingTaskIds: string[];
 }
 
 /**
@@ -82,7 +86,15 @@ interface RowProps {
  * Uses react-window's areEqual helper for memoization.
  */
 function RowComponent({ data, index, style }: RowProps) {
-  const { tasks, selectedTaskId, onTaskSelect, onTaskToggle, totalCount } = data;
+  const {
+    tasks,
+    selectedTaskId,
+    onTaskSelect,
+    onTaskToggle,
+    totalCount,
+    justCreatedTaskId,
+    removingTaskIds,
+  } = data;
   const task = tasks[index];
 
   // Hooks must be called unconditionally
@@ -105,6 +117,8 @@ function RowComponent({ data, index, style }: RowProps) {
   if (!task?.id) return null;
 
   const isSelected = task.id === selectedTaskId;
+  const isEntering = task.id === justCreatedTaskId;
+  const isExiting = removingTaskIds.includes(task.id);
 
   // Merge react-window positioning with fixed height enforcement
   const rowStyle: React.CSSProperties = {
@@ -133,6 +147,8 @@ function RowComponent({ data, index, style }: RowProps) {
         id={`task-${task.id}`}
         onToggleComplete={handleToggleComplete}
         onClick={handleClick}
+        isEntering={isEntering}
+        isExiting={isExiting}
       />
     </div>
   );
@@ -198,6 +214,21 @@ export const VirtualTaskList = forwardRef<VirtualTaskListHandle, VirtualTaskList
     const containerRef = useRef<HTMLDivElement>(null);
     const prevSelectedIdRef = useRef<string | null | undefined>(null);
 
+    // Animation state from uiStore
+    const justCreatedTaskId = useUIStore(selectJustCreatedTaskId);
+    const removingTaskIds = useUIStore(selectRemovingTaskIds);
+    const setJustCreatedTaskId = useUIStore((s) => s.setJustCreatedTaskId);
+
+    // Clear justCreatedTaskId after animation completes
+    useEffect(() => {
+      if (justCreatedTaskId) {
+        const timer = setTimeout(() => {
+          setJustCreatedTaskId(null);
+        }, ANIMATION_DURATION_MS);
+        return () => clearTimeout(timer);
+      }
+    }, [justCreatedTaskId, setJustCreatedTaskId]);
+
     // Memoize id->index map for efficient lookups
     const taskIndexMap = useMemo(() => {
       const map = new Map<string, number>();
@@ -234,8 +265,18 @@ export const VirtualTaskList = forwardRef<VirtualTaskListHandle, VirtualTaskList
         onTaskToggle,
         onTaskDelete,
         totalCount: tasks.length,
+        justCreatedTaskId,
+        removingTaskIds,
       }),
-      [tasks, selectedTaskId, onTaskSelect, onTaskToggle, onTaskDelete]
+      [
+        tasks,
+        selectedTaskId,
+        onTaskSelect,
+        onTaskToggle,
+        onTaskDelete,
+        justCreatedTaskId,
+        removingTaskIds,
+      ]
     );
 
     // Stable item key function using task.id for correct reconciliation

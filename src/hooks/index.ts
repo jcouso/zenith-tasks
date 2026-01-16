@@ -72,3 +72,6 @@ export {
   type UseTaskListKeyboardOptions,
   type UseTaskListKeyboardResult,
 } from './useTaskListKeyboard';
+
+// Animated delete for task list animations
+export { useAnimatedDelete } from './useAnimatedDelete';

@@ -23,6 +23,8 @@ const INITIAL_TRANSIENT_STATE = {
   isShortcutsModalOpen: false,
   isCommandPaletteOpen: false,
   mobileSidebarOpen: false,
+  justCreatedTaskId: null,
+  removingTaskIds: [] as string[],
 } as const;
 
 /**
@@ -127,6 +129,21 @@ export const useUIStore = create<UIStore>()(
       // Reset Actions
       // ========================================================================
       resetTransientState: () => set(INITIAL_TRANSIENT_STATE),
+
+      // ========================================================================
+      // Animation Actions
+      // ========================================================================
+      setJustCreatedTaskId: (taskId) => set({ justCreatedTaskId: taskId }),
+      markTaskRemoving: (taskId) =>
+        set((s) => ({
+          removingTaskIds: s.removingTaskIds.includes(taskId)
+            ? s.removingTaskIds
+            : [...s.removingTaskIds, taskId],
+        })),
+      clearRemovingTask: (taskId) =>
+        set((s) => ({
+          removingTaskIds: s.removingTaskIds.filter((id) => id !== taskId),
+        })),
     }),
     {
       name: 'taskflow-ui',
@@ -202,3 +219,18 @@ export const selectIsAnyModalOpen = (state: UIStore) =>
  * Convenience selector for components that just need a boolean.
  */
 export const selectIsDarkMode = (state: UIStore): boolean => selectEffectiveTheme(state) === 'dark';
+
+/** Select the ID of a just-created task for enter animation */
+export const selectJustCreatedTaskId = (state: UIStore) => state.justCreatedTaskId;
+
+/** Select IDs of tasks currently being removed for exit animation */
+export const selectRemovingTaskIds = (state: UIStore) => state.removingTaskIds;
+
+/**
+ * Create a selector to check if a specific task is being removed.
+ * @param taskId - The task ID to check
+ */
+export const selectIsTaskRemoving =
+  (taskId: string) =>
+  (state: UIStore): boolean =>
+    state.removingTaskIds.includes(taskId);

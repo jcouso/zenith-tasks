@@ -100,6 +100,29 @@
   }
 }
 
+/* Task list item animations */
+@keyframes task-item-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes task-item-exit {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+}
+
 @layer base {
   /* NOTE: The 'dark' class must be applied to <html> for proper CSS variable cascading */
   :root {
@@ -193,5 +216,15 @@
 
   .animate-checkmark-draw {
     animation: checkmark-draw var(--duration-fast, 150ms) ease-out forwards;
+  }
+
+  /* Task list item animation classes */
+  .animate-task-enter {
+    animation: task-item-enter var(--duration-fast, 150ms) ease-out forwards;
+  }
+
+  .animate-task-exit {
+    animation: task-item-exit var(--duration-fast, 150ms) ease-out forwards;
+    pointer-events: none;
   }
 }

@@ -24,6 +24,10 @@ export interface TaskItemProps {
   onFocus?: () => void;
   /** Additional CSS classes */
   className?: string;
+  /** Whether this item is newly created (triggers enter animation) */
+  isEntering?: boolean;
+  /** Whether this item is being removed (triggers exit animation) */
+  isExiting?: boolean;
 }
 
 /**
@@ -67,6 +71,8 @@ export const TaskItem = memo(function TaskItem({
   onClick,
   onFocus,
   className,
+  isEntering,
+  isExiting,
 }: TaskItemProps) {
   const isCompleted = !!task.completedAt;
   // Only show overdue styling for incomplete tasks
@@ -122,6 +128,9 @@ export const TaskItem = memo(function TaskItem({
         isSelected && 'bg-surface-secondary ring-1 ring-accent/20',
         // Overdue styling - red left border and subtle background
         overdueFlag && 'bg-red-50 dark:bg-red-900/10 border-l-2 border-l-red-500',
+        // Animation states
+        isEntering && 'animate-task-enter',
+        isExiting && 'animate-task-exit',
         className
       )}
     >

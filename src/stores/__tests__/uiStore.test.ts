@@ -15,6 +15,9 @@ import {
   selectEffectiveTheme,
   selectIsAnyModalOpen,
   selectIsDarkMode,
+  selectJustCreatedTaskId,
+  selectRemovingTaskIds,
+  selectIsTaskRemoving,
 } from '../uiStore';
 import type { ThemePreference } from '@/types/ui';
 
@@ -88,6 +91,8 @@ function resetStore() {
     isCommandPaletteOpen: false,
     themePreference: 'system',
     systemTheme: 'light',
+    justCreatedTaskId: null,
+    removingTaskIds: [],
   });
   // Clear dark class from document
   document.documentElement.classList.remove('dark');
@@ -1124,6 +1129,198 @@ describe('uiStore', () => {
           expect(parsed.state.themePreference).toBe(pref);
         }
       }
+    });
+  });
+
+  // ==========================================================================
+  // Animation State Tests
+  // ==========================================================================
+  describe('animation state', () => {
+    describe('setJustCreatedTaskId', () => {
+      it('should set justCreatedTaskId to a task ID', () => {
+        expect(useUIStore.getState().justCreatedTaskId).toBeNull();
+
+        act(() => {
+          useUIStore.getState().setJustCreatedTaskId('task-new-123');
+        });
+
+        expect(useUIStore.getState().justCreatedTaskId).toBe('task-new-123');
+      });
+
+      it('should set justCreatedTaskId to null', () => {
+        act(() => {
+          useUIStore.getState().setJustCreatedTaskId('task-123');
+        });
+        expect(useUIStore.getState().justCreatedTaskId).toBe('task-123');
+
+        act(() => {
+          useUIStore.getState().setJustCreatedTaskId(null);
+        });
+        expect(useUIStore.getState().justCreatedTaskId).toBeNull();
+      });
+
+      it('should replace existing justCreatedTaskId', () => {
+        act(() => {
+          useUIStore.getState().setJustCreatedTaskId('task-1');
+        });
+        expect(useUIStore.getState().justCreatedTaskId).toBe('task-1');
+
+        act(() => {
+          useUIStore.getState().setJustCreatedTaskId('task-2');
+        });
+        expect(useUIStore.getState().justCreatedTaskId).toBe('task-2');
+      });
+    });
+
+    describe('markTaskRemoving', () => {
+      it('should add task ID to removingTaskIds', () => {
+        expect(useUIStore.getState().removingTaskIds).toEqual([]);
+
+        act(() => {
+          useUIStore.getState().markTaskRemoving('task-123');
+        });
+
+        expect(useUIStore.getState().removingTaskIds).toEqual(['task-123']);
+      });
+
+      it('should add multiple task IDs', () => {
+        act(() => {
+          useUIStore.getState().markTaskRemoving('task-1');
+          useUIStore.getState().markTaskRemoving('task-2');
+          useUIStore.getState().markTaskRemoving('task-3');
+        });
+
+        expect(useUIStore.getState().removingTaskIds).toEqual(['task-1', 'task-2', 'task-3']);
+      });
+
+      it('should not add duplicate task IDs', () => {
+        act(() => {
+          useUIStore.getState().markTaskRemoving('task-123');
+          useUIStore.getState().markTaskRemoving('task-123');
+          useUIStore.getState().markTaskRemoving('task-123');
+        });
+
+        expect(useUIStore.getState().removingTaskIds).toEqual(['task-123']);
+      });
+    });
+
+    describe('clearRemovingTask', () => {
+      it('should remove task ID from removingTaskIds', () => {
+        act(() => {
+          useUIStore.getState().markTaskRemoving('task-1');
+          useUIStore.getState().markTaskRemoving('task-2');
+        });
+        expect(useUIStore.getState().removingTaskIds).toEqual(['task-1', 'task-2']);
+
+        act(() => {
+          useUIStore.getState().clearRemovingTask('task-1');
+        });
+
+        expect(useUIStore.getState().removingTaskIds).toEqual(['task-2']);
+      });
+
+      it('should handle clearing non-existent task ID gracefully', () => {
+        act(() => {
+          useUIStore.getState().markTaskRemoving('task-1');
+        });
+
+        act(() => {
+          useUIStore.getState().clearRemovingTask('non-existent');
+        });
+
+        expect(useUIStore.getState().removingTaskIds).toEqual(['task-1']);
+      });
+
+      it('should result in empty array when all tasks cleared', () => {
+        act(() => {
+          useUIStore.getState().markTaskRemoving('task-1');
+          useUIStore.getState().markTaskRemoving('task-2');
+        });
+
+        act(() => {
+          useUIStore.getState().clearRemovingTask('task-1');
+          useUIStore.getState().clearRemovingTask('task-2');
+        });
+
+        expect(useUIStore.getState().removingTaskIds).toEqual([]);
+      });
+    });
+
+    describe('animation selectors', () => {
+      it('selectJustCreatedTaskId returns correct value', () => {
+        expect(selectJustCreatedTaskId(useUIStore.getState())).toBeNull();
+
+        act(() => {
+          useUIStore.getState().setJustCreatedTaskId('task-new');
+        });
+
+        expect(selectJustCreatedTaskId(useUIStore.getState())).toBe('task-new');
+      });
+
+      it('selectRemovingTaskIds returns correct array', () => {
+        expect(selectRemovingTaskIds(useUIStore.getState())).toEqual([]);
+
+        act(() => {
+          useUIStore.getState().markTaskRemoving('task-1');
+          useUIStore.getState().markTaskRemoving('task-2');
+        });
+
+        expect(selectRemovingTaskIds(useUIStore.getState())).toEqual(['task-1', 'task-2']);
+      });
+
+      it('selectIsTaskRemoving returns correct boolean', () => {
+        act(() => {
+          useUIStore.getState().markTaskRemoving('task-123');
+        });
+
+        expect(selectIsTaskRemoving('task-123')(useUIStore.getState())).toBe(true);
+        expect(selectIsTaskRemoving('other-task')(useUIStore.getState())).toBe(false);
+      });
+    });
+
+    describe('animation state reset', () => {
+      it('resetTransientState should clear animation state', () => {
+        act(() => {
+          useUIStore.getState().setJustCreatedTaskId('task-new');
+          useUIStore.getState().markTaskRemoving('task-removing');
+        });
+
+        expect(useUIStore.getState().justCreatedTaskId).toBe('task-new');
+        expect(useUIStore.getState().removingTaskIds).toEqual(['task-removing']);
+
+        act(() => {
+          useUIStore.getState().resetTransientState();
+        });
+
+        expect(useUIStore.getState().justCreatedTaskId).toBeNull();
+        expect(useUIStore.getState().removingTaskIds).toEqual([]);
+      });
+    });
+
+    describe('animation state is not persisted', () => {
+      it('should NOT persist justCreatedTaskId', () => {
+        act(() => {
+          useUIStore.getState().setJustCreatedTaskId('task-123');
+        });
+
+        const stored = localStorage.getItem('taskflow-ui');
+        if (stored) {
+          const parsed = JSON.parse(stored) as { state: Record<string, unknown> };
+          expect(parsed.state.justCreatedTaskId).toBeUndefined();
+        }
+      });
+
+      it('should NOT persist removingTaskIds', () => {
+        act(() => {
+          useUIStore.getState().markTaskRemoving('task-123');
+        });
+
+        const stored = localStorage.getItem('taskflow-ui');
+        if (stored) {
+          const parsed = JSON.parse(stored) as { state: Record<string, unknown> };
+          expect(parsed.state.removingTaskIds).toBeUndefined();
+        }
+      });
     });
   });
 });

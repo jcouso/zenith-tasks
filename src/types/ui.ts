@@ -48,6 +48,10 @@ export interface UIState {
   themePreference: ThemePreference;
   /** Current system theme (detected from OS) */
   systemTheme: 'light' | 'dark';
+  /** ID of a task that was just created (for enter animation) */
+  justCreatedTaskId: string | null;
+  /** IDs of tasks currently being removed (for exit animation) */
+  removingTaskIds: string[];
 }
 
 /**
@@ -110,4 +114,12 @@ export interface UIActions {
   // Reset Actions
   /** Reset transient state (for testing/debugging) */
   resetTransientState: () => void;
+
+  // Animation Actions
+  /** Set the ID of a just-created task for enter animation */
+  setJustCreatedTaskId: (taskId: string | null) => void;
+  /** Add a task ID to the removing list for exit animation */
+  markTaskRemoving: (taskId: string) => void;
+  /** Remove a task ID from the removing list after animation completes */
+  clearRemovingTask: (taskId: string) => void;
 }

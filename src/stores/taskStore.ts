@@ -2,6 +2,7 @@
 import { create } from 'zustand';
 import { db } from '@/lib/db';
 import { generateUUID } from '@/lib/utils/uuid';
+import { useUIStore } from './uiStore';
 import type { Task, TaskStore, StoreCreateTaskInput, TaskUpdates, TaskStatus } from './types';
 
 /**
@@ -113,6 +114,8 @@ export const useTaskStore = create<TaskStore>((set, get) => ({
     // Persist to IndexedDB with rollback on failure
     try {
       await db.tasks.add(task);
+      // Notify uiStore of the new task for enter animation
+      useUIStore.getState().setJustCreatedTaskId(task.id);
     } catch (error) {
       // Rollback optimistic update
       set({ tasks: previousTasks, taskIds: previousTaskIds });
