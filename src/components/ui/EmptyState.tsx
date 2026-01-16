@@ -1,5 +1,17 @@
 import { type ReactNode } from 'react';
-import { Inbox, CheckCircle, Search, Plus, AlertCircle, type LucideIcon } from 'lucide-react';
+import {
+  Inbox,
+  CheckCircle,
+  Search,
+  Plus,
+  AlertCircle,
+  Calendar,
+  Cloud,
+  Folder,
+  Tag,
+  List,
+  type LucideIcon,
+} from 'lucide-react';
 import { cn } from '../../lib/cn';
 import { Button, type ButtonProps } from './Button';
 import { Icon } from './Icon';
@@ -12,6 +24,11 @@ const iconMap: Record<string, LucideIcon> = {
   search: Search,
   plus: Plus,
   alertCircle: AlertCircle,
+  calendar: Calendar,
+  cloud: Cloud,
+  folder: Folder,
+  tag: Tag,
+  list: List,
 };
 
 export interface EmptyStateAction {
@@ -79,7 +96,7 @@ const sizeStyles = {
  * Empty state component for displaying when no content is available.
  *
  * Features:
- * - Pre-built variants: inbox, today, search, tasks, error
+ * - Pre-built variants: inbox, today, upcoming, someday, completed, all, projects, tags, search, tasks, error
  * - Props override variant defaults when provided
  * - Flexible action rendering via action prop or renderAction
  * - Three size variants: sm, md, lg

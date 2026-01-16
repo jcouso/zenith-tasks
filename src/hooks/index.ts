@@ -65,3 +65,10 @@ export {
 
 // Sidebar mode hook
 export { useSidebarMode, useSidebarActions, type UseSidebarModeResult } from './useSidebarMode';
+
+// Task list keyboard navigation
+export {
+  useTaskListKeyboard,
+  type UseTaskListKeyboardOptions,
+  type UseTaskListKeyboardResult,
+} from './useTaskListKeyboard';

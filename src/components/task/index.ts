@@ -2,6 +2,12 @@
 export { TaskItem } from './TaskItem';
 export type { TaskItemProps } from './TaskItem';
 
+export { TaskList } from './TaskList';
+export type { TaskListProps } from './TaskList';
+
+export { TaskListContainer } from './TaskListContainer';
+export type { TaskListContainerProps } from './TaskListContainer';
+
 export { TaskPriority } from './TaskPriority';
 export type { TaskPriorityProps } from './TaskPriority';
 
