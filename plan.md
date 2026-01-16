@@ -601,7 +601,7 @@
 **Tests:** Recurrence patterns parse to correct rule types
 
 ### Chunk 6.9: NLP Integration Module
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 6.5, 6.6, 6.7, 6.8 -->
 <!-- effort: small -->
 - Combine all NLP parsers into unified parser
