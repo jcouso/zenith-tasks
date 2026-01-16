@@ -633,7 +633,7 @@
 **Tests:** Each view shows correct filtered tasks, counts in sidebar match
 
 ### Chunk 7.2: Today and Someday Views
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 7.1 -->
 <!-- effort: small -->
 - Today view (today's tasks + overdue highlighted red)
