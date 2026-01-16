@@ -1,9 +1,11 @@
 // src/components/task/TaskListContainer.tsx
-import { useState, useCallback, useMemo, useRef, useLayoutEffect } from 'react';
+import { useState, useCallback, useMemo, useRef, useLayoutEffect, useEffect } from 'react';
 import { TaskList } from './TaskList';
-import { useFilteredTaskList } from '@/hooks/useTaskSelectors';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
+import { useFilteredTaskList, useTaskShortcuts } from '@/hooks';
 import { useViewStore } from '@/stores/viewStore';
 import { useTaskStore } from '@/stores/taskStore';
+import { useUIStore } from '@/stores/uiStore';
 import type { ViewType } from '@/stores/types';
 import type { EmptyStateVariant } from '@/components/ui';
 import type { Task } from '@/types';
@@ -107,6 +109,61 @@ export function TaskListContainer({
   // Get task actions from store
   const completeTask = useTaskStore((state) => state.completeTask);
   const uncompleteTask = useTaskStore((state) => state.uncompleteTask);
+  const deleteTask = useTaskStore((state) => state.deleteTask);
+  const getTask = useTaskStore((state) => state.getTask);
+
+  // Get UI store for opening detail panel (edit)
+  const openDetailPanel = useUIStore((state) => state.openDetailPanel);
+
+  // Delete confirmation state
+  const [pendingDeleteTaskId, setPendingDeleteTaskId] = useState<string | null>(null);
+  const pendingDeleteTask = pendingDeleteTaskId ? getTask(pendingDeleteTaskId) : null;
+
+  // Set data-modal-open attribute when delete confirmation is open
+  useEffect(() => {
+    if (pendingDeleteTaskId) {
+      document.body.setAttribute('data-modal-open', 'true');
+    } else {
+      document.body.removeAttribute('data-modal-open');
+    }
+    return () => {
+      document.body.removeAttribute('data-modal-open');
+    };
+  }, [pendingDeleteTaskId]);
+
+  // Handle request to delete a task (shows confirmation)
+  const handleRequestDelete = useCallback((taskId: string) => {
+    setPendingDeleteTaskId(taskId);
+  }, []);
+
+  // Handle confirmed delete
+  const handleConfirmDelete = useCallback(async () => {
+    if (pendingDeleteTaskId) {
+      await deleteTask(pendingDeleteTaskId);
+      setPendingDeleteTaskId(null);
+    }
+  }, [pendingDeleteTaskId, deleteTask]);
+
+  // Handle cancel delete
+  const handleCancelDelete = useCallback(() => {
+    setPendingDeleteTaskId(null);
+  }, []);
+
+  // Handle edit request (opens detail panel)
+  const handleEdit = useCallback(
+    (taskId: string) => {
+      openDetailPanel(taskId);
+    },
+    [openDetailPanel]
+  );
+
+  // Register task action shortcuts
+  useTaskShortcuts({
+    selectedTaskId,
+    onEdit: handleEdit,
+    onRequestDelete: handleRequestDelete,
+    enabled: keyboardNavEnabled,
+  });
 
   // Handle task completion toggle
   const handleTaskComplete = useCallback(
@@ -135,20 +192,36 @@ export function TaskListContainer({
   const computedAriaLabel = ariaLabel ?? `${effectiveView} task list`;
 
   return (
-    <TaskList
-      tasks={tasks}
-      selectedTaskId={selectedTaskId}
-      onTaskSelect={setSelectedTaskId}
-      {...(onTaskClick && { onTaskClick })}
-      onTaskComplete={handleTaskComplete}
-      emptyStateVariant={emptyStateVariant}
-      {...(onEmptyAction && { onEmptyAction })}
-      {...(emptyActionLabel && { emptyActionLabel })}
-      keyboardNavEnabled={keyboardNavEnabled}
-      {...(className && { className })}
-      aria-label={computedAriaLabel}
-      data-testid={testId}
-    />
+    <>
+      <TaskList
+        tasks={tasks}
+        selectedTaskId={selectedTaskId}
+        onTaskSelect={setSelectedTaskId}
+        {...(onTaskClick && { onTaskClick })}
+        onTaskComplete={handleTaskComplete}
+        emptyStateVariant={emptyStateVariant}
+        {...(onEmptyAction && { onEmptyAction })}
+        {...(emptyActionLabel && { emptyActionLabel })}
+        keyboardNavEnabled={keyboardNavEnabled}
+        {...(className && { className })}
+        aria-label={computedAriaLabel}
+        data-testid={testId}
+      />
+      <ConfirmDialog
+        isOpen={pendingDeleteTaskId !== null}
+        onClose={handleCancelDelete}
+        onConfirm={handleConfirmDelete}
+        title="Delete Task"
+        message={
+          pendingDeleteTask
+            ? `Are you sure you want to delete "${pendingDeleteTask.title}"? This action cannot be undone.`
+            : 'Are you sure you want to delete this task? This action cannot be undone.'
+        }
+        confirmLabel="Delete"
+        cancelLabel="Cancel"
+        variant="danger"
+      />
+    </>
   );
 }
 

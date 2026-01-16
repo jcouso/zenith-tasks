@@ -5,7 +5,14 @@ import { generateUUID } from '@/lib/utils/uuid';
 import { addDays, formatISODate } from '@/lib/utils/dates';
 import { reorderByIndex, normalizeOrder } from '@/lib/utils/reorder';
 import { useUIStore } from './uiStore';
-import type { Task, TaskStore, StoreCreateTaskInput, TaskUpdates, TaskStatus } from './types';
+import type {
+  Task,
+  TaskStore,
+  StoreCreateTaskInput,
+  TaskUpdates,
+  TaskStatus,
+  TaskPriority,
+} from './types';
 
 /**
  * Applies completion timestamp logic based on status changes.
@@ -193,7 +200,7 @@ export const useTaskStore = create<TaskStore>((set, get) => ({
     }
   },
 
-  // Mark a task as completed
+  // Mark a task as completed (stores statusBeforeDone for restoration)
   completeTask: async (id: string): Promise<Task> => {
     const { tasks } = get();
     const task = tasks[id];
@@ -212,6 +219,53 @@ export const useTaskStore = create<TaskStore>((set, get) => ({
       ...task,
       status: 'done',
       completedAt: now,
+      updatedAt: now,
+      // Store current status for restoration when uncompleting
+      statusBeforeDone: task.status,
+    };
+
+    const previousTasks = tasks;
+
+    // Optimistic update
+    set((state) => ({
+      tasks: { ...state.tasks, [id]: updatedTask },
+    }));
+
+    // Persist with rollback on failure
+    try {
+      await db.tasks.put(updatedTask);
+    } catch (error) {
+      set({ tasks: previousTasks });
+      throw error;
+    }
+
+    return updatedTask;
+  },
+
+  // Revert a completed task to its previous status (or specified status, or inbox as fallback)
+  uncompleteTask: async (id: string, targetStatus?: TaskStatus): Promise<Task> => {
+    const { tasks } = get();
+    const task = tasks[id];
+
+    if (!task) {
+      throw new Error(`Task not found: ${id}`);
+    }
+
+    // Not completed - no-op
+    if (task.status !== 'done') {
+      return task;
+    }
+
+    // Determine target status: explicit param > statusBeforeDone > 'inbox'
+    const resolvedStatus = targetStatus ?? task.statusBeforeDone ?? 'inbox';
+
+    const now = new Date().toISOString();
+    // Destructure to omit statusBeforeDone (clear it since task is no longer done)
+    const { statusBeforeDone: _omit, ...taskWithoutStatusBeforeDone } = task;
+    const updatedTask: Task = {
+      ...taskWithoutStatusBeforeDone,
+      status: resolvedStatus,
+      completedAt: null,
       updatedAt: now,
     };
 
@@ -233,8 +287,8 @@ export const useTaskStore = create<TaskStore>((set, get) => ({
     return updatedTask;
   },
 
-  // Revert a completed task to a specified status
-  uncompleteTask: async (id: string, targetStatus: TaskStatus = 'inbox'): Promise<Task> => {
+  // Set task priority
+  setPriority: async (id: string, priority: TaskPriority): Promise<Task> => {
     const { tasks } = get();
     const task = tasks[id];
 
@@ -242,16 +296,15 @@ export const useTaskStore = create<TaskStore>((set, get) => ({
       throw new Error(`Task not found: ${id}`);
     }
 
-    // Not completed - no-op
-    if (task.status !== 'done') {
+    // Same priority - no-op
+    if (task.priority === priority) {
       return task;
     }
 
     const now = new Date().toISOString();
     const updatedTask: Task = {
       ...task,
-      status: targetStatus,
-      completedAt: null,
+      priority,
       updatedAt: now,
     };
 

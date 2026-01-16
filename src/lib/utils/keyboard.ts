@@ -84,6 +84,44 @@ export function shouldIgnoreKeyEvent(e: KeyboardEvent, activeOverlay: ActiveOver
 }
 
 /**
+ * Shortcut scope types for scoped shortcut handling.
+ * - 'taskList': Shortcuts that operate on the task list (e.g., d, 1-4, t, s, i)
+ * - 'modal': Shortcuts that operate within modal dialogs
+ * - 'global': Shortcuts that work everywhere (e.g., Cmd+K)
+ */
+export type ShortcutScope = 'taskList' | 'modal' | 'global';
+
+/**
+ * Determines if a keyboard shortcut should be suppressed based on context and scope.
+ * Used by task action shortcuts to avoid firing during inappropriate contexts.
+ *
+ * Shortcuts are suppressed when:
+ * - An input element is focused (input, textarea, contenteditable, etc.)
+ * - A modal is open and the scope is not 'modal'
+ * - The data-modal-open attribute is set on body and scope is not 'modal'
+ *
+ * @param e - The keyboard event to check
+ * @param scope - Optional scope to filter shortcuts (default: 'global')
+ * @returns true if the shortcut should be suppressed
+ */
+export function shouldSuppressShortcut(e: KeyboardEvent, scope: ShortcutScope = 'global'): boolean {
+  // Always suppress for input elements
+  if (isInputElement(e)) {
+    return true;
+  }
+
+  // Check if modal is open via aria-modal or data attribute
+  const modalOpen = isModalOpen() || document.body.hasAttribute('data-modal-open');
+
+  // If modal is open, only allow modal-scoped shortcuts
+  if (modalOpen && scope !== 'modal') {
+    return true;
+  }
+
+  return false;
+}
+
+/**
  * Normalizes a keyboard event into a key combination string.
  * Format: [Ctrl+][Meta+][Alt+][Shift+]<key>
  *

@@ -156,10 +156,12 @@ export interface TaskActions {
   updateTask: (id: string, updates: TaskUpdates) => Promise<Task>;
   /** Delete a task by id */
   deleteTask: (id: string) => Promise<void>;
-  /** Mark a task as completed */
+  /** Mark a task as completed (stores statusBeforeDone) */
   completeTask: (id: string) => Promise<Task>;
-  /** Revert a completed task to a specified status */
+  /** Revert a completed task to its previous status (or inbox if not stored) */
   uncompleteTask: (id: string, targetStatus?: TaskStatus) => Promise<Task>;
+  /** Set task priority */
+  setPriority: (id: string, priority: TaskPriority) => Promise<Task>;
   /** Synchronous getter for a task by id */
   getTask: (id: string) => Task | undefined;
   /**

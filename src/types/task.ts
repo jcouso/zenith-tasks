@@ -42,6 +42,8 @@ export interface Task {
   updatedAt: string;
   completedAt: string | null;
   order: number;
+  /** Status before task was marked done - used to restore when uncompleting */
+  statusBeforeDone?: TaskStatus;
 }
 
 /** Input for creating subtasks (id auto-generated) */

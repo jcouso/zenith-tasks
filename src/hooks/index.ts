@@ -107,3 +107,6 @@ export {
   type CrossViewDragState,
   type UseCrossViewDragReturn,
 } from './useCrossViewDrag';
+
+// Task action shortcuts (d, 1-4, t, s, i, Delete, e)
+export { useTaskShortcuts, type UseTaskShortcutsOptions } from './useTaskShortcuts';
