@@ -122,6 +122,34 @@ export function shouldSuppressShortcut(e: KeyboardEvent, scope: ShortcutScope = 
 }
 
 /**
+ * Keys that inherently require Shift to type, so we don't add Shift to the combo.
+ * For example, '?' is typed with Shift+/ but we want to match on '?' not 'Shift+?'
+ */
+const SHIFTED_KEYS = new Set([
+  '?',
+  '!',
+  '@',
+  '#',
+  '$',
+  '%',
+  '^',
+  '&',
+  '*',
+  '(',
+  ')',
+  '_',
+  '+',
+  '{',
+  '}',
+  '|',
+  ':',
+  '"',
+  '<',
+  '>',
+  '~',
+]);
+
+/**
  * Normalizes a keyboard event into a key combination string.
  * Format: [Ctrl+][Meta+][Alt+][Shift+]<key>
  *
@@ -130,8 +158,10 @@ export function shouldSuppressShortcut(e: KeyboardEvent, scope: ShortcutScope = 
  * - 'Ctrl+k' (Ctrl+K on any platform)
  * - 'Meta+k' (Cmd+K on Mac)
  * - 'Shift+Enter' (Shift+Enter)
+ * - '?' (question mark, even though Shift is held)
  *
  * Note: Key is normalized to lowercase for letter keys to ensure consistent matching.
+ * For keys that inherently require Shift (like '?'), Shift is not added to the combo.
  *
  * @param e - The keyboard event to normalize
  * @returns A normalized key combination string
@@ -142,7 +172,12 @@ export function getKeyCombo(e: KeyboardEvent): string {
   if (e.ctrlKey) parts.push('Ctrl');
   if (e.metaKey) parts.push('Meta');
   if (e.altKey) parts.push('Alt');
-  if (e.shiftKey) parts.push('Shift');
+
+  // Only add Shift if the key doesn't inherently require Shift to type
+  // For example, '?' requires Shift+/ but we want to match on '?' not 'Shift+?'
+  if (e.shiftKey && !SHIFTED_KEYS.has(e.key)) {
+    parts.push('Shift');
+  }
 
   // Normalize single letter keys to lowercase for consistent matching
   // Keep special keys (Enter, Escape, etc.) as-is

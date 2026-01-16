@@ -110,3 +110,6 @@ export {
 
 // Task action shortcuts (d, 1-4, t, s, i, Delete, e)
 export { useTaskShortcuts, type UseTaskShortcutsOptions } from './useTaskShortcuts';
+
+// Global shortcuts (?, /, Cmd+K)
+export { useGlobalShortcuts } from './useGlobalShortcuts';

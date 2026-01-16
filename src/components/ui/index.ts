@@ -47,3 +47,13 @@ export {
   type ErrorBoundaryState,
 } from './ErrorBoundary';
 export { ErrorFallback, type ErrorFallbackProps } from './ErrorFallback';
+export {
+  KeyboardShortcutsModal,
+  ShortcutItem,
+  ShortcutCategory,
+  useShortcutFilter,
+  type KeyboardShortcutsModalProps,
+  type ShortcutItemProps,
+  type ShortcutCategoryProps,
+  type FilteredShortcuts,
+} from './KeyboardShortcutsModal';

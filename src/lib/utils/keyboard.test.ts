@@ -275,9 +275,16 @@ describe('keyboard utilities', () => {
       expect(getKeyCombo(event)).toBe('Alt+k');
     });
 
-    it('returns Shift+key for Shift modifier', () => {
+    it('returns Shift+key for Shift modifier with regular keys', () => {
+      // Using a regular key with Shift should include Shift in the combo
+      const event = createKeyboardEvent('Enter', { shiftKey: true });
+      expect(getKeyCombo(event)).toBe('Shift+Enter');
+    });
+
+    it('does not include Shift for inherently shifted keys like ?', () => {
+      // '?' is typed with Shift+/ but we want to match on '?' not 'Shift+?'
       const event = createKeyboardEvent('?', { shiftKey: true });
-      expect(getKeyCombo(event)).toBe('Shift+?');
+      expect(getKeyCombo(event)).toBe('?');
     });
 
     it('returns combined modifiers in order Ctrl+Meta+Alt+Shift', () => {
