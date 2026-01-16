@@ -307,7 +307,7 @@
 **Tests:** Task renders all fields correctly, completion toggles work, priority colors correct, overdue tasks highlighted
 
 ### Chunk 4.2: Basic Task List Container
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 4.1, 2.4 -->
 <!-- effort: small -->
 - TaskList component with basic rendering
