@@ -48,4 +48,8 @@ export {
 } from './useToast';
 
 // Crash reporting
-export { useCrashReporter, type UseCrashReporterReturn } from './useCrashReporter';
+export {
+  useCrashReporter,
+  type UseCrashReporterReturn,
+  type CrashReportMetadata,
+} from './useCrashReporter';
