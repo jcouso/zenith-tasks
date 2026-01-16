@@ -1,8 +1,8 @@
 // src/components/task/TaskList.tsx
-import { useCallback, useRef, useEffect } from 'react';
+import { useCallback, useRef } from 'react';
 import { cn } from '@/lib/cn';
-import { TaskItem } from './TaskItem';
 import { EmptyState, type EmptyStateVariant } from '@/components/ui';
+import { VirtualTaskList, type VirtualTaskListHandle } from './VirtualTaskList';
 import { useTaskListKeyboard } from '@/hooks/useTaskListKeyboard';
 import type { Task } from '@/types';
 
@@ -34,28 +34,34 @@ export interface TaskListProps {
 }
 
 /**
- * TaskList displays a list of tasks with keyboard navigation and selection support.
+ * TaskList displays a virtualized list of tasks with keyboard navigation and selection support.
  *
  * This is a **presentational component** - it receives all state and callbacks as props.
  * Use TaskListContainer for a connected version that manages selection and fetches tasks.
  *
  * Features:
- * - Renders TaskItem for each task with selection state
+ * - Virtualized rendering for smooth 60fps scrolling with 1000+ items
  * - Keyboard navigation (j/k, arrow keys) when focused
+ * - Automatic scroll-to-selection when selectedTaskId changes
  * - Empty state with configurable variant and action
  * - ARIA listbox pattern for accessibility
- * - Roving tabindex for proper focus management
+ *
+ * **Important**: The parent container must have a defined height for virtualization to work.
+ * The component uses `h-full` to fill its container.
  *
  * @example
  * ```tsx
- * <TaskList
- *   tasks={tasks}
- *   selectedTaskId={selectedId}
- *   onTaskSelect={setSelectedId}
- *   onTaskClick={handleOpenDetail}
- *   onTaskComplete={handleToggleComplete}
- *   emptyStateVariant="inbox"
- * />
+ * // Parent container must have a defined height
+ * <div className="h-96">
+ *   <TaskList
+ *     tasks={tasks}
+ *     selectedTaskId={selectedId}
+ *     onTaskSelect={setSelectedId}
+ *     onTaskClick={handleOpenDetail}
+ *     onTaskComplete={handleToggleComplete}
+ *     emptyStateVariant="inbox"
+ *   />
+ * </div>
  * ```
  */
 export function TaskList({
@@ -72,9 +78,10 @@ export function TaskList({
   'aria-label': ariaLabel = 'Task list',
   'data-testid': testId = 'task-list',
 }: TaskListProps) {
-  const listRef = useRef<HTMLDivElement>(null);
+  const virtualListRef = useRef<VirtualTaskListHandle>(null);
 
   // Keyboard navigation hook
+  // VirtualTaskList handles scroll-to-selection automatically when selectedTaskId changes
   const { handleKeyDown } = useTaskListKeyboard({
     tasks,
     selectedTaskId,
@@ -82,38 +89,17 @@ export function TaskList({
     enabled: keyboardNavEnabled,
   });
 
-  // Scroll selected item into view when selection changes
-  useEffect(() => {
-    if (!selectedTaskId || !listRef.current) return;
-
-    // Use the id attribute we set on TaskItem
-    const selectedElement = listRef.current.querySelector(`#task-${CSS.escape(selectedTaskId)}`);
-    if (selectedElement && typeof selectedElement.scrollIntoView === 'function') {
-      selectedElement.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-    }
-  }, [selectedTaskId]);
-
-  // Handlers for TaskItem callbacks
-  const handleItemClick = useCallback(
-    (taskId: string) => {
-      const task = tasks.find((t) => t.id === taskId);
-      if (task) {
-        onTaskSelect(taskId);
-        onTaskClick?.(task);
-      }
+  // Adapter: VirtualTaskList.onTaskSelect(task) -> TaskList.onTaskSelect(taskId) + onTaskClick(task)
+  const handleVirtualTaskSelect = useCallback(
+    (task: Task) => {
+      onTaskSelect(task.id);
+      onTaskClick?.(task);
     },
-    [tasks, onTaskSelect, onTaskClick]
+    [onTaskSelect, onTaskClick]
   );
 
-  const handleItemFocus = useCallback(
-    (taskId: string) => {
-      // Update selection when item receives focus (roving tabindex pattern)
-      onTaskSelect(taskId);
-    },
-    [onTaskSelect]
-  );
-
-  const handleToggleComplete = useCallback(
+  // Adapter: VirtualTaskList.onTaskToggle -> TaskList.onTaskComplete
+  const handleVirtualTaskToggle = useCallback(
     (taskId: string, completed: boolean) => {
       onTaskComplete?.(taskId, completed);
     },
@@ -139,31 +125,17 @@ export function TaskList({
   }
 
   return (
-    <div
-      ref={listRef}
-      role="listbox"
-      aria-label={ariaLabel}
-      aria-activedescendant={selectedTaskId ? `task-${selectedTaskId}` : undefined}
-      tabIndex={0}
-      onKeyDown={handleKeyDown}
-      className={cn('focus-visible:outline-none', className)}
-      data-testid={testId}
-    >
-      {tasks.map((task) => {
-        const isSelected = task.id === selectedTaskId;
-        return (
-          <TaskItem
-            key={task.id}
-            task={task}
-            isSelected={isSelected}
-            tabIndex={isSelected ? 0 : -1}
-            id={`task-${task.id}`}
-            onToggleComplete={handleToggleComplete}
-            onClick={handleItemClick}
-            onFocus={() => handleItemFocus(task.id)}
-          />
-        );
-      })}
+    // eslint-disable-next-line jsx-a11y/no-static-element-interactions -- Keyboard events handled by child listbox
+    <div onKeyDown={handleKeyDown} className={cn('h-full min-h-0', className)} data-testid={testId}>
+      <VirtualTaskList
+        ref={virtualListRef}
+        tasks={tasks}
+        selectedTaskId={selectedTaskId}
+        onTaskSelect={handleVirtualTaskSelect}
+        onTaskToggle={handleVirtualTaskToggle}
+        aria-label={ariaLabel}
+        data-testid={`${testId}-virtual`}
+      />
     </div>
   );
 }

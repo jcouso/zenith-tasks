@@ -1,6 +1,13 @@
 // src/components/task/VirtualTaskList.tsx
-import React, { useEffect, useMemo, useRef, useCallback } from 'react';
-import { FixedSizeList as List } from 'react-window';
+import React, {
+  useEffect,
+  useMemo,
+  useRef,
+  useCallback,
+  forwardRef,
+  useImperativeHandle,
+} from 'react';
+import { FixedSizeList as List, areEqual } from 'react-window';
 import { AutoSizer } from 'react-virtualized-auto-sizer';
 import { cn } from '@/lib/cn';
 import { TaskItem } from './TaskItem';
@@ -9,20 +16,25 @@ import type { Task } from '@/types';
 /**
  * Height of each task item in pixels.
  * Must match the actual rendered height of TaskItem for accurate scrolling.
+ * CSS enforces this height exactly via .virtual-task-row class.
  */
-const ITEM_HEIGHT = 44;
+export const ITEM_HEIGHT = 44;
 
 /**
  * Number of items to render outside the visible area.
  * Higher values improve scroll smoothness but increase DOM nodes.
+ * Value of 5 ensures active item exists in DOM during keyboard navigation.
  */
 const OVERSCAN_COUNT = 5;
 
 /**
- * Minimum number of items before virtualization kicks in.
- * Below this threshold, all items render without react-window.
+ * Imperative handle exposed by VirtualTaskList via ref.
+ * Used for programmatic scrolling from parent components.
  */
-const VIRTUALIZATION_THRESHOLD = 100;
+export interface VirtualTaskListHandle {
+  /** Scroll to bring the task with the given ID into view */
+  scrollToItem: (taskId: string) => void;
+}
 
 export interface VirtualTaskListProps {
   /** Array of tasks to display */
@@ -49,10 +61,10 @@ export interface VirtualTaskListProps {
  */
 interface ItemData {
   tasks: Task[];
-  selectedTaskId?: string | null;
-  onTaskSelect?: (task: Task) => void;
-  onTaskToggle?: (taskId: string, completed: boolean) => void;
-  onTaskDelete?: (taskId: string) => void;
+  selectedTaskId: string | null | undefined;
+  onTaskSelect: ((task: Task) => void) | undefined;
+  onTaskToggle: ((taskId: string, completed: boolean) => void) | undefined;
+  onTaskDelete: ((taskId: string) => void) | undefined;
   totalCount: number;
 }
 
@@ -66,16 +78,14 @@ interface RowProps {
 }
 
 /**
- * Memoized row renderer for virtualized list.
- * Note: TaskItem already renders role="option" with aria-selected,
- * so we only provide a positioning wrapper here.
+ * Row renderer for virtualized list.
+ * Uses react-window's areEqual helper for memoization.
  */
 function RowComponent({ data, index, style }: RowProps) {
-  const { tasks, selectedTaskId, onTaskSelect, onTaskToggle } = data;
+  const { tasks, selectedTaskId, onTaskSelect, onTaskToggle, totalCount } = data;
   const task = tasks[index];
-  const taskId = task?.id;
 
-  // Hooks must be called unconditionally, so we create stable callbacks first
+  // Hooks must be called unconditionally
   const handleClick = useCallback(() => {
     if (task) {
       onTaskSelect?.(task);
@@ -84,27 +94,43 @@ function RowComponent({ data, index, style }: RowProps) {
 
   const handleToggleComplete = useCallback(
     (_taskId: string, completed: boolean) => {
-      if (taskId) {
-        onTaskToggle?.(taskId, completed);
+      if (task?.id) {
+        onTaskToggle?.(task.id, completed);
       }
     },
-    [onTaskToggle, taskId]
+    [onTaskToggle, task]
   );
 
   // Early return after hooks
-  if (!task || !taskId) return null;
+  if (!task?.id) return null;
 
-  const isSelected = taskId === selectedTaskId;
+  const isSelected = task.id === selectedTaskId;
 
-  // The style prop from react-window handles absolute positioning
-  // TaskItem already provides role="option" and aria-selected
+  // Merge react-window positioning with fixed height enforcement
+  const rowStyle: React.CSSProperties = {
+    ...style,
+    height: ITEM_HEIGHT,
+    minHeight: ITEM_HEIGHT,
+    maxHeight: ITEM_HEIGHT,
+    overflow: 'hidden',
+    contain: 'layout paint',
+  };
+
   return (
-    <div style={style}>
+    <div
+      style={rowStyle}
+      className="virtual-task-row"
+      role="option"
+      id={`task-option-${task.id}`}
+      aria-selected={isSelected}
+      aria-posinset={index + 1}
+      aria-setsize={totalCount}
+    >
       <TaskItem
         task={task}
         isSelected={isSelected}
-        tabIndex={isSelected ? 0 : -1}
-        id={`task-${taskId}`}
+        tabIndex={-1}
+        id={`task-${task.id}`}
         onToggleComplete={handleToggleComplete}
         onClick={handleClick}
       />
@@ -112,141 +138,122 @@ function RowComponent({ data, index, style }: RowProps) {
   );
 }
 
-const Row = React.memo(RowComponent);
+// Use react-window's areEqual for efficient memoization
+const Row = React.memo(
+  RowComponent,
+  areEqual as (prevProps: RowProps, nextProps: RowProps) => boolean
+);
 
 Row.displayName = 'VirtualTaskListRow';
-
-/**
- * Custom outer element for the virtualized list.
- * Provides proper ARIA attributes for accessibility.
- */
-const OuterElement = React.forwardRef<
-  HTMLDivElement,
-  React.HTMLAttributes<HTMLDivElement> & { 'aria-label'?: string }
->((props, ref) => {
-  // Extract aria-label from itemData which is passed via data-aria-label
-  const ariaLabel = props['data-aria-label' as keyof typeof props] as string | undefined;
-
-  return <div ref={ref} role="listbox" aria-label={ariaLabel} {...props} />;
-});
-
-OuterElement.displayName = 'VirtualListOuter';
 
 /**
  * VirtualTaskList renders a virtualized list of tasks using react-window.
  *
  * Features:
- * - Virtualization for 100+ items (configurable threshold)
+ * - Always uses virtualization (no threshold switching) for consistent behavior
  * - Smooth 60fps scrolling with 1000+ items
  * - Automatic scroll-to-selection when selectedTaskId changes
- * - Falls back to non-virtualized rendering for small lists
- * - Proper ARIA attributes for accessibility
+ * - Proper ARIA attributes for accessibility (listbox pattern with aria-activedescendant)
+ * - Stable itemKey using task.id for correct reconciliation during reorder/filter
  * - Memoized rendering for optimal performance
+ * - Imperative scrollToItem API via ref for keyboard navigation
  *
  * DnD Integration Notes (for future implementation):
  * - Use @dnd-kit with DragOverlay pattern for virtualization compatibility
  * - DragOverlay renders outside the virtualized list, avoiding unmount issues
  * - Auto-scroll during drag: use @dnd-kit's useDndMonitor with scrollToItem
- * - Drop zones work on visible items; sensor should handle scroll-to-reveal
+ * - The stable itemKey by task.id supports dnd-kit integration
  *
  * @example
  * ```tsx
+ * const listRef = useRef<VirtualTaskListHandle>(null);
+ *
  * <VirtualTaskList
+ *   ref={listRef}
  *   tasks={tasks}
  *   selectedTaskId={selectedId}
  *   onTaskSelect={handleSelect}
  *   onTaskToggle={handleToggle}
  * />
+ *
+ * // Programmatic scroll
+ * listRef.current?.scrollToItem('task-123');
  * ```
  */
-export function VirtualTaskList({
-  tasks,
-  selectedTaskId,
-  onTaskSelect,
-  onTaskToggle,
-  onTaskDelete,
-  className,
-  'aria-label': ariaLabel = 'Task list',
-  'data-testid': testId = 'virtual-task-list',
-}: VirtualTaskListProps) {
-  const listRef = useRef<List<ItemData>>(null);
-  const prevSelectedIdRef = useRef<string | null | undefined>(null);
-
-  // Memoize id->index map for efficient lookups
-  const taskIndexMap = useMemo(() => {
-    const map = new Map<string, number>();
-    tasks.forEach((task, index) => map.set(task.id, index));
-    return map;
-  }, [tasks]);
-
-  // Stable itemData reference to prevent unnecessary re-renders
-  const itemData = useMemo<ItemData>(
-    () => ({
+export const VirtualTaskList = forwardRef<VirtualTaskListHandle, VirtualTaskListProps>(
+  function VirtualTaskList(
+    {
       tasks,
       selectedTaskId,
       onTaskSelect,
       onTaskToggle,
       onTaskDelete,
-      totalCount: tasks.length,
-    }),
-    [tasks, selectedTaskId, onTaskSelect, onTaskToggle, onTaskDelete]
-  );
+      className,
+      'aria-label': ariaLabel = 'Task list',
+      'data-testid': testId = 'virtual-task-list',
+    },
+    ref
+  ) {
+    const listRef = useRef<List<ItemData>>(null);
+    const containerRef = useRef<HTMLDivElement>(null);
+    const prevSelectedIdRef = useRef<string | null | undefined>(null);
 
-  // Stable item key function using task.id for correct reconciliation
-  const itemKey = useCallback(
-    (index: number, data: ItemData) => data.tasks[index]?.id ?? index,
-    []
-  );
+    // Memoize id->index map for efficient lookups
+    const taskIndexMap = useMemo(() => {
+      const map = new Map<string, number>();
+      tasks.forEach((task, index) => map.set(task.id, index));
+      return map;
+    }, [tasks]);
 
-  // Scroll to selection only when selectedTaskId actually changes
-  useEffect(() => {
-    if (selectedTaskId !== prevSelectedIdRef.current) {
-      prevSelectedIdRef.current = selectedTaskId;
-      if (selectedTaskId && listRef.current) {
-        const index = taskIndexMap.get(selectedTaskId);
+    // Imperative handle for parent components to trigger scroll
+    const scrollToItemByTaskId = useCallback(
+      (taskId: string) => {
+        if (!listRef.current) return;
+        const index = taskIndexMap.get(taskId);
         if (index !== undefined) {
-          // scrollToItem is a method on FixedSizeList that scrolls to the item at the given index
-          (listRef.current as { scrollToItem: (index: number, align?: string) => void }).scrollToItem(
-            index,
-            'smart'
-          );
+          listRef.current.scrollToItem(index, 'smart');
         }
-      }
-    }
-  }, [selectedTaskId, taskIndexMap]);
-
-  // Non-virtualized path for small lists (maintains identical semantics)
-  // TaskItem already renders role="option" with aria-selected
-  if (tasks.length < VIRTUALIZATION_THRESHOLD) {
-    return (
-      <div className={className} role="listbox" aria-label={ariaLabel} data-testid={testId}>
-        {tasks.map((task) => {
-          const isSelected = task.id === selectedTaskId;
-          return (
-            <TaskItem
-              key={task.id}
-              task={task}
-              isSelected={isSelected}
-              tabIndex={isSelected ? 0 : -1}
-              id={`task-${task.id}`}
-              onToggleComplete={(_, completed) => onTaskToggle?.(task.id, completed)}
-              onClick={() => onTaskSelect?.(task)}
-            />
-          );
-        })}
-      </div>
+      },
+      [taskIndexMap]
     );
-  }
 
-  // Virtualized path for large lists
-  return (
-    <div
-      className={cn('min-h-0', className)}
-      style={{ height: '100%', width: '100%', contain: 'strict' }}
-      data-testid={testId}
-    >
-      <AutoSizer>
-        {({ height, width }: { height: number; width: number }) => (
+    useImperativeHandle(
+      ref,
+      () => ({
+        scrollToItem: scrollToItemByTaskId,
+      }),
+      [scrollToItemByTaskId]
+    );
+
+    // Stable itemData reference to prevent unnecessary re-renders
+    const itemData = useMemo<ItemData>(
+      () => ({
+        tasks,
+        selectedTaskId,
+        onTaskSelect,
+        onTaskToggle,
+        onTaskDelete,
+        totalCount: tasks.length,
+      }),
+      [tasks, selectedTaskId, onTaskSelect, onTaskToggle, onTaskDelete]
+    );
+
+    // Stable item key function using task.id for correct reconciliation
+    // This prevents row reuse bugs during reorder/filter/insert operations
+    const itemKey = useCallback(
+      (index: number, data: ItemData) => data.tasks[index]?.id ?? `empty-${String(index)}`,
+      []
+    );
+
+    // Render prop for AutoSizer v2 API - must be before early return for hooks rules
+    const renderAutoSizerContent = useCallback(
+      ({ height, width }: { height: number | undefined; width: number | undefined }) => {
+        // Guard against undefined or zero dimensions (container not yet measured)
+        if (!height || !width || height === 0 || width === 0) {
+          return null;
+        }
+
+        return (
           <List
             ref={listRef}
             height={height}
@@ -256,16 +263,61 @@ export function VirtualTaskList({
             itemData={itemData}
             itemKey={itemKey}
             overscanCount={OVERSCAN_COUNT}
-            outerElementType={OuterElement}
-            // Pass aria-label via data attribute for OuterElement
-            {...({ 'data-aria-label': ariaLabel } as React.HTMLAttributes<HTMLElement>)}
           >
             {Row}
           </List>
-        )}
-      </AutoSizer>
-    </div>
-  );
-}
+        );
+      },
+      [tasks.length, itemData, itemKey]
+    );
+
+    // Scroll to selection only when selectedTaskId actually changes
+    useEffect(() => {
+      if (selectedTaskId !== prevSelectedIdRef.current) {
+        prevSelectedIdRef.current = selectedTaskId;
+        if (selectedTaskId) {
+          scrollToItemByTaskId(selectedTaskId);
+        }
+      }
+    }, [selectedTaskId, scrollToItemByTaskId]);
+
+    // Determine aria-activedescendant - only set when item exists in DOM
+    // The overscan count ensures the selected item is typically rendered
+    const ariaActiveDescendant =
+      selectedTaskId && taskIndexMap.has(selectedTaskId)
+        ? `task-option-${selectedTaskId}`
+        : undefined;
+
+    // Empty state - return accessible empty listbox
+    if (tasks.length === 0) {
+      return (
+        <div
+          ref={containerRef}
+          role="listbox"
+          aria-label={ariaLabel}
+          tabIndex={0}
+          className={cn('focus-visible:outline-none', className)}
+          data-testid={testId}
+        />
+      );
+    }
+
+    // Always use virtualization for consistent behavior
+    return (
+      <div
+        ref={containerRef}
+        role="listbox"
+        aria-label={ariaLabel}
+        aria-activedescendant={ariaActiveDescendant}
+        tabIndex={0}
+        className={cn('min-h-0 focus-visible:outline-none', className)}
+        style={{ height: '100%', width: '100%', contain: 'layout paint' }}
+        data-testid={testId}
+      >
+        <AutoSizer renderProp={renderAutoSizerContent} />
+      </div>
+    );
+  }
+);
 
 VirtualTaskList.displayName = 'VirtualTaskList';

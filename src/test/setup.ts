@@ -13,30 +13,48 @@ class ResizeObserverMock {
   }
 
   observe(target: Element) {
-    // Immediately trigger callback with target's dimensions or defaults
-    // This simulates the browser reporting the element's size
+    // Default dimensions for virtualized list testing
+    // These ensure AutoSizer provides dimensions even when CSS can't be computed
+    let width = 600;
+    let height = 400;
+
+    const htmlTarget = target as HTMLElement;
+
+    // Try to get dimensions from inline style first (for test wrappers)
+    // Only accept pixel values, not percentages
+    if (htmlTarget.style.width && !htmlTarget.style.width.includes('%')) {
+      const parsedWidth = parseInt(htmlTarget.style.width, 10);
+      if (!isNaN(parsedWidth) && parsedWidth > 0) width = parsedWidth;
+    }
+    if (htmlTarget.style.height && !htmlTarget.style.height.includes('%')) {
+      const parsedHeight = parseInt(htmlTarget.style.height, 10);
+      if (!isNaN(parsedHeight) && parsedHeight > 0) height = parsedHeight;
+    }
+
+    // Fall back to offset dimensions if available
+    if (htmlTarget.offsetWidth > 0) width = htmlTarget.offsetWidth;
+    if (htmlTarget.offsetHeight > 0) height = htmlTarget.offsetHeight;
+
     const entry = {
       target,
       contentRect: {
-        width: (target as HTMLElement).offsetWidth || 300,
-        height: (target as HTMLElement).offsetHeight || 400,
+        width,
+        height,
         top: 0,
         left: 0,
-        bottom: (target as HTMLElement).offsetHeight || 400,
-        right: (target as HTMLElement).offsetWidth || 300,
+        bottom: height,
+        right: width,
         x: 0,
         y: 0,
         toJSON: () => ({}),
       },
-      borderBoxSize: [{ inlineSize: 300, blockSize: 400 }],
-      contentBoxSize: [{ inlineSize: 300, blockSize: 400 }],
-      devicePixelContentBoxSize: [{ inlineSize: 300, blockSize: 400 }],
+      borderBoxSize: [{ inlineSize: width, blockSize: height }],
+      contentBoxSize: [{ inlineSize: width, blockSize: height }],
+      devicePixelContentBoxSize: [{ inlineSize: width, blockSize: height }],
     } as unknown as ResizeObserverEntry;
 
-    // Call in next tick to simulate async behavior
-    setTimeout(() => {
-      this.callback([entry], this);
-    }, 0);
+    // Call synchronously to ensure AutoSizer has dimensions immediately in tests
+    this.callback([entry], this);
   }
 
   unobserve = vi.fn();
