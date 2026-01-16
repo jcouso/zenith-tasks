@@ -317,7 +317,7 @@
 **Tests:** List renders tasks, empty states show, selection works
 
 ### Chunk 4.3: Virtual Task List
-<!-- status: pending -->
+<!-- status: in_progress -->
 <!-- depends_on: 4.2 -->
 <!-- effort: medium -->
 - Virtualization for 100+ items using react-window

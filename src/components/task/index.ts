@@ -5,6 +5,9 @@ export type { TaskItemProps } from './TaskItem';
 export { TaskList } from './TaskList';
 export type { TaskListProps } from './TaskList';
 
+export { VirtualTaskList } from './VirtualTaskList';
+export type { VirtualTaskListProps } from './VirtualTaskList';
+
 export { TaskListContainer } from './TaskListContainer';
 export type { TaskListContainerProps } from './TaskListContainer';
 
