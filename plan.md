@@ -583,7 +583,7 @@
 **Tests:** All date patterns parse correctly
 
 ### Chunk 6.7: NLP Time Parser
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 6.6 -->
 <!-- effort: small -->
 - Parse time expressions ("at 3pm", "at 15:00", "at noon")
