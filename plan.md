@@ -539,7 +539,7 @@
 **Tests:** All action shortcuts work on selected task, confirmation dialogs appear for destructive actions
 
 ### Chunk 6.3: Keyboard Shortcuts Modal
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 3.4, 6.1 -->
 <!-- effort: small -->
 - Modal showing all available shortcuts
