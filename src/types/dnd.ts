@@ -78,6 +78,26 @@ export function isTaskDraggable(data: unknown): data is TaskDraggableData {
 }
 
 /**
+ * Extended payload for subtask draggables.
+ * Used for subtask reordering within a task's detail panel.
+ */
+export interface SubtaskDraggableData {
+  type: 'subtask';
+  subtaskId: string;
+  parentTaskId: string;
+}
+
+/**
+ * Type guard to check if draggable data is a subtask.
+ */
+export function isSubtaskDraggable(data: unknown): data is SubtaskDraggableData {
+  if (data == null || typeof data !== 'object') {
+    return false;
+  }
+  return (data as Record<string, unknown>).type === 'subtask';
+}
+
+/**
  * Creates a namespaced sidebar droppable ID.
  */
 export function createSidebarDroppableId(status: TaskStatus): string {

@@ -3,6 +3,7 @@ import { create } from 'zustand';
 import { db } from '@/lib/db';
 import { generateUUID } from '@/lib/utils/uuid';
 import { addDays, formatISODate } from '@/lib/utils/dates';
+import { reorderByIndex, normalizeOrder } from '@/lib/utils/reorder';
 import { useUIStore } from './uiStore';
 import type { Task, TaskStore, StoreCreateTaskInput, TaskUpdates, TaskStatus } from './types';
 
@@ -546,6 +547,56 @@ export const useTaskStore = create<TaskStore>((set, get) => ({
     } catch (error) {
       // Rollback to previous state
       set({ tasks: previousTasks, taskIds });
+      throw error;
+    }
+  },
+
+  // Reorder subtasks within a task
+  reorderSubtasks: async (taskId: string, fromIndex: number, toIndex: number): Promise<void> => {
+    const { tasks: previousTasks } = get();
+    const task = previousTasks[taskId];
+
+    // Guard: task must exist
+    if (!task) return;
+
+    // Guard: indices must be within bounds
+    if (fromIndex < 0 || fromIndex >= task.subtasks.length) return;
+    if (toIndex < 0 || toIndex >= task.subtasks.length) return;
+
+    // Guard: no-op if same index
+    if (fromIndex === toIndex) return;
+
+    // Perform reorder using utility function
+    const { items: reorderedSubtasks, changed } = reorderByIndex(
+      [...task.subtasks],
+      fromIndex,
+      toIndex
+    );
+    if (!changed) return;
+
+    // Normalize order values to 0..n-1
+    const normalizedSubtasks = normalizeOrder(reorderedSubtasks);
+
+    const now = new Date().toISOString();
+    const updatedTask: Task = {
+      ...task,
+      subtasks: normalizedSubtasks,
+      updatedAt: now,
+    };
+
+    // Optimistic update
+    set((state) => ({
+      tasks: { ...state.tasks, [taskId]: updatedTask },
+    }));
+
+    // Persist with atomic transaction and rollback on failure
+    try {
+      await db.transaction('rw', db.tasks, async () => {
+        await db.tasks.put(updatedTask);
+      });
+    } catch (error) {
+      // Rollback to previous state
+      set({ tasks: previousTasks });
       throw error;
     }
   },

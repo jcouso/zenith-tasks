@@ -5,6 +5,7 @@ import { taskTitleSchema } from '../../schemas/task';
 import { PriorityPicker } from './PriorityPicker';
 import { TaskPriority as TaskPriorityBadge } from './TaskPriority';
 import { TaskDescription } from './TaskDescription';
+import { SubtaskSection } from './SubtaskSection';
 import type { Task, TaskPriority } from '../../types/task';
 
 export interface TaskDetailProps {
@@ -16,6 +17,8 @@ export interface TaskDetailProps {
   onUpdatePriority: (taskId: string, priority: TaskPriority) => Promise<void>;
   /** Callback when task description is updated */
   onUpdateDescription: (taskId: string, description: string) => Promise<void>;
+  /** Callback when a subtask's completion status is toggled */
+  onSubtaskToggle?: (taskId: string, subtaskId: string, completed: boolean) => void;
   /** Callback when detail panel should close */
   onClose: () => void;
   /** Callback to show error toast (optional, for error display) */
@@ -45,6 +48,7 @@ export const TaskDetail = memo(function TaskDetail({
   onUpdateTitle,
   onUpdatePriority,
   onUpdateDescription,
+  onSubtaskToggle,
   onClose,
   onError,
 }: TaskDetailProps) {
@@ -203,6 +207,15 @@ export const TaskDetail = memo(function TaskDetail({
     [task, onUpdateDescription, onError]
   );
 
+  // Handle subtask toggle
+  const handleSubtaskToggle = useCallback(
+    (subtaskId: string, completed: boolean) => {
+      if (!task) return;
+      onSubtaskToggle?.(task.id, subtaskId, completed);
+    },
+    [task, onSubtaskToggle]
+  );
+
   // Handle panel-level keyboard events
   const handlePanelKeyDown = useCallback(
     (event: KeyboardEvent<HTMLDivElement>) => {
@@ -341,6 +354,23 @@ export const TaskDetail = memo(function TaskDetail({
           </h3>
           <PriorityPicker value={task.priority} onChange={handlePriorityChange} />
         </section>
+
+        {/* Subtasks section - only show if task has subtasks */}
+        {task.subtasks.length > 0 && (
+          <section aria-labelledby="subtasks-heading">
+            <h3
+              id="subtasks-heading"
+              className="text-xs font-medium text-content-muted uppercase mb-2"
+            >
+              Subtasks ({task.subtasks.length})
+            </h3>
+            <SubtaskSection
+              taskId={task.id}
+              subtasks={task.subtasks}
+              onSubtaskToggle={handleSubtaskToggle}
+            />
+          </section>
+        )}
       </div>
     </div>
   );

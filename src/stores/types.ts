@@ -198,6 +198,15 @@ export interface TaskActions {
    * @param targetStatus - The target status to move to
    */
   moveTaskToStatus: (taskId: string, targetStatus: TaskStatus) => Promise<void>;
+  /**
+   * Reorders subtasks within a task.
+   * Moves subtask from fromIndex to toIndex and normalizes order values.
+   * No-op if task doesn't exist or indices are invalid.
+   * @param taskId - The parent task ID
+   * @param fromIndex - Current index of the subtask to move
+   * @param toIndex - Target index to move the subtask to
+   */
+  reorderSubtasks: (taskId: string, fromIndex: number, toIndex: number) => Promise<void>;
 }
 
 /**
