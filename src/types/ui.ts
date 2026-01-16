@@ -31,6 +31,17 @@ export type ThemePreference = 'light' | 'dark' | 'system';
  * UI state shape for the application.
  * Contains all transient UI state that doesn't belong to task or view stores.
  */
+/**
+ * Focus refs for elements that commands may need to focus.
+ * These are not persisted and are managed by components at runtime.
+ */
+export interface FocusRefs {
+  /** Reference to the new task input element */
+  newTaskInput: HTMLElement | null;
+  /** Reference to the search input element */
+  searchInput: HTMLElement | null;
+}
+
 export interface UIState {
   /** Whether the sidebar is collapsed (user preference for desktop/tablet) */
   sidebarCollapsed: boolean;
@@ -56,6 +67,8 @@ export interface UIState {
   removingTaskIds: string[];
   /** Currently active overlay for keyboard shortcut suppression */
   activeOverlay: ActiveOverlay;
+  /** Focus refs for elements that commands may need to focus */
+  focusRefs: FocusRefs;
 }
 
 /**
@@ -130,4 +143,8 @@ export interface UIActions {
   // Overlay Actions
   /** Set the active overlay for keyboard shortcut management */
   setActiveOverlay: (overlay: ActiveOverlay) => void;
+
+  // Focus Ref Actions
+  /** Set a focus ref for a named element */
+  setFocusRef: (key: keyof FocusRefs, element: HTMLElement | null) => void;
 }

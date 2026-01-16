@@ -1,7 +1,13 @@
 // src/stores/uiStore.ts
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
-import { NO_SELECTION, type UIState, type UIActions, type ThemePreference } from '@/types/ui';
+import {
+  NO_SELECTION,
+  type UIState,
+  type UIActions,
+  type ThemePreference,
+  type FocusRefs,
+} from '@/types/ui';
 import { getSystemTheme, applyTheme, computeEffectiveTheme } from '@/lib/theme-utils';
 
 // Re-export NO_SELECTION for convenient access by store consumers
@@ -16,6 +22,14 @@ export type UIStore = UIState & UIActions;
  * Initial state for transient (non-persisted) UI state.
  * Reset on page load and available via resetTransientState action.
  */
+/**
+ * Initial focus refs state.
+ */
+const INITIAL_FOCUS_REFS: FocusRefs = {
+  newTaskInput: null,
+  searchInput: null,
+};
+
 const INITIAL_TRANSIENT_STATE = {
   detailPanelOpen: false,
   selectedTaskId: null,
@@ -26,7 +40,8 @@ const INITIAL_TRANSIENT_STATE = {
   justCreatedTaskId: null,
   removingTaskIds: [] as string[],
   activeOverlay: null as 'modal' | 'palette' | 'detail' | null,
-} as const;
+  focusRefs: INITIAL_FOCUS_REFS,
+};
 
 /**
  * UI Store for managing application UI state.
@@ -150,6 +165,14 @@ export const useUIStore = create<UIStore>()(
       // Overlay Actions
       // ========================================================================
       setActiveOverlay: (overlay) => set({ activeOverlay: overlay }),
+
+      // ========================================================================
+      // Focus Ref Actions
+      // ========================================================================
+      setFocusRef: (key, element) =>
+        set((state) => ({
+          focusRefs: { ...state.focusRefs, [key]: element },
+        })),
     }),
     {
       name: 'taskflow-ui',
@@ -243,3 +266,6 @@ export const selectIsTaskRemoving =
   (taskId: string) =>
   (state: UIStore): boolean =>
     state.removingTaskIds.includes(taskId);
+
+/** Select focus refs for elements that commands may need to focus */
+export const selectFocusRefs = (state: UIStore) => state.focusRefs;

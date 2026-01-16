@@ -550,7 +550,7 @@
 **Tests:** Modal opens on '?', all shortcuts listed, modal closes on Escape
 
 ### Chunk 6.4: Command Palette Core
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 3.4, 2.4, 2.5, 6.1 -->
 <!-- effort: medium -->
 - Command palette modal (Cmd+K / Ctrl+K)
