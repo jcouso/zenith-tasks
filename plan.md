@@ -335,7 +335,7 @@
 **Tests:** Grouping works correctly, collapse/expand functions
 
 ### Chunk 4.5: Task List Animations
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 4.2 -->
 <!-- effort: small -->
 - Smooth add/remove animations (150ms ease-out)
