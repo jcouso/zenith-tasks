@@ -573,7 +573,7 @@
 **Tests:** Tokenizer splits input correctly, tags/project/priority extracted
 
 ### Chunk 6.6: NLP Date Parser
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 6.5, 1.7 -->
 <!-- effort: medium -->
 - Parse date expressions ("tomorrow", "next friday", "in 3 days", "monday")
