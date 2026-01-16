@@ -610,7 +610,7 @@
 **Tests:** All example strings from spec parse correctly, edge cases handled
 
 ### Chunk 6.10: Quick Add with NLP
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 6.4, 6.9 -->
 <!-- effort: small -->
 - Integrate NLP parser with command palette
