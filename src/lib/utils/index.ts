@@ -6,6 +6,19 @@ export { generateUUID, isValidUUID, parseUUID, type UUID } from './uuid';
 // Slug utilities
 export { generateSlug, generateTagSlug, generateProjectSlug } from './slug';
 
+// Tag utilities
+export {
+  TAG_REGEX,
+  MAX_TAG_LENGTH,
+  MAX_TAGS_PER_TASK,
+  normalizeTag,
+  validateTag,
+  isDuplicateTag,
+  parsePastedTags,
+  filterSuggestions,
+  type TagValidationResult,
+} from './tags';
+
 // Date utilities
 export {
   // Constants

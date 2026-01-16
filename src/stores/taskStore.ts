@@ -469,3 +469,24 @@ export const selectTasksByStatus =
   (status: TaskStatus) =>
   (state: TaskStore): Task[] =>
     state.taskIds.map((id) => state.tasks[id]).filter((t): t is Task => t?.status === status);
+
+/**
+ * Select all unique tags across all tasks, sorted alphabetically.
+ * Used for tag autocomplete suggestions.
+ *
+ * Note: This selector iterates through all tasks to build the unique tag set.
+ * For better performance with large task counts, consider maintaining a
+ * separate tag index in state that's updated incrementally on mutations.
+ */
+export const selectAllUniqueTags = (state: TaskStore): string[] => {
+  const tagSet = new Set<string>();
+  for (const id of state.taskIds) {
+    const task = state.tasks[id];
+    if (task) {
+      for (const tag of task.tags) {
+        tagSet.add(tag);
+      }
+    }
+  }
+  return Array.from(tagSet).sort();
+};

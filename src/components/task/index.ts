@@ -34,3 +34,9 @@ export type { PriorityPickerProps } from './PriorityPicker';
 
 export { DatePicker } from './DatePicker';
 export type { DatePickerProps } from './DatePicker';
+
+export { TagEditor } from './TagEditor';
+export type { TagEditorProps } from './TagEditor';
+
+export { TagEditorContainer } from './TagEditorContainer';
+export type { TagEditorContainerProps } from './TagEditorContainer';
