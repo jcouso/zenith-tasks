@@ -1,0 +1,157 @@
+// src/lib/utils/keyboard.ts
+
+import type { ActiveOverlay } from '@/types/keyboard';
+
+/**
+ * Input element selector for detecting when shortcuts should be suppressed.
+ * Includes standard form elements and ARIA text input roles.
+ */
+const INPUT_SELECTOR =
+  'input, textarea, select, [contenteditable="true"], [role="textbox"], [role="combobox"], [role="searchbox"], [role="spinbutton"]';
+
+/**
+ * Checks if the event target is an input element where keyboard shortcuts should be ignored.
+ * Uses composedPath() for shadow DOM support and checks isComposing for IME input.
+ *
+ * @param e - The keyboard event to check
+ * @returns true if the event originates from an input element
+ */
+export function isInputElement(e: KeyboardEvent): boolean {
+  // Get the actual target, using composedPath for shadow DOM support
+  const target = e.composedPath()[0] ?? e.target;
+
+  if (!(target instanceof Element)) {
+    return false;
+  }
+
+  // Check if we're in IME composition mode (typing CJK characters, etc.)
+  if (e.isComposing) {
+    return true;
+  }
+
+  // Check if the target is an input element or has an input role
+  return target.matches(INPUT_SELECTOR);
+}
+
+/**
+ * Checks if a modifier key (Ctrl or Meta/Cmd) is pressed.
+ * Used for detecting keyboard shortcuts like Ctrl+K or Cmd+K.
+ *
+ * @param e - The keyboard event to check
+ * @returns true if Ctrl or Meta key is pressed
+ */
+export function isModifierKeyPressed(e: KeyboardEvent): boolean {
+  return e.ctrlKey || e.metaKey;
+}
+
+/**
+ * Checks if an aria-modal dialog is currently open in the DOM.
+ *
+ * @returns true if a modal dialog is detected
+ */
+export function isModalOpen(): boolean {
+  return !!document.querySelector('[aria-modal="true"], dialog[open]');
+}
+
+/**
+ * Determines if a keyboard event should be ignored for shortcut handling.
+ * Events are ignored when:
+ * - The target is an input element
+ * - The active overlay is 'modal'
+ * - An aria-modal dialog is open in the DOM
+ *
+ * @param e - The keyboard event to check
+ * @param activeOverlay - The currently active overlay from UI state
+ * @returns true if the event should be ignored
+ */
+export function shouldIgnoreKeyEvent(e: KeyboardEvent, activeOverlay: ActiveOverlay): boolean {
+  // Always ignore events from input elements
+  if (isInputElement(e)) {
+    return true;
+  }
+
+  // Ignore when modal overlay is active
+  if (activeOverlay === 'modal') {
+    return true;
+  }
+
+  // Ignore when aria-modal is present in DOM
+  if (isModalOpen()) {
+    return true;
+  }
+
+  return false;
+}
+
+/**
+ * Normalizes a keyboard event into a key combination string.
+ * Format: [Ctrl+][Meta+][Alt+][Shift+]<key>
+ *
+ * Examples:
+ * - 'j' (plain j key)
+ * - 'Ctrl+k' (Ctrl+K on any platform)
+ * - 'Meta+k' (Cmd+K on Mac)
+ * - 'Shift+Enter' (Shift+Enter)
+ *
+ * Note: Key is normalized to lowercase for letter keys to ensure consistent matching.
+ *
+ * @param e - The keyboard event to normalize
+ * @returns A normalized key combination string
+ */
+export function getKeyCombo(e: KeyboardEvent): string {
+  const parts: string[] = [];
+
+  if (e.ctrlKey) parts.push('Ctrl');
+  if (e.metaKey) parts.push('Meta');
+  if (e.altKey) parts.push('Alt');
+  if (e.shiftKey) parts.push('Shift');
+
+  // Normalize single letter keys to lowercase for consistent matching
+  // Keep special keys (Enter, Escape, etc.) as-is
+  const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  parts.push(key);
+
+  return parts.join('+');
+}
+
+/**
+ * Parses a key combo string into its modifier and key components.
+ * Useful for displaying shortcuts in UI or for comparison.
+ *
+ * @param combo - A key combination string (e.g., 'Ctrl+k')
+ * @returns Object with modifiers array and key string
+ */
+export function parseKeyCombo(combo: string): {
+  modifiers: ('Ctrl' | 'Meta' | 'Alt' | 'Shift')[];
+  key: string;
+} {
+  const parts = combo.split('+');
+  const key = parts.pop() ?? '';
+  const modifiers = parts as ('Ctrl' | 'Meta' | 'Alt' | 'Shift')[];
+  return { modifiers, key };
+}
+
+/**
+ * Checks if a key combo matches a KeyboardEvent.
+ * Handles platform-agnostic matching for Ctrl/Meta (e.g., 'CmdOrCtrl+k' matches both).
+ *
+ * @param combo - The key combination string to match
+ * @param e - The keyboard event to check against
+ * @returns true if the event matches the combo
+ */
+export function matchesKeyCombo(combo: string, e: KeyboardEvent): boolean {
+  const eventCombo = getKeyCombo(e);
+
+  // Direct match
+  if (eventCombo === combo) {
+    return true;
+  }
+
+  // Handle CmdOrCtrl pattern - matches either Ctrl or Meta with the same key
+  if (combo.startsWith('CmdOrCtrl+')) {
+    const keyPart = combo.slice('CmdOrCtrl+'.length);
+    return eventCombo === `Ctrl+${keyPart}` || eventCombo === `Meta+${keyPart}`;
+  }
+
+  return false;
+}

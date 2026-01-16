@@ -43,6 +43,10 @@ export type {
 // UI types
 export type { ThemePreference, UIState, UIActions } from './ui';
 
+// Keyboard types
+export type { KeyboardScope, ShortcutDefinition, ActiveOverlay } from './keyboard';
+export { SCOPE_PRIORITY, Keys } from './keyboard';
+
 // Error types
 export type {
   CrashReport,

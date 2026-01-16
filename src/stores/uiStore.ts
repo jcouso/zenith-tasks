@@ -25,6 +25,7 @@ const INITIAL_TRANSIENT_STATE = {
   mobileSidebarOpen: false,
   justCreatedTaskId: null,
   removingTaskIds: [] as string[],
+  activeOverlay: null as 'modal' | 'palette' | 'detail' | null,
 } as const;
 
 /**
@@ -144,6 +145,11 @@ export const useUIStore = create<UIStore>()(
         set((s) => ({
           removingTaskIds: s.removingTaskIds.filter((id) => id !== taskId),
         })),
+
+      // ========================================================================
+      // Overlay Actions
+      // ========================================================================
+      setActiveOverlay: (overlay) => set({ activeOverlay: overlay }),
     }),
     {
       name: 'taskflow-ui',
@@ -225,6 +231,9 @@ export const selectJustCreatedTaskId = (state: UIStore) => state.justCreatedTask
 
 /** Select IDs of tasks currently being removed for exit animation */
 export const selectRemovingTaskIds = (state: UIStore) => state.removingTaskIds;
+
+/** Select the currently active overlay */
+export const selectActiveOverlay = (state: UIStore) => state.activeOverlay;
 
 /**
  * Create a selector to check if a specific task is being removed.

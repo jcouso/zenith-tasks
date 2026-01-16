@@ -73,6 +73,19 @@ export {
   type UseTaskListKeyboardResult,
 } from './useTaskListKeyboard';
 
+// Global keyboard navigation with selection state
+export {
+  useKeyboardNavigation,
+  type UseKeyboardNavigationOptions,
+  type UseKeyboardNavigationResult,
+} from './useKeyboardNavigation';
+
+// List keyboard shortcuts (j/k/Enter/Escape)
+export {
+  useListKeyboardShortcuts,
+  type UseListKeyboardShortcutsOptions,
+} from './useListKeyboardShortcuts';
+
 // Animated delete for task list animations
 export { useAnimatedDelete } from './useAnimatedDelete';
 

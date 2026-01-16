@@ -57,3 +57,24 @@ export {
   getWeekday,
   getWeekdayName,
 } from './dates';
+
+// Keyboard utilities
+export {
+  isInputElement,
+  isModifierKeyPressed,
+  isModalOpen,
+  shouldIgnoreKeyEvent,
+  getKeyCombo,
+  parseKeyCombo,
+  matchesKeyCombo,
+} from './keyboard';
+
+// Focus management utilities
+export {
+  focusTaskList,
+  restoreFocusToList,
+  findFirstFocusable,
+  findAllFocusable,
+  getActiveElement,
+  isFocused,
+} from './focus';

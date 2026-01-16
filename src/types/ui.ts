@@ -1,5 +1,7 @@
 // src/types/ui.ts
 
+import type { ActiveOverlay } from './keyboard';
+
 /**
  * Sentinel value indicating no selection in the task list.
  * Used for currentSelectionIndex when no task is selected.
@@ -52,6 +54,8 @@ export interface UIState {
   justCreatedTaskId: string | null;
   /** IDs of tasks currently being removed (for exit animation) */
   removingTaskIds: string[];
+  /** Currently active overlay for keyboard shortcut suppression */
+  activeOverlay: ActiveOverlay;
 }
 
 /**
@@ -122,4 +126,8 @@ export interface UIActions {
   markTaskRemoving: (taskId: string) => void;
   /** Remove a task ID from the removing list after animation completes */
   clearRemovingTask: (taskId: string) => void;
+
+  // Overlay Actions
+  /** Set the active overlay for keyboard shortcut management */
+  setActiveOverlay: (overlay: ActiveOverlay) => void;
 }
