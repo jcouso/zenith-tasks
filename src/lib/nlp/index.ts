@@ -33,3 +33,7 @@ export { parseDateExpression, extractDateFromTokens } from './dateParser';
 // Time Parser
 export type { TimeParseResult } from './timeParser';
 export { parseTime, extractTimeSpan, removeSpans, NAMED_TIME_DEFAULTS } from './timeParser';
+
+// Recurrence Parser
+export type { RecurrenceParseResult } from './recurrenceParser';
+export { parseRecurrence, extractRecurrence } from './recurrenceParser';

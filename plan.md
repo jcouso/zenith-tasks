@@ -592,7 +592,7 @@
 **Tests:** Time patterns parse correctly
 
 ### Chunk 6.8: NLP Recurrence Parser
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 6.6 -->
 <!-- effort: medium -->
 - Parse recurrence expressions ("every day", "weekly on monday", "monthly on the 15th")
