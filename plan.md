@@ -478,7 +478,7 @@
 **Tests:** Drag initializes correctly, performance stays at 60fps
 
 ### Chunk 5.3: Task Reordering with DnD
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 5.2, 2.3 -->
 <!-- effort: medium -->
 - Drag to reorder tasks within same view
