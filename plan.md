@@ -326,7 +326,7 @@
 **Tests:** Virtual list performs at 60fps with 1000 items
 
 ### Chunk 4.4: Grouped Task List
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 4.2 -->
 <!-- effort: small -->
 - Grouped list variant (for Upcoming by date, Projects by project)
