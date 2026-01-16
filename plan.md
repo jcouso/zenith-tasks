@@ -562,7 +562,7 @@
 **Tests:** Palette opens on shortcut, fuzzy search works, commands execute correctly
 
 ### Chunk 6.5: NLP Tokenizer and Basic Extraction
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 1.2 -->
 <!-- effort: medium -->
 - Tokenizer for natural language input
