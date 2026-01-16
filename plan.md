@@ -296,7 +296,7 @@
 <!-- status: pending -->
 
 ### Chunk 4.1: Task List Item Component
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 3.2, 3.3, 2.2 -->
 <!-- effort: medium -->
 - TaskItem component displaying title, priority indicator, due date, tags
@@ -383,7 +383,7 @@
 **Tests:** Tags add/remove, limits enforced, autocomplete works
 
 ### Chunk 4.10: Project Selector
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 4.6 -->
 <!-- effort: small -->
 - Project selector dropdown
@@ -392,7 +392,7 @@
 **Tests:** Project selection works, new project creation works
 
 ### Chunk 4.11: Notes Section
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 4.6 -->
 <!-- effort: small -->
 - Notes section with timestamps
@@ -402,7 +402,7 @@
 **Tests:** Notes add with timestamp, display chronologically
 
 ### Chunk 4.12: Quick Capture Input
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 3.2, 2.2, 2.1 -->
 <!-- effort: small -->
 - Quick capture input (single line, creates task on Enter)
@@ -412,7 +412,7 @@
 **Tests:** Task creation works, validation prevents invalid data, form resets after submit
 
 ### Chunk 4.13: Full Task Creation Form
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 4.12, 3.4 -->
 <!-- effort: medium -->
 - Full task creation form in modal
@@ -422,7 +422,7 @@
 **Tests:** Full form works, modal opens/closes, all fields save
 
 ### Chunk 4.14: Subtask List Component
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 4.6 -->
 <!-- effort: small -->
 - Subtask list component within task detail
@@ -434,7 +434,7 @@
 **Tests:** Subtasks CRUD works, max 20 limit enforced
 
 ### Chunk 4.15: Recurrence Utilities Integration
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 2.2, 1.8 -->
 <!-- effort: small -->
 - Integrate recurrence calculation with task store
@@ -443,7 +443,7 @@
 **Tests:** Completing recurring task creates next occurrence
 
 ### Chunk 4.16: Recurrence Editor UI
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 4.6, 4.15 -->
 <!-- effort: medium -->
 - Recurrence rule editor UI
