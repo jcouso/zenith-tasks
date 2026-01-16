@@ -19,3 +19,6 @@ export type { TaskDueDateProps } from './TaskDueDate';
 
 export { TaskTags } from './TaskTags';
 export type { TaskTagsProps } from './TaskTags';
+
+export { TaskGroup, buildFlatRows } from './TaskGroup';
+export type { TaskGroupProps, TaskGroupData, GroupRow } from './TaskGroup';
