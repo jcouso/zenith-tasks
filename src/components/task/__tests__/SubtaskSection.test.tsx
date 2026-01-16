@@ -164,11 +164,11 @@ describe('SubtaskSection', () => {
     it('Shift+ArrowUp on drag handle triggers reorder', async () => {
       const { useTaskStore } = await import('@/stores/taskStore');
       const mockReorder = vi.fn().mockResolvedValue(undefined);
-      /* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-call */
+      /* eslint-disable @typescript-eslint/no-unsafe-call */
       vi.mocked(useTaskStore).mockImplementation((selector: any) =>
         selector({ reorderSubtasks: mockReorder })
       );
-      /* eslint-enable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-call */
+      /* eslint-enable @typescript-eslint/no-unsafe-call */
 
       render(<SubtaskSection {...defaultProps} />);
 
@@ -186,11 +186,11 @@ describe('SubtaskSection', () => {
     it('Shift+ArrowDown on drag handle triggers reorder', async () => {
       const { useTaskStore } = await import('@/stores/taskStore');
       const mockReorder = vi.fn().mockResolvedValue(undefined);
-      /* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-call */
+      /* eslint-disable @typescript-eslint/no-unsafe-call */
       vi.mocked(useTaskStore).mockImplementation((selector: any) =>
         selector({ reorderSubtasks: mockReorder })
       );
-      /* eslint-enable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-call */
+      /* eslint-enable @typescript-eslint/no-unsafe-call */
 
       render(<SubtaskSection {...defaultProps} />);
 

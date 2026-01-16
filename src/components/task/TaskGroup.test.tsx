@@ -481,7 +481,7 @@ describe('TaskGroup', () => {
 
       // Find the checkbox for the first task
       const checkboxes = screen.getAllByRole('checkbox');
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+
       await user.click(checkboxes[0]!);
 
       expect(onToggleComplete).toHaveBeenCalledWith('task-1', true);

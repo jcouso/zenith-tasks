@@ -106,7 +106,7 @@ export const TaskDescription = memo(function TaskDescription({
     if (taskId !== prevTaskIdRef.current) {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- Necessary for task identity changes
       setIsEditing(false);
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- Necessary for task identity changes
+
       setLocalValue(normalizedDescription);
       commitTypeRef.current = null;
       prevTaskIdRef.current = taskId;

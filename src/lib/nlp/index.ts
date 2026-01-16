@@ -25,3 +25,7 @@ export { tokenize, createSpan } from './tokenizer';
 
 // Extractors
 export { extractTags, extractProject, extractPriority, parseTaskInput } from './extractors';
+
+// Date Parser
+export type { DateParseResult, ParseDateOptions } from './dateParser';
+export { parseDateExpression, extractDateFromTokens } from './dateParser';
