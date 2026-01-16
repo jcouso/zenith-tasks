@@ -255,7 +255,7 @@
 **Tests:** Error boundary catches errors gracefully, recovery UI shows
 
 ### Chunk 3.9: Sidebar Component
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 3.1, 2.4, 2.5 -->
 <!-- effort: medium -->
 - Sidebar component (collapsible, navigation items)
