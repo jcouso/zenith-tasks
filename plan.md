@@ -373,7 +373,7 @@
 **Tests:** Date selection works, time only available with date
 
 ### Chunk 4.9: Tag Editor
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 4.6, 3.3 -->
 <!-- effort: small -->
 - Tag editor (add/remove tags)
