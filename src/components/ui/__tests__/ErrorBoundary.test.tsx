@@ -3,7 +3,16 @@ import type { ErrorInfo, ReactNode } from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ErrorBoundary, withErrorBoundary } from '../ErrorBoundary';
-import { clearCrashReports, getCrashReports } from '@/utils/crashReporter';
+import { clearCrashReports, getCrashReports, reportCrash } from '@/utils/crashReporter';
+
+// Mock the reportCrash function so we can test exception safety
+vi.mock('@/utils/crashReporter', async () => {
+  const actual = await vi.importActual('@/utils/crashReporter');
+  return {
+    ...actual,
+    reportCrash: vi.fn((actual as { reportCrash: () => void }).reportCrash),
+  };
+});
 
 // Component that throws an error when shouldThrow is true
 function ThrowingComponent({ shouldThrow }: { shouldThrow: boolean }) {
@@ -334,7 +343,7 @@ describe('ErrorBoundary', () => {
   describe('boundaryId prop', () => {
     it('includes boundaryId in crash reports', () => {
       render(
-        <ErrorBoundary boundaryId="test-boundary">
+        <ErrorBoundary boundaryId="test-boundary" enableDefaultReporting>
           <AlwaysThrowsComponent />
         </ErrorBoundary>
       );
@@ -346,7 +355,7 @@ describe('ErrorBoundary', () => {
 
     it('crash report without boundaryId has undefined boundaryId', () => {
       render(
-        <ErrorBoundary>
+        <ErrorBoundary enableDefaultReporting>
           <AlwaysThrowsComponent />
         </ErrorBoundary>
       );
@@ -358,9 +367,9 @@ describe('ErrorBoundary', () => {
   });
 
   describe('crash reporting integration', () => {
-    it('stores crash report when error is caught', () => {
+    it('stores crash report when error is caught with enableDefaultReporting', () => {
       render(
-        <ErrorBoundary>
+        <ErrorBoundary enableDefaultReporting>
           <AlwaysThrowsComponent />
         </ErrorBoundary>
       );
@@ -370,9 +379,20 @@ describe('ErrorBoundary', () => {
       expect(reports[0]?.message).toBe('Always throws error');
     });
 
-    it('crash report includes error message', () => {
+    it('does not store crash report by default (enableDefaultReporting=false)', () => {
       render(
         <ErrorBoundary>
+          <AlwaysThrowsComponent />
+        </ErrorBoundary>
+      );
+
+      const reports = getCrashReports();
+      expect(reports).toHaveLength(0);
+    });
+
+    it('crash report includes error message', () => {
+      render(
+        <ErrorBoundary enableDefaultReporting>
           <AlwaysThrowsComponent />
         </ErrorBoundary>
       );
@@ -383,7 +403,7 @@ describe('ErrorBoundary', () => {
 
     it('crash report includes timestamp', () => {
       render(
-        <ErrorBoundary>
+        <ErrorBoundary enableDefaultReporting>
           <AlwaysThrowsComponent />
         </ErrorBoundary>
       );
@@ -391,6 +411,48 @@ describe('ErrorBoundary', () => {
       const reports = getCrashReports();
       expect(reports[0]).toHaveProperty('timestamp');
       expect(new Date(reports[0]!.timestamp).getTime()).toBeLessThanOrEqual(Date.now());
+    });
+
+    it('handles reportCrash throwing sync error without crashing', () => {
+      const mockedReportCrash = vi.mocked(reportCrash);
+      mockedReportCrash.mockImplementationOnce(() => {
+        throw new Error('Sync crash reporter error');
+      });
+
+      // Should not throw
+      render(
+        <ErrorBoundary enableDefaultReporting>
+          <AlwaysThrowsComponent />
+        </ErrorBoundary>
+      );
+
+      // Error boundary should still render fallback
+      expect(screen.getByRole('alert')).toBeInTheDocument();
+      expect(screen.getByText('Always throws error')).toBeInTheDocument();
+    });
+
+    it('handles reportCrash returning rejecting promise without crashing', async () => {
+      const mockedReportCrash = vi.mocked(reportCrash);
+      mockedReportCrash.mockImplementationOnce(() => {
+        // Simulate async reportCrash that rejects
+        return Promise.reject(new Error('Async crash reporter error')) as never;
+      });
+
+      // Should not throw
+      render(
+        <ErrorBoundary enableDefaultReporting>
+          <AlwaysThrowsComponent />
+        </ErrorBoundary>
+      );
+
+      // Error boundary should still render fallback
+      expect(screen.getByRole('alert')).toBeInTheDocument();
+
+      // Wait a tick for the async rejection to be handled
+      await new Promise<void>((resolve) => setTimeout(resolve, 0));
+
+      // Should still be showing fallback (no unhandled rejection)
+      expect(screen.getByRole('alert')).toBeInTheDocument();
     });
   });
 
@@ -479,10 +541,10 @@ describe('ErrorBoundary', () => {
       expect(screen.getByText('Something went wrong')).toBeInTheDocument();
     });
 
-    it('only inner boundary reports to crash reporter', () => {
+    it('only inner boundary reports to crash reporter when enableDefaultReporting is used', () => {
       render(
-        <ErrorBoundary boundaryId="outer">
-          <ErrorBoundary boundaryId="inner">
+        <ErrorBoundary boundaryId="outer" enableDefaultReporting>
+          <ErrorBoundary boundaryId="inner" enableDefaultReporting>
             <AlwaysThrowsComponent />
           </ErrorBoundary>
         </ErrorBoundary>
@@ -491,6 +553,209 @@ describe('ErrorBoundary', () => {
       const reports = getCrashReports();
       expect(reports).toHaveLength(1);
       expect(reports[0]?.boundaryId).toBe('inner');
+    });
+  });
+
+  describe('maxResets and infinite loop protection', () => {
+    it('allows reset up to maxResets times', async () => {
+      const user = userEvent.setup();
+      const onReset = vi.fn();
+
+      render(
+        <ErrorBoundary maxResets={2} onReset={onReset}>
+          <AlwaysThrowsComponent />
+        </ErrorBoundary>
+      );
+
+      // First reset
+      await user.click(screen.getByRole('button', { name: /try again/i }));
+      expect(onReset).toHaveBeenCalledTimes(1);
+
+      // Second reset
+      await user.click(screen.getByRole('button', { name: /try again/i }));
+      expect(onReset).toHaveBeenCalledTimes(2);
+    });
+
+    it('disables retry button after maxResets exceeded', async () => {
+      const user = userEvent.setup();
+
+      render(
+        <ErrorBoundary maxResets={1}>
+          <AlwaysThrowsComponent />
+        </ErrorBoundary>
+      );
+
+      // First reset - should work
+      const tryAgainButton = screen.getByRole('button', { name: /try again/i });
+      await user.click(tryAgainButton);
+
+      // After maxResets, button should be disabled
+      expect(screen.getByRole('button', { name: /try again/i })).toBeDisabled();
+    });
+
+    it('calls onMaxResetsReached when error occurs after all resets exhausted', async () => {
+      const user = userEvent.setup();
+      const onMaxResetsReached = vi.fn();
+
+      render(
+        <ErrorBoundary maxResets={1} onMaxResetsReached={onMaxResetsReached}>
+          <AlwaysThrowsComponent />
+        </ErrorBoundary>
+      );
+
+      // First error - onMaxResetsReached not called yet (resetCount is 0)
+      expect(onMaxResetsReached).not.toHaveBeenCalled();
+
+      // First reset (resetCount becomes 1, now equal to maxResets)
+      // The component throws again, and now resetCount >= maxResets
+      await user.click(screen.getByRole('button', { name: /try again/i }));
+
+      // onMaxResetsReached should now be called because an error occurred
+      // after all reset attempts have been exhausted
+      expect(onMaxResetsReached).toHaveBeenCalledWith(
+        expect.objectContaining({ message: 'Always throws error' })
+      );
+    });
+
+    it('shows recovery message when max resets exceeded', async () => {
+      const user = userEvent.setup();
+
+      render(
+        <ErrorBoundary maxResets={1}>
+          <AlwaysThrowsComponent />
+        </ErrorBoundary>
+      );
+
+      // First reset
+      await user.click(screen.getByRole('button', { name: /try again/i }));
+
+      // Should show recovery message
+      expect(screen.getByText(/unable to recover/i)).toBeInTheDocument();
+    });
+
+    it('handles repeated errors after reset without infinite loops', async () => {
+      const user = userEvent.setup();
+      const onReset = vi.fn();
+      const onMaxResetsReached = vi.fn();
+
+      render(
+        <ErrorBoundary maxResets={3} onReset={onReset} onMaxResetsReached={onMaxResetsReached}>
+          <AlwaysThrowsComponent />
+        </ErrorBoundary>
+      );
+
+      // Reset 3 times - each triggers onReset and then error is re-caught
+      for (let i = 0; i < 3; i++) {
+        await user.click(screen.getByRole('button', { name: /try again/i }));
+      }
+
+      expect(onReset).toHaveBeenCalledTimes(3);
+
+      // After 3 resets, the button should be disabled
+      expect(screen.getByRole('button', { name: /try again/i })).toBeDisabled();
+
+      // onMaxResetsReached is called when an error occurs after all resets are exhausted
+      // The 3rd reset causes the component to throw again, and at that point resetCount >= maxResets
+      expect(onMaxResetsReached).toHaveBeenCalledTimes(1);
+    });
+
+    it('uses default maxResets of 3', async () => {
+      const user = userEvent.setup();
+      const onReset = vi.fn();
+
+      render(
+        <ErrorBoundary onReset={onReset}>
+          <AlwaysThrowsComponent />
+        </ErrorBoundary>
+      );
+
+      // Should allow 3 resets by default
+      for (let i = 0; i < 3; i++) {
+        await user.click(screen.getByRole('button', { name: /try again/i }));
+      }
+
+      expect(onReset).toHaveBeenCalledTimes(3);
+
+      // 4th should be blocked
+      await user.click(screen.getByRole('button', { name: /try again/i }));
+      expect(onReset).toHaveBeenCalledTimes(3);
+    });
+  });
+
+  describe('showErrorDetails prop', () => {
+    it('hides error details when showErrorDetails is false', () => {
+      render(
+        <ErrorBoundary showErrorDetails={false}>
+          <AlwaysThrowsComponent />
+        </ErrorBoundary>
+      );
+
+      // Should not show details summary
+      expect(screen.queryByText(/show error details/i)).not.toBeInTheDocument();
+    });
+
+    it('shows error details when showErrorDetails is true', () => {
+      render(
+        <ErrorBoundary showErrorDetails={true}>
+          <AlwaysThrowsComponent />
+        </ErrorBoundary>
+      );
+
+      // Should show details summary
+      expect(screen.getByText(/show error details/i)).toBeInTheDocument();
+    });
+  });
+
+  describe('autoFocusRetry prop', () => {
+    it('focuses retry button by default (autoFocusRetry=true)', async () => {
+      render(
+        <ErrorBoundary>
+          <AlwaysThrowsComponent />
+        </ErrorBoundary>
+      );
+
+      // Wait for focus to be set (setTimeout in componentDidUpdate)
+      await new Promise((resolve) => setTimeout(resolve, 50));
+
+      const tryAgainButton = screen.getByRole('button', { name: /try again/i });
+      expect(document.activeElement).toBe(tryAgainButton);
+    });
+
+    it('does not focus retry button when autoFocusRetry is false', async () => {
+      render(
+        <ErrorBoundary autoFocusRetry={false}>
+          <AlwaysThrowsComponent />
+        </ErrorBoundary>
+      );
+
+      // Wait a bit
+      await new Promise((resolve) => setTimeout(resolve, 50));
+
+      const tryAgainButton = screen.getByRole('button', { name: /try again/i });
+      expect(document.activeElement).not.toBe(tryAgainButton);
+    });
+
+    it('does not auto-focus when using custom fallback', async () => {
+      render(
+        <ErrorBoundary
+          autoFocusRetry={true}
+          fallback={(error) => (
+            <div data-testid="custom">
+              <button data-testid="custom-button">Reset</button>
+              <span>{error.message}</span>
+            </div>
+          )}
+        >
+          <AlwaysThrowsComponent />
+        </ErrorBoundary>
+      );
+
+      // Wait a bit
+      await new Promise((resolve) => setTimeout(resolve, 50));
+
+      const customButton = screen.getByTestId('custom-button');
+      // Custom fallback should not have auto-focus applied by ErrorBoundary
+      expect(document.activeElement).not.toBe(customButton);
     });
   });
 });
@@ -552,6 +817,7 @@ describe('withErrorBoundary HOC', () => {
     const WrappedComponent = withErrorBoundary(TestComponent, {
       onError,
       boundaryId: 'hoc-boundary',
+      enableDefaultReporting: true,
     });
 
     render(<WrappedComponent />);

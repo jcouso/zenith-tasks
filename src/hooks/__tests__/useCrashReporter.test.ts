@@ -1,15 +1,28 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 import { useCrashReporter } from '../useCrashReporter';
-import { clearCrashReports, getCrashReports } from '@/utils/crashReporter';
+import { clearCrashReports, getCrashReports, reportCrash } from '@/utils/crashReporter';
+
+// Mock the reportCrash function so we can test exception safety
+vi.mock('@/utils/crashReporter', async () => {
+  const actual = await vi.importActual('@/utils/crashReporter');
+  return {
+    ...actual,
+    reportCrash: vi.fn((actual as { reportCrash: () => void }).reportCrash),
+  };
+});
 
 describe('useCrashReporter', () => {
+  const originalConsoleError = console.error;
+
   beforeEach(() => {
     clearCrashReports();
+    console.error = vi.fn();
   });
 
   afterEach(() => {
     clearCrashReports();
+    console.error = originalConsoleError;
   });
 
   describe('reportError', () => {
@@ -25,12 +38,12 @@ describe('useCrashReporter', () => {
       expect(reports[0]?.message).toBe('Hook test error');
     });
 
-    it('stores error with errorInfo when provided', () => {
+    it('stores error with errorInfo when provided via metadata', () => {
       const { result } = renderHook(() => useCrashReporter());
 
       act(() => {
         result.current.reportError(new Error('With info'), {
-          componentStack: '\n    at TestComponent',
+          errorInfo: { componentStack: '\n    at TestComponent' },
         });
       });
 
@@ -38,11 +51,11 @@ describe('useCrashReporter', () => {
       expect(reports[0]?.componentStack).toBe('\n    at TestComponent');
     });
 
-    it('stores error with boundaryId when provided', () => {
+    it('stores error with boundaryId when provided via metadata', () => {
       const { result } = renderHook(() => useCrashReporter());
 
       act(() => {
-        result.current.reportError(new Error('With boundary'), undefined, 'test-boundary');
+        result.current.reportError(new Error('With boundary'), { boundaryId: 'test-boundary' });
       });
 
       const reports = getCrashReports();
@@ -60,6 +73,60 @@ describe('useCrashReporter', () => {
 
       const reports = getCrashReports();
       expect(reports).toHaveLength(3);
+    });
+  });
+
+  describe('componentName parameter', () => {
+    it('uses componentName as boundaryId when no boundaryId in metadata', () => {
+      const { result } = renderHook(() => useCrashReporter('MyComponent'));
+
+      act(() => {
+        result.current.reportError(new Error('Component error'));
+      });
+
+      const reports = getCrashReports();
+      expect(reports[0]?.boundaryId).toBe('MyComponent');
+    });
+
+    it('metadata boundaryId takes precedence over componentName', () => {
+      const { result } = renderHook(() => useCrashReporter('MyComponent'));
+
+      act(() => {
+        result.current.reportError(new Error('Component error'), {
+          boundaryId: 'explicit-boundary',
+        });
+      });
+
+      const reports = getCrashReports();
+      expect(reports[0]?.boundaryId).toBe('explicit-boundary');
+    });
+
+    it('logs component context to console in development', () => {
+      const { result } = renderHook(() => useCrashReporter('TestComponent'));
+
+      act(() => {
+        result.current.reportError(new Error('Test error'), { action: 'click-handler' });
+      });
+
+      expect(console.error).toHaveBeenCalledWith(
+        '[CrashReporter] Error reported:',
+        expect.objectContaining({
+          component: 'TestComponent',
+          action: 'click-handler',
+        })
+      );
+    });
+
+    it('reportError callback changes when componentName changes', () => {
+      const { result, rerender } = renderHook(({ name }) => useCrashReporter(name), {
+        initialProps: { name: 'Component1' },
+      });
+
+      const firstReportError = result.current.reportError;
+
+      rerender({ name: 'Component2' });
+
+      expect(result.current.reportError).not.toBe(firstReportError);
     });
   });
 
@@ -117,7 +184,17 @@ describe('useCrashReporter', () => {
   });
 
   describe('function stability', () => {
-    it('reportError is stable across rerenders', () => {
+    it('reportError is stable across rerenders when componentName is unchanged', () => {
+      const { result, rerender } = renderHook(() => useCrashReporter('MyComponent'));
+
+      const firstReportError = result.current.reportError;
+
+      rerender();
+
+      expect(result.current.reportError).toBe(firstReportError);
+    });
+
+    it('reportError is stable across rerenders when componentName is undefined', () => {
       const { result, rerender } = renderHook(() => useCrashReporter());
 
       const firstReportError = result.current.reportError;
@@ -181,6 +258,62 @@ describe('useCrashReporter', () => {
       expect(typeof result.current.reportError).toBe('function');
       expect(typeof result.current.getCrashReports).toBe('function');
       expect(typeof result.current.clearCrashReports).toBe('function');
+    });
+  });
+
+  describe('exception safety', () => {
+    it('handles reportCrash throwing sync error without crashing', () => {
+      const mockedReportCrash = vi.mocked(reportCrash);
+      mockedReportCrash.mockImplementationOnce(() => {
+        throw new Error('Sync crash reporter error');
+      });
+
+      const { result } = renderHook(() => useCrashReporter());
+
+      // Should not throw
+      expect(() => {
+        act(() => {
+          result.current.reportError(new Error('Test error'));
+        });
+      }).not.toThrow();
+    });
+
+    it('handles reportCrash returning rejecting promise without unhandled rejection', async () => {
+      const mockedReportCrash = vi.mocked(reportCrash);
+      mockedReportCrash.mockImplementationOnce(() => {
+        // Simulate async reportCrash that rejects
+        return Promise.reject(new Error('Async crash reporter error')) as never;
+      });
+
+      const { result } = renderHook(() => useCrashReporter());
+
+      // Should not throw
+      act(() => {
+        result.current.reportError(new Error('Test error'));
+      });
+
+      // Wait a tick for the async rejection to be handled
+      await new Promise<void>((resolve) => setTimeout(resolve, 0));
+
+      // If we get here without unhandled rejection, the test passes
+      expect(true).toBe(true);
+    });
+
+    it('logs source as manual in development mode', () => {
+      const { result } = renderHook(() => useCrashReporter('TestComponent'));
+
+      act(() => {
+        result.current.reportError(new Error('Test error'), { action: 'test' });
+      });
+
+      // The console.error should have been called with source: 'manual'
+      expect(console.error).toHaveBeenCalledWith(
+        '[CrashReporter] Error reported:',
+        expect.objectContaining({
+          source: 'manual',
+          component: 'TestComponent',
+        })
+      );
     });
   });
 });
