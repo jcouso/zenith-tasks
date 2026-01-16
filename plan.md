@@ -468,7 +468,7 @@
 **Tests:** Drag context initializes, overlay renders
 
 ### Chunk 5.2: Drag & Drop Hooks
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 5.1 -->
 <!-- effort: small -->
 - Implement drag/drop hooks
