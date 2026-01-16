@@ -624,7 +624,7 @@
 <!-- status: pending -->
 
 ### Chunk 7.1: Inbox and All Tasks Views
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 4.2, 2.4 -->
 <!-- effort: small -->
 - Inbox view component (status = 'inbox')
