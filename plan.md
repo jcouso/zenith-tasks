@@ -458,7 +458,7 @@
 <!-- status: pending -->
 
 ### Chunk 5.1: Drag & Drop Setup
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 4.2 -->
 <!-- effort: small -->
 - Set up @dnd-kit/core and @dnd-kit/sortable
