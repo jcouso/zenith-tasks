@@ -75,3 +75,15 @@ export {
 
 // Animated delete for task list animations
 export { useAnimatedDelete } from './useAnimatedDelete';
+
+// Reduced motion preference detection
+export { usePrefersReducedMotion } from './usePrefersReducedMotion';
+
+// Sortable list drag and drop
+export {
+  useSortableList,
+  arrayMove,
+  type UseSortableListOptions,
+  type UseSortableListReturn,
+  type ReorderParams,
+} from './useSortableList';
