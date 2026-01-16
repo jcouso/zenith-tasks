@@ -29,3 +29,7 @@ export { extractTags, extractProject, extractPriority, parseTaskInput } from './
 // Date Parser
 export type { DateParseResult, ParseDateOptions } from './dateParser';
 export { parseDateExpression, extractDateFromTokens } from './dateParser';
+
+// Time Parser
+export type { TimeParseResult } from './timeParser';
+export { parseTime, extractTimeSpan, removeSpans, NAMED_TIME_DEFAULTS } from './timeParser';
