@@ -31,3 +31,6 @@ export type { TaskDescriptionProps } from './TaskDescription';
 
 export { PriorityPicker } from './PriorityPicker';
 export type { PriorityPickerProps } from './PriorityPicker';
+
+export { DatePicker } from './DatePicker';
+export type { DatePickerProps } from './DatePicker';

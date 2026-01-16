@@ -196,6 +196,23 @@ export function formatISODate(date: Date): string {
 }
 
 /**
+ * Gets today's date as a local YYYY-MM-DD string.
+ * Convenience wrapper around formatISODate(new Date()).
+ *
+ * @param now - Reference date (defaults to current date, useful for testing)
+ * @returns Today's date in YYYY-MM-DD format
+ *
+ * @example
+ * ```typescript
+ * getTodayString()  // "2025-01-15" (current date)
+ * getTodayString(new Date(2024, 5, 15))  // "2024-06-15"
+ * ```
+ */
+export function getTodayString(now: Date = new Date()): string {
+  return formatISODate(now);
+}
+
+/**
  * Formats a Date to 24-hour time string (HH:mm).
  *
  * @param date - Date to format
