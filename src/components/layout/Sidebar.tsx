@@ -9,7 +9,11 @@ import { useUIStore } from '@/stores/uiStore';
 import { useViewCounts } from '@/hooks/useTaskSelectors';
 import { useSidebarMode, useSidebarActions } from '@/hooks/useSidebarMode';
 import { SIDEBAR_NAV_ORDER, type ViewId } from '@/config/viewRegistry';
+import { useCrossViewDragContext } from '@/components/dnd';
+import { SIDEBAR_DROPPABLE_TARGETS } from '@/types/dnd';
+import type { TaskStatus } from '@/types/task';
 import { SidebarNavItem } from './SidebarNavItem';
+import { DroppableSidebarItem } from './DroppableSidebarItem';
 import type { SidebarProps } from './Sidebar.types';
 
 /**
@@ -36,6 +40,9 @@ export function Sidebar({ className }: SidebarProps) {
   // UI actions
   const openShortcutsModal = useUIStore((state) => state.openShortcutsModal);
 
+  // Cross-view drag context
+  const { state: dragState, isValidDropTarget } = useCrossViewDragContext();
+
   // Handle navigation - close mobile sidebar after navigation
   const handleNavClick = (viewId: ViewId) => {
     setView(viewId);
@@ -50,6 +57,11 @@ export function Sidebar({ className }: SidebarProps) {
   }
 
   const sidebarCollapsed = mode === 'collapsed';
+
+  // Helper to check if a viewId is a droppable target
+  const isDroppableView = (viewId: ViewId): boolean => {
+    return SIDEBAR_DROPPABLE_TARGETS.includes(viewId as TaskStatus);
+  };
 
   return (
     <nav
@@ -93,13 +105,26 @@ export function Sidebar({ className }: SidebarProps) {
         <ul className="space-y-1">
           {SIDEBAR_NAV_ORDER.map((viewId) => (
             <li key={viewId} role="none">
-              <SidebarNavItem
-                viewId={viewId}
-                isActive={currentView === viewId}
-                isCollapsed={isCollapsed}
-                count={counts[viewId]}
-                onClick={() => handleNavClick(viewId)}
-              />
+              {isDroppableView(viewId) ? (
+                <DroppableSidebarItem
+                  viewId={viewId}
+                  isActive={currentView === viewId}
+                  isCollapsed={isCollapsed}
+                  count={counts[viewId]}
+                  onClick={() => handleNavClick(viewId)}
+                  isValidDropTarget={isValidDropTarget(viewId as TaskStatus)}
+                  isDraggedOver={dragState.activeDropTarget === viewId}
+                  isDragging={dragState.isDragging}
+                />
+              ) : (
+                <SidebarNavItem
+                  viewId={viewId}
+                  isActive={currentView === viewId}
+                  isCollapsed={isCollapsed}
+                  count={counts[viewId]}
+                  onClick={() => handleNavClick(viewId)}
+                />
+              )}
             </li>
           ))}
         </ul>

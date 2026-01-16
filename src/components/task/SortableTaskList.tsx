@@ -6,6 +6,7 @@ import { cn } from '@/lib/cn';
 import { useTaskStore } from '@/stores/taskStore';
 import { useToast } from '@/hooks/useToast';
 import { DndProvider } from '@/components/dnd';
+import { isSidebarDroppable } from '@/types/dnd';
 import { TaskItem } from './TaskItem';
 import { SortableTaskItem } from './SortableTaskItem';
 import type { Task } from '@/types';
@@ -35,6 +36,12 @@ export interface SortableTaskListProps {
   'aria-label'?: string;
   /** Test ID for testing */
   'data-testid'?: string;
+  /**
+   * Whether to use an external DndContext (e.g., CrossViewDndProvider).
+   * When true, does not create internal DndProvider.
+   * @default false
+   */
+  useExternalDndContext?: boolean;
 }
 
 /**
@@ -216,6 +223,11 @@ function SortableTaskListInner({
         return;
       }
 
+      // Skip if dropped on a sidebar target (cross-view drag handles this)
+      if (isSidebarDroppable(over.id, over.data.current)) {
+        return;
+      }
+
       // Guard: dropped on same position
       if (active.id === over.id) {
         return;
@@ -357,6 +369,7 @@ function TaskDragPreview({ taskId, tasks }: { taskId: string; tasks: Task[] }) {
  *
  * Features:
  * - Drag-and-drop reordering within the same view
+ * - Cross-view drag support when used with CrossViewDndProvider
  * - Visual feedback with insertion indicator during drag
  * - Persists order to IndexedDB atomically
  * - Handles list mutations during drag gracefully
@@ -364,6 +377,7 @@ function TaskDragPreview({ taskId, tasks }: { taskId: string; tasks: Task[] }) {
  *
  * @example
  * ```tsx
+ * // Standalone usage (creates its own DndContext)
  * <SortableTaskList
  *   tasks={tasks}
  *   viewId="inbox"
@@ -372,6 +386,18 @@ function TaskDragPreview({ taskId, tasks }: { taskId: string; tasks: Task[] }) {
  *   onTaskClick={handleTaskClick}
  *   onTaskToggle={handleToggle}
  * />
+ *
+ * // With CrossViewDndProvider (for cross-view drag)
+ * <CrossViewDndProvider>
+ *   <Sidebar />
+ *   <SortableTaskList
+ *     tasks={tasks}
+ *     viewId="inbox"
+ *     allowReorder={true}
+ *     useExternalDndContext={true}
+ *     ...
+ *   />
+ * </CrossViewDndProvider>
  * ```
  */
 export function SortableTaskList(props: SortableTaskListProps) {
@@ -386,6 +412,7 @@ export function SortableTaskList(props: SortableTaskListProps) {
     className,
     'aria-label': ariaLabel = 'Task list',
     'data-testid': testId = 'sortable-task-list',
+    useExternalDndContext = false,
   } = props;
 
   // Render overlay with task preview during drag
@@ -414,6 +441,12 @@ export function SortableTaskList(props: SortableTaskListProps) {
     );
   }
 
+  // When using external DndContext (CrossViewDndProvider), don't wrap in DndProvider
+  if (useExternalDndContext) {
+    return <SortableTaskListInner {...props} />;
+  }
+
+  // Standalone usage: create internal DndProvider
   return (
     <DndProvider renderOverlay={renderOverlay}>
       <SortableTaskListInner {...props} />

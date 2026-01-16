@@ -190,6 +190,14 @@ export interface TaskActions {
    * @param orderedVisibleIds - The new order of visible task IDs
    */
   reorderTasksInView: (viewId: string, orderedVisibleIds: string[]) => Promise<void>;
+  /**
+   * Moves a task to a different status (cross-view drag).
+   * No-op if task is already at target status, or if task is done/archived.
+   * For 'upcoming' target, sets dueDate to tomorrow if none exists.
+   * @param taskId - The task ID to move
+   * @param targetStatus - The target status to move to
+   */
+  moveTaskToStatus: (taskId: string, targetStatus: TaskStatus) => Promise<void>;
 }
 
 /**

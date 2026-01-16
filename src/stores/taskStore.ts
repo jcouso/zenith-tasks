@@ -2,6 +2,7 @@
 import { create } from 'zustand';
 import { db } from '@/lib/db';
 import { generateUUID } from '@/lib/utils/uuid';
+import { addDays, formatISODate } from '@/lib/utils/dates';
 import { useUIStore } from './uiStore';
 import type { Task, TaskStore, StoreCreateTaskInput, TaskUpdates, TaskStatus } from './types';
 
@@ -489,6 +490,62 @@ export const useTaskStore = create<TaskStore>((set, get) => ({
     } catch (error) {
       // Rollback to previous state
       set({ tasks: previousTasks, taskIds: previousTaskIds });
+      throw error;
+    }
+  },
+
+  // Move a task to a different status (cross-view drag)
+  moveTaskToStatus: async (taskId: string, targetStatus: TaskStatus): Promise<void> => {
+    const { tasks: previousTasks, taskIds } = get();
+    const task = previousTasks[taskId];
+
+    // Guard: task not found, already at target status, or immovable status
+    if (!task) return;
+    if (task.status === targetStatus) return;
+    if (task.status === 'done' || task.status === 'archived') return;
+
+    const now = new Date().toISOString();
+
+    // Compute next order: append to end of tasks with target status
+    const tasksWithTargetStatus = taskIds
+      .map((id) => previousTasks[id])
+      .filter((t): t is Task => t?.status === targetStatus);
+    const maxOrder =
+      tasksWithTargetStatus.length > 0
+        ? Math.max(...tasksWithTargetStatus.map((t) => t.order))
+        : -1;
+    const newOrder = maxOrder + 1;
+
+    // Build updates
+    const updates: Partial<Task> = {
+      status: targetStatus,
+      updatedAt: now,
+      order: newOrder,
+    };
+
+    // For 'upcoming' target, set dueDate to tomorrow if none exists
+    if (targetStatus === 'upcoming' && !task.dueDate) {
+      updates.dueDate = formatISODate(addDays(new Date(), 1));
+    }
+
+    const updatedTask: Task = {
+      ...task,
+      ...updates,
+    };
+
+    // Optimistic update
+    set((state) => ({
+      tasks: { ...state.tasks, [taskId]: updatedTask },
+    }));
+
+    // Persist with rollback on failure
+    try {
+      await db.transaction('rw', db.tasks, async () => {
+        await db.tasks.put(updatedTask);
+      });
+    } catch (error) {
+      // Rollback to previous state
+      set({ tasks: previousTasks, taskIds });
       throw error;
     }
   },

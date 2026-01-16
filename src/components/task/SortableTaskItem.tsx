@@ -6,7 +6,7 @@ import { GripVertical } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
 import type { Task } from '@/types';
-import type { DragPayload } from '@/types/dnd';
+import type { TaskDraggableData } from '@/types/dnd';
 
 export interface SortableTaskItemProps {
   /** The task to display */
@@ -74,9 +74,10 @@ export const SortableTaskItem = memo(function SortableTaskItem({
     id: task.id,
     disabled: isDragDisabled,
     data: {
-      id: task.id,
       type: 'task',
-    } as DragPayload,
+      taskId: task.id,
+      currentStatus: task.status,
+    } as TaskDraggableData,
   });
 
   // GPU-accelerated transform styles

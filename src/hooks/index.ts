@@ -87,3 +87,10 @@ export {
   type UseSortableListReturn,
   type ReorderParams,
 } from './useSortableList';
+
+// Cross-view drag and drop
+export {
+  useCrossViewDrag,
+  type CrossViewDragState,
+  type UseCrossViewDragReturn,
+} from './useCrossViewDrag';
