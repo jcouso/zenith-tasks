@@ -500,7 +500,7 @@
 **Tests:** Dragging to sidebar updates task status, visual feedback shows valid targets
 
 ### Chunk 5.5: Subtask Reordering with DnD
-<!-- status: pending -->
+<!-- status: in_progress -->
 <!-- depends_on: 5.2, 4.14 -->
 <!-- effort: small -->
 - Drag to reorder subtasks within task detail
