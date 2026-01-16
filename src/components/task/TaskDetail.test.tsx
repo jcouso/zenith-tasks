@@ -32,6 +32,7 @@ describe('TaskDetail', () => {
     task: createMockTask(),
     onUpdateTitle: vi.fn().mockResolvedValue(undefined),
     onUpdatePriority: vi.fn().mockResolvedValue(undefined),
+    onUpdateDescription: vi.fn().mockResolvedValue(undefined),
     onClose: vi.fn(),
     onError: vi.fn(),
   };

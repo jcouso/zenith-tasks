@@ -4,6 +4,7 @@ import { cn } from '../../lib/cn';
 import { taskTitleSchema } from '../../schemas/task';
 import { PriorityPicker } from './PriorityPicker';
 import { TaskPriority as TaskPriorityBadge } from './TaskPriority';
+import { TaskDescription } from './TaskDescription';
 import type { Task, TaskPriority } from '../../types/task';
 
 export interface TaskDetailProps {
@@ -13,6 +14,8 @@ export interface TaskDetailProps {
   onUpdateTitle: (taskId: string, title: string) => Promise<void>;
   /** Callback when task priority is updated */
   onUpdatePriority: (taskId: string, priority: TaskPriority) => Promise<void>;
+  /** Callback when task description is updated */
+  onUpdateDescription: (taskId: string, description: string) => Promise<void>;
   /** Callback when detail panel should close */
   onClose: () => void;
   /** Callback to show error toast (optional, for error display) */
@@ -24,6 +27,7 @@ export interface TaskDetailProps {
  *
  * Features:
  * - Title display with inline editing
+ * - Description with markdown support and inline editing
  * - Priority selector with dropdown
  * - Keyboard accessible (Escape to close/cancel edit)
  * - Scoped keyboard handling (Escape in edit mode cancels, otherwise closes)
@@ -40,6 +44,7 @@ export const TaskDetail = memo(function TaskDetail({
   task,
   onUpdateTitle,
   onUpdatePriority,
+  onUpdateDescription,
   onClose,
   onError,
 }: TaskDetailProps) {
@@ -183,6 +188,21 @@ export const TaskDetail = memo(function TaskDetail({
     [task, onUpdatePriority, onError]
   );
 
+  // Handle description change
+  const handleDescriptionChange = useCallback(
+    (description: string) => {
+      if (!task) return;
+      void (async () => {
+        try {
+          await onUpdateDescription(task.id, description);
+        } catch {
+          onError?.('Failed to update description');
+        }
+      })();
+    },
+    [task, onUpdateDescription, onError]
+  );
+
   // Handle panel-level keyboard events
   const handlePanelKeyDown = useCallback(
     (event: KeyboardEvent<HTMLDivElement>) => {
@@ -291,6 +311,24 @@ export const TaskDetail = memo(function TaskDetail({
               {task.title}
             </button>
           )}
+        </section>
+
+        {/* Description section */}
+        <section aria-labelledby="description-heading">
+          <h3
+            id="description-heading"
+            className="text-xs font-medium text-content-muted uppercase mb-2"
+          >
+            Description
+          </h3>
+          <TaskDescription
+            key={task.id}
+            taskId={task.id}
+            description={task.description}
+            onDescriptionChange={handleDescriptionChange}
+            isEditable={true}
+            placeholder="Add a description..."
+          />
         </section>
 
         {/* Priority section */}
