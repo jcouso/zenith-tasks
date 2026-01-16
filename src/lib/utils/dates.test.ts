@@ -10,6 +10,7 @@ import {
   isValidTime,
   parseISODate,
   parseTime,
+  parseTimeToMinutes,
   combineDateAndTime,
   formatISODate,
   formatTime,
@@ -21,6 +22,7 @@ import {
   isTomorrow,
   isYesterday,
   isOverdue,
+  getDaysOverdue,
   isTaskOverdue,
   isUpcoming,
   isSameDay,
@@ -235,6 +237,27 @@ describe('parseTime', () => {
     expect(parseTime('invalid')).toBe(null);
     expect(parseTime('1:30')).toBe(null);
     expect(parseTime('')).toBe(null);
+  });
+});
+
+describe('parseTimeToMinutes', () => {
+  it('converts HH:mm to minutes since midnight', () => {
+    expect(parseTimeToMinutes('00:00')).toBe(0);
+    expect(parseTimeToMinutes('01:00')).toBe(60);
+    expect(parseTimeToMinutes('14:30')).toBe(870); // 14*60 + 30
+    expect(parseTimeToMinutes('23:59')).toBe(1439); // 23*60 + 59
+  });
+
+  it('returns null for null or undefined', () => {
+    expect(parseTimeToMinutes(null)).toBe(null);
+    expect(parseTimeToMinutes(undefined)).toBe(null);
+  });
+
+  it('returns null for invalid time formats', () => {
+    expect(parseTimeToMinutes('invalid')).toBe(null);
+    expect(parseTimeToMinutes('25:00')).toBe(null);
+    expect(parseTimeToMinutes('1:30')).toBe(null);
+    expect(parseTimeToMinutes('')).toBe(null);
   });
 });
 
@@ -510,6 +533,57 @@ describe('isOverdue', () => {
   it('works with ISO strings', () => {
     expect(isOverdue('2025-01-14', now)).toBe(true);
     expect(isOverdue('2025-01-15', now)).toBe(false);
+  });
+});
+
+describe('getDaysOverdue', () => {
+  const now = new Date(2025, 0, 15, 12, 0); // Jan 15, 2025
+
+  it('returns correct number of days overdue for past dates', () => {
+    expect(getDaysOverdue('2025-01-14', now)).toBe(1); // Yesterday
+    expect(getDaysOverdue('2025-01-13', now)).toBe(2); // 2 days ago
+    expect(getDaysOverdue('2025-01-10', now)).toBe(5); // 5 days ago
+    expect(getDaysOverdue(new Date(2025, 0, 5), now)).toBe(10); // 10 days ago
+  });
+
+  it('returns 0 for today (not overdue)', () => {
+    expect(getDaysOverdue('2025-01-15', now)).toBe(0);
+    expect(getDaysOverdue(new Date(2025, 0, 15, 8, 0), now)).toBe(0);
+    expect(getDaysOverdue(new Date(2025, 0, 15, 23, 59), now)).toBe(0);
+  });
+
+  it('returns 0 for future dates (not overdue)', () => {
+    expect(getDaysOverdue('2025-01-16', now)).toBe(0); // Tomorrow
+    expect(getDaysOverdue('2025-01-20', now)).toBe(0); // Future
+    expect(getDaysOverdue(new Date(2025, 1, 1), now)).toBe(0); // Next month
+  });
+
+  it('returns 0 for null or undefined', () => {
+    expect(getDaysOverdue(null, now)).toBe(0);
+    expect(getDaysOverdue(undefined, now)).toBe(0);
+  });
+
+  it('returns 0 for invalid date strings', () => {
+    expect(getDaysOverdue('invalid' as string, now)).toBe(0);
+    expect(getDaysOverdue('2025-02-30' as string, now)).toBe(0); // Invalid date
+    expect(getDaysOverdue('' as string, now)).toBe(0);
+  });
+
+  it('handles timezone edge cases at midnight boundary', () => {
+    // At the start of Jan 15, a task due Jan 14 should be 1 day overdue
+    const midnight = new Date(2025, 0, 15, 0, 0, 0, 0);
+    expect(getDaysOverdue('2025-01-14', midnight)).toBe(1);
+
+    // At the end of Jan 15, a task due Jan 14 should still be 1 day overdue
+    const endOfDay = new Date(2025, 0, 15, 23, 59, 59, 999);
+    expect(getDaysOverdue('2025-01-14', endOfDay)).toBe(1);
+  });
+
+  it('calculates correct days across month boundaries', () => {
+    const febFirst = new Date(2025, 1, 1); // Feb 1, 2025
+    expect(getDaysOverdue('2025-01-31', febFirst)).toBe(1);
+    expect(getDaysOverdue('2025-01-30', febFirst)).toBe(2);
+    expect(getDaysOverdue('2025-01-15', febFirst)).toBe(17);
   });
 });
 

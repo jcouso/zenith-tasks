@@ -650,11 +650,15 @@ export function parseNaturalLanguage(
       }
     } else {
       // Time without date - gate it (don't extract, add issue)
-      issues.push({
+      const issue: ParseIssue = {
         code: 'time_without_date',
         message: 'Time expression found but no date or recurrence - time kept in title',
-        span: timeResult.spans[0],
-      });
+      };
+      const firstSpan = timeResult.spans[0];
+      if (firstSpan) {
+        issue.span = firstSpan;
+      }
+      issues.push(issue);
     }
   } else if (!suppressDate && dateResult.data?.dueTime) {
     // Date parser extracted time

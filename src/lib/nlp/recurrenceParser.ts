@@ -177,7 +177,7 @@ function parseDayList(dayListStr: string): DayOfWeek[] | null {
  */
 function createSpanFromMatch(
   match: RegExpExecArray,
-  normalizedText: string,
+  _normalizedText: string,
   originalText: string
 ): Span {
   // Find the corresponding position in the original text

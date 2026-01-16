@@ -151,6 +151,29 @@ export function parseTime(timeString: string): { hours: number; minutes: number 
 }
 
 /**
+ * Parses a time string (HH:mm) to minutes since midnight.
+ * Useful for sorting tasks by time.
+ *
+ * @param timeString - Time string to parse (HH:mm format) or null/undefined
+ * @returns Minutes since midnight, or null if invalid
+ *
+ * @example
+ * ```typescript
+ * parseTimeToMinutes("14:30")  // 870 (14*60 + 30)
+ * parseTimeToMinutes("00:00")  // 0
+ * parseTimeToMinutes("23:59")  // 1439
+ * parseTimeToMinutes(null)     // null
+ * parseTimeToMinutes("invalid") // null
+ * ```
+ */
+export function parseTimeToMinutes(timeString: string | null | undefined): number | null {
+  if (!timeString) return null;
+  const parsed = parseTime(timeString);
+  if (!parsed) return null;
+  return parsed.hours * 60 + parsed.minutes;
+}
+
+/**
  * Combines an ISO date string and HH:mm time string into a Date object.
  *
  * @param date - ISO date string (YYYY-MM-DD)
@@ -425,6 +448,42 @@ export function isOverdue(date: Date | string, now: Date = new Date()): boolean 
   const todayStart = startOfDay(now);
 
   return targetStart.getTime() < todayStart.getTime();
+}
+
+/**
+ * Gets the number of days a date is overdue.
+ * Returns 0 if the date is today or in the future, or if the date is invalid.
+ *
+ * @param date - Date to check (Date object or ISO string)
+ * @param now - Reference date (defaults to current date)
+ * @returns Number of days overdue (0 if not overdue or invalid)
+ *
+ * @example
+ * ```typescript
+ * // If today is Jan 15, 2025
+ * getDaysOverdue("2025-01-14", now)  // 1
+ * getDaysOverdue("2025-01-13", now)  // 2
+ * getDaysOverdue("2025-01-15", now)  // 0 (today)
+ * getDaysOverdue("2025-01-16", now)  // 0 (future)
+ * getDaysOverdue(null, now)          // 0 (invalid)
+ * ```
+ */
+export function getDaysOverdue(
+  date: Date | string | null | undefined,
+  now: Date = new Date()
+): number {
+  if (!date) return 0;
+
+  const normalizedDate = normalizeToDate(date instanceof Date ? date : date);
+  if (!normalizedDate) return 0;
+
+  const targetStart = startOfDay(normalizedDate);
+  const todayStart = startOfDay(now);
+
+  const diffTime = todayStart.getTime() - targetStart.getTime();
+  const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+
+  return Math.max(0, diffDays);
 }
 
 /**

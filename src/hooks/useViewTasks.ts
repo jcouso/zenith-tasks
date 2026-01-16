@@ -1,7 +1,14 @@
 // src/hooks/useViewTasks.ts
 import { useMemo } from 'react';
 import { useTaskStore } from '@/stores/taskStore';
-import { selectInboxTasks, selectAllTasks, selectViewCounts } from '@/stores/selectors';
+import {
+  selectInboxTasks,
+  selectAllTasks,
+  selectTodayTasks,
+  selectSomedayTasks,
+  selectViewCounts,
+  isOverdue,
+} from '@/stores/selectors';
 import type { Task, ViewCounts } from '@/stores/types';
 
 /**
@@ -65,4 +72,76 @@ export function useViewTaskCounts(): ViewCounts {
   const tasks = useMemo(() => Object.values(tasksRecord), [tasksRecord]);
 
   return useMemo(() => selectViewCounts(tasks), [tasks]);
+}
+
+/**
+ * Enriched task item for Today view with overdue metadata.
+ * Provides additional info for visual indicators.
+ */
+export interface TodayTaskItem {
+  /** The task object */
+  task: Task;
+  /** Whether the task is overdue */
+  isOverdue: boolean;
+}
+
+/**
+ * Hook for today view tasks.
+ * Returns tasks that are due today, have status 'today', or are overdue.
+ * Each task includes an isOverdue flag for visual indicators.
+ *
+ * Uses memoization to prevent unnecessary re-renders when
+ * the filtered task list hasn't changed.
+ */
+export function useTodayTasks(): TodayTaskItem[] {
+  const tasksRecord = useTaskStore((state) => state.tasks);
+  const tasks = useMemo(() => Object.values(tasksRecord), [tasksRecord]);
+
+  return useMemo(() => {
+    const now = new Date();
+    const todayTasks = selectTodayTasks(tasks, now);
+
+    return todayTasks.map((task) => ({
+      task,
+      isOverdue: isOverdue(task, now),
+    }));
+  }, [tasks]);
+}
+
+/**
+ * Hook for today task count.
+ * More efficient than calling useTodayTasks().length when only count is needed.
+ */
+export function useTodayCount(): number {
+  const tasksRecord = useTaskStore((state) => state.tasks);
+  const tasks = useMemo(() => Object.values(tasksRecord), [tasksRecord]);
+  const counts = useMemo(() => selectViewCounts(tasks), [tasks]);
+
+  return counts.today;
+}
+
+/**
+ * Hook for someday view tasks.
+ * Returns tasks with status 'someday' sorted by order.
+ *
+ * Uses memoization to prevent unnecessary re-renders when
+ * the filtered task list hasn't changed.
+ */
+export function useSomedayTasks(): Task[] {
+  const tasksRecord = useTaskStore((state) => state.tasks);
+  const tasks = useMemo(() => Object.values(tasksRecord), [tasksRecord]);
+
+  return useMemo(() => selectSomedayTasks(tasks), [tasks]);
+}
+
+/**
+ * Hook for someday task count.
+ * More efficient than calling useSomedayTasks().length when only count is needed.
+ */
+export function useSomedayCount(): number {
+  const tasksRecord = useTaskStore((state) => state.tasks);
+  const tasks = useMemo(() => Object.values(tasksRecord), [tasksRecord]);
+  const counts = useMemo(() => selectViewCounts(tasks), [tasks]);
+
+  return counts.someday;
 }

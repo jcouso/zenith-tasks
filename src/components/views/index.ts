@@ -6,3 +6,9 @@ export type { InboxViewProps } from './InboxView';
 
 export { AllTasksView, default as AllTasksViewDefault } from './AllTasksView';
 export type { AllTasksViewProps } from './AllTasksView';
+
+export { TodayView, default as TodayViewDefault } from './TodayView';
+export type { TodayViewProps } from './TodayView';
+
+export { SomedayView, default as SomedayViewDefault } from './SomedayView';
+export type { SomedayViewProps } from './SomedayView';

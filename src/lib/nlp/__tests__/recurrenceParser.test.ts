@@ -12,42 +12,54 @@ describe('recurrenceParser', () => {
       const result = parseRecurrence('every day');
       expect(result).not.toBeNull();
       expect(result!.rule.type).toBe('daily');
-      expect(result!.rule.interval).toBe(1);
+      if (result!.rule.type === 'daily') {
+        expect(result!.rule.interval).toBe(1);
+      }
     });
 
     it('parses "daily" - returns daily rule with interval 1', () => {
       const result = parseRecurrence('daily');
       expect(result).not.toBeNull();
       expect(result!.rule.type).toBe('daily');
-      expect(result!.rule.interval).toBe(1);
+      if (result!.rule.type === 'daily') {
+        expect(result!.rule.interval).toBe(1);
+      }
     });
 
     it('parses "every 3 days" - returns daily rule with interval 3', () => {
       const result = parseRecurrence('every 3 days');
       expect(result).not.toBeNull();
       expect(result!.rule.type).toBe('daily');
-      expect(result!.rule.interval).toBe(3);
+      if (result!.rule.type === 'daily') {
+        expect(result!.rule.interval).toBe(3);
+      }
     });
 
     it('parses "every other day" - returns daily rule with interval 2', () => {
       const result = parseRecurrence('every other day');
       expect(result).not.toBeNull();
       expect(result!.rule.type).toBe('daily');
-      expect(result!.rule.interval).toBe(2);
+      if (result!.rule.type === 'daily') {
+        expect(result!.rule.interval).toBe(2);
+      }
     });
 
     it('parses "every 1 day" - handles singular form correctly', () => {
       const result = parseRecurrence('every 1 day');
       expect(result).not.toBeNull();
       expect(result!.rule.type).toBe('daily');
-      expect(result!.rule.interval).toBe(1);
+      if (result!.rule.type === 'daily') {
+        expect(result!.rule.interval).toBe(1);
+      }
     });
 
     it('parses "everyday" (no space) - returns daily rule', () => {
       const result = parseRecurrence('everyday');
       expect(result).not.toBeNull();
       expect(result!.rule.type).toBe('daily');
-      expect(result!.rule.interval).toBe(1);
+      if (result!.rule.type === 'daily') {
+        expect(result!.rule.interval).toBe(1);
+      }
     });
 
     it('returns null for "every 0 days" (invalid interval)', () => {
