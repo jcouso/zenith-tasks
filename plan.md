@@ -364,7 +364,7 @@
 **Tests:** Markdown renders correctly, editing works
 
 ### Chunk 4.8: Date and Time Picker
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 4.6, 1.7 -->
 <!-- effort: medium -->
 - Date picker for due date
