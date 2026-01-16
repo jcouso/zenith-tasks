@@ -525,7 +525,7 @@
 **Tests:** All navigation shortcuts work, focus moves correctly, no conflicts with input fields
 
 ### Chunk 6.2: Task Action Shortcuts
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 6.1, 2.2, 3.4 -->
 <!-- effort: small -->
 - 'd' toggle done on selected task
