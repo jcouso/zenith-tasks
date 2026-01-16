@@ -354,7 +354,7 @@
 **Tests:** Detail panel displays task, title editable, priority changes persist
 
 ### Chunk 4.7: Task Description with Markdown
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 4.6 -->
 <!-- effort: medium -->
 - Description field with markdown support
