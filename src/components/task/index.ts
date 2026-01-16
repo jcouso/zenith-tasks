@@ -22,3 +22,9 @@ export type { TaskTagsProps } from './TaskTags';
 
 export { TaskGroup, buildFlatRows } from './TaskGroup';
 export type { TaskGroupProps, TaskGroupData, GroupRow } from './TaskGroup';
+
+export { TaskDetail } from './TaskDetail';
+export type { TaskDetailProps } from './TaskDetail';
+
+export { PriorityPicker } from './PriorityPicker';
+export type { PriorityPickerProps } from './PriorityPicker';
