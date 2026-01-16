@@ -30,8 +30,10 @@ export type ThemePreference = 'light' | 'dark' | 'system';
  * Contains all transient UI state that doesn't belong to task or view stores.
  */
 export interface UIState {
-  /** Whether the sidebar is collapsed */
+  /** Whether the sidebar is collapsed (user preference for desktop/tablet) */
   sidebarCollapsed: boolean;
+  /** Whether the mobile sidebar overlay is open */
+  mobileSidebarOpen: boolean;
   /** Whether the detail panel is open */
   detailPanelOpen: boolean;
   /** Currently selected task ID (null if none) */
@@ -88,6 +90,14 @@ export interface UIActions {
   closeCommandPalette: () => void;
   /** Toggle command palette */
   toggleCommandPalette: () => void;
+
+  // Mobile Sidebar Actions
+  /** Open mobile sidebar overlay */
+  openMobileSidebar: () => void;
+  /** Close mobile sidebar overlay */
+  closeMobileSidebar: () => void;
+  /** Set mobile sidebar open state */
+  setMobileSidebarOpen: (open: boolean) => void;
 
   // Theme Actions
   /** Set theme preference */

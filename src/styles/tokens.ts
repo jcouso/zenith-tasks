@@ -74,17 +74,25 @@ export const layoutWidths = {
  * Use these values to ensure consistent stacking across the application.
  *
  * Scale:
+ * - sidebar: 30 - Fixed sidebar (desktop)
  * - dropdown: 40 - Dropdowns and popovers
+ * - sidebarOverlay: 45 - Mobile sidebar overlay backdrop
+ * - sidebarContent: 46 - Mobile sidebar overlay content
  * - modalBackdrop: 50 - Modal overlay/backdrop
  * - modalContent: 51 - Modal content (above backdrop)
+ * - commandPalette: 55 - Command palette (above modals)
  * - modalNested: 60 - Nested modals (if needed)
  * - toast: 70 - Toast notifications (always visible)
  * - tooltip: 80 - Tooltips (highest priority UI)
  */
 export const zIndex = {
+  sidebar: 30,
   dropdown: 40,
+  sidebarOverlay: 45,
+  sidebarContent: 46,
   modalBackdrop: 50,
   modalContent: 51,
+  commandPalette: 55,
   modalNested: 60,
   toast: 70,
   tooltip: 80,

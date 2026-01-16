@@ -22,6 +22,7 @@ const INITIAL_TRANSIENT_STATE = {
   currentSelectionIndex: NO_SELECTION,
   isShortcutsModalOpen: false,
   isCommandPaletteOpen: false,
+  mobileSidebarOpen: false,
 } as const;
 
 /**
@@ -86,6 +87,13 @@ export const useUIStore = create<UIStore>()(
       openCommandPalette: () => set({ isCommandPaletteOpen: true }),
       closeCommandPalette: () => set({ isCommandPaletteOpen: false }),
       toggleCommandPalette: () => set((s) => ({ isCommandPaletteOpen: !s.isCommandPaletteOpen })),
+
+      // ========================================================================
+      // Mobile Sidebar Actions
+      // ========================================================================
+      openMobileSidebar: () => set({ mobileSidebarOpen: true }),
+      closeMobileSidebar: () => set({ mobileSidebarOpen: false }),
+      setMobileSidebarOpen: (open) => set({ mobileSidebarOpen: open }),
 
       // ========================================================================
       // Theme Actions
@@ -161,6 +169,9 @@ export const selectIsShortcutsModalOpen = (state: UIStore) => state.isShortcutsM
 
 /** Select command palette open state */
 export const selectIsCommandPaletteOpen = (state: UIStore) => state.isCommandPaletteOpen;
+
+/** Select mobile sidebar open state */
+export const selectMobileSidebarOpen = (state: UIStore) => state.mobileSidebarOpen;
 
 /** Select user's theme preference */
 export const selectThemePreference = (state: UIStore) => state.themePreference;

@@ -53,3 +53,15 @@ export {
   type UseCrashReporterReturn,
   type CrashReportMetadata,
 } from './useCrashReporter';
+
+// Media query hook
+export {
+  useMediaQuery,
+  useIsMobile,
+  useIsTablet,
+  useIsDesktop,
+  BREAKPOINTS,
+} from './useMediaQuery';
+
+// Sidebar mode hook
+export { useSidebarMode, useSidebarActions, type UseSidebarModeResult } from './useSidebarMode';
