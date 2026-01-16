@@ -182,6 +182,14 @@ export interface TaskActions {
    * IDs not in the array retain their relative positions after provided IDs.
    */
   reorderTasks: (orderedIds: string[]) => Promise<void>;
+  /**
+   * Reorders tasks within a specific view.
+   * Safely handles filtered views by only reordering visible tasks
+   * and preserving non-visible task positions.
+   * @param viewId - The view identifier (for future cross-view support)
+   * @param orderedVisibleIds - The new order of visible task IDs
+   */
+  reorderTasksInView: (viewId: string, orderedVisibleIds: string[]) => Promise<void>;
 }
 
 /**

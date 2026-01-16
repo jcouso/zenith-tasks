@@ -1,5 +1,6 @@
 // src/hooks/useTaskListKeyboard.ts
 import { useCallback } from 'react';
+import { useDragMode } from '@/components/dnd';
 import type { Task } from '@/types';
 
 export interface UseTaskListKeyboardOptions {
@@ -45,6 +46,7 @@ function isInteractiveElement(target: EventTarget | null): boolean {
  *
  * The hook ignores keyboard events when:
  * - The list is not enabled
+ * - A drag operation is in progress (to allow arrow keys to control drag)
  * - The event target is an input, textarea, select, or contentEditable element
  *
  * @example
@@ -68,10 +70,18 @@ export function useTaskListKeyboard({
   onTaskSelect,
   enabled = true,
 }: UseTaskListKeyboardOptions): UseTaskListKeyboardResult {
+  // Get drag mode state - returns default (isDragging: false) if not within DndProvider
+  // since useDragMode uses useContext with a default value
+  const { isDragging } = useDragMode();
+
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
       // Bail if disabled or no tasks
       if (!enabled || tasks.length === 0) return;
+
+      // Suspend keyboard navigation during drag operations
+      // This allows arrow keys to control the drag position instead
+      if (isDragging) return;
 
       // Ignore events from interactive elements
       if (isInteractiveElement(e.target)) return;
@@ -108,7 +118,7 @@ export function useTaskListKeyboard({
         onTaskSelect(nextTask.id);
       }
     },
-    [tasks, selectedTaskId, onTaskSelect, enabled]
+    [tasks, selectedTaskId, onTaskSelect, enabled, isDragging]
   );
 
   return { handleKeyDown };

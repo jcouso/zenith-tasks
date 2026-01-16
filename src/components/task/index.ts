@@ -5,6 +5,12 @@ export type { TaskItemProps } from './TaskItem';
 export { TaskList } from './TaskList';
 export type { TaskListProps } from './TaskList';
 
+export { SortableTaskItem } from './SortableTaskItem';
+export type { SortableTaskItemProps } from './SortableTaskItem';
+
+export { SortableTaskList } from './SortableTaskList';
+export type { SortableTaskListProps } from './SortableTaskList';
+
 export { VirtualTaskList } from './VirtualTaskList';
 export type { VirtualTaskListProps } from './VirtualTaskList';
 

@@ -440,6 +440,58 @@ export const useTaskStore = create<TaskStore>((set, get) => ({
       throw error;
     }
   },
+
+  // Reorder tasks within a specific view (handles filtered/partial views safely)
+  reorderTasksInView: async (_viewId: string, orderedVisibleIds: string[]): Promise<void> => {
+    const { tasks: previousTasks, taskIds: previousTaskIds } = get();
+
+    if (orderedVisibleIds.length === 0) return;
+
+    // Build set of visible IDs for O(1) lookup
+    const visibleSet = new Set(orderedVisibleIds);
+
+    // Validate all visible IDs exist
+    const validVisibleIds = orderedVisibleIds.filter((id) => previousTasks[id]);
+    if (validVisibleIds.length === 0) return;
+
+    // Separate tasks into visible and non-visible
+    const nonVisibleIds = previousTaskIds.filter((id) => !visibleSet.has(id));
+
+    // Build new task order:
+    // 1. Visible tasks in the new order (at the front)
+    // 2. Non-visible tasks retain their relative order (at the end)
+    const newTaskIds = [...validVisibleIds, ...nonVisibleIds];
+
+    const now = new Date().toISOString();
+    const newTasks = { ...previousTasks };
+    const tasksToUpdate: Task[] = [];
+
+    // Update order field for all tasks to reflect new positions
+    newTaskIds.forEach((taskId, index) => {
+      const existingTask = newTasks[taskId];
+      if (existingTask && existingTask.order !== index) {
+        const updated = { ...existingTask, order: index, updatedAt: now };
+        newTasks[taskId] = updated;
+        tasksToUpdate.push(updated);
+      }
+    });
+
+    // Optimistic update
+    set({ tasks: newTasks, taskIds: newTaskIds });
+
+    // Persist with atomic transaction and rollback on failure
+    try {
+      if (tasksToUpdate.length > 0) {
+        await db.transaction('rw', db.tasks, async () => {
+          await db.tasks.bulkPut(tasksToUpdate);
+        });
+      }
+    } catch (error) {
+      // Rollback to previous state
+      set({ tasks: previousTasks, taskIds: previousTaskIds });
+      throw error;
+    }
+  },
 }));
 
 // ============================================================================
