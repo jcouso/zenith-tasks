@@ -33,6 +33,7 @@ export {
   isTomorrow,
   isYesterday,
   isOverdue,
+  isTaskOverdue,
   isUpcoming,
   isSameDay,
   isPast,

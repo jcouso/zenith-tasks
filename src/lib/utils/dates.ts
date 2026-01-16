@@ -411,6 +411,73 @@ export function isOverdue(date: Date | string, now: Date = new Date()): boolean 
 }
 
 /**
+ * Checks if a task's due date (with optional time) is overdue.
+ * This is the enhanced version that considers dueTime when checking today's tasks.
+ *
+ * Overdue semantics:
+ * - Past dates are always overdue
+ * - Today is NOT overdue by default (date-only)
+ * - Today WITH a dueTime is overdue if that time has passed
+ * - Future dates are never overdue
+ *
+ * @param dueDate - ISO date string (YYYY-MM-DD) or null/undefined
+ * @param dueTime - Time string (HH:mm) or null/undefined
+ * @param now - Reference datetime (defaults to current date/time)
+ * @returns true if the task is overdue
+ *
+ * @example
+ * ```typescript
+ * // Past date is always overdue
+ * isTaskOverdue("2025-01-14", null, new Date(2025, 0, 15))  // true
+ *
+ * // Today without time is NOT overdue
+ * isTaskOverdue("2025-01-15", null, new Date(2025, 0, 15, 14, 0))  // false
+ *
+ * // Today with past time IS overdue
+ * isTaskOverdue("2025-01-15", "10:00", new Date(2025, 0, 15, 14, 0))  // true
+ *
+ * // Today with future time is NOT overdue
+ * isTaskOverdue("2025-01-15", "16:00", new Date(2025, 0, 15, 14, 0))  // false
+ * ```
+ */
+export function isTaskOverdue(
+  dueDate: string | null | undefined,
+  dueTime?: string | null,
+  now: Date = new Date()
+): boolean {
+  if (!dueDate) return false;
+
+  const parsedDate = parseISODate(dueDate);
+  if (!parsedDate) return false;
+
+  const todayStart = startOfDay(now);
+  const dueDateStart = startOfDay(parsedDate);
+
+  // Past dates are always overdue
+  if (dueDateStart.getTime() < todayStart.getTime()) {
+    return true;
+  }
+
+  // Future dates are never overdue
+  if (dueDateStart.getTime() > todayStart.getTime()) {
+    return false;
+  }
+
+  // Today: check if dueTime has passed
+  if (dueDateStart.getTime() === todayStart.getTime() && dueTime) {
+    const parsedTime = parseTime(dueTime);
+    if (parsedTime) {
+      const dueDateTime = new Date(parsedDate);
+      dueDateTime.setHours(parsedTime.hours, parsedTime.minutes, 0, 0);
+      return dueDateTime.getTime() < now.getTime();
+    }
+  }
+
+  // Today without time is not overdue
+  return false;
+}
+
+/**
  * Checks if a date is upcoming (between tomorrow and N days from now).
  * Exclusive of today, inclusive of the Nth day.
  *

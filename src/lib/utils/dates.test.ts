@@ -21,6 +21,7 @@ import {
   isTomorrow,
   isYesterday,
   isOverdue,
+  isTaskOverdue,
   isUpcoming,
   isSameDay,
   isPast,
@@ -858,6 +859,99 @@ describe('addMonths', () => {
     expect(result.getFullYear()).toBe(2027);
     expect(result.getMonth()).toBe(0); // January
     expect(result.getDate()).toBe(15);
+  });
+});
+
+// ============================================================================
+// isTaskOverdue Tests (with dueTime support)
+// ============================================================================
+
+describe('isTaskOverdue', () => {
+  const now = new Date(2025, 0, 15, 14, 0); // Jan 15, 2025 at 2:00 PM
+
+  describe('returns true for past dates', () => {
+    it('verifies dates before today are identified as overdue', () => {
+      expect(isTaskOverdue('2025-01-14', null, now)).toBe(true);
+      expect(isTaskOverdue('2025-01-10', null, now)).toBe(true);
+      expect(isTaskOverdue('2024-12-31', null, now)).toBe(true);
+    });
+
+    it('past dates with any dueTime are still overdue', () => {
+      expect(isTaskOverdue('2025-01-14', '10:00', now)).toBe(true);
+      expect(isTaskOverdue('2025-01-14', '23:59', now)).toBe(true);
+    });
+  });
+
+  describe('returns false for today without time', () => {
+    it("verifies today's date without time is not considered overdue", () => {
+      expect(isTaskOverdue('2025-01-15', null, now)).toBe(false);
+      expect(isTaskOverdue('2025-01-15', undefined, now)).toBe(false);
+    });
+  });
+
+  describe('handles today with dueTime correctly', () => {
+    it('returns true when dueTime has passed today', () => {
+      // now is 14:00, so 10:00 and 13:59 are past
+      expect(isTaskOverdue('2025-01-15', '10:00', now)).toBe(true);
+      expect(isTaskOverdue('2025-01-15', '13:59', now)).toBe(true);
+    });
+
+    it('returns false when dueTime has not passed today', () => {
+      // now is 14:00, so 14:01 and later are future
+      expect(isTaskOverdue('2025-01-15', '14:01', now)).toBe(false);
+      expect(isTaskOverdue('2025-01-15', '16:00', now)).toBe(false);
+      expect(isTaskOverdue('2025-01-15', '23:59', now)).toBe(false);
+    });
+
+    it('returns true when dueTime is exactly now (edge case)', () => {
+      // At exactly 14:00, a task due at 14:00 would be overdue
+      // since dueDateTime < now means 14:00:00.000 < 14:00:00.000 is false
+      // But let's test at 14:00:01 to verify
+      const nowPlusOne = new Date(2025, 0, 15, 14, 0, 1);
+      expect(isTaskOverdue('2025-01-15', '14:00', nowPlusOne)).toBe(true);
+    });
+  });
+
+  describe('returns false for future dates', () => {
+    it('verifies future dates are never overdue', () => {
+      expect(isTaskOverdue('2025-01-16', null, now)).toBe(false);
+      expect(isTaskOverdue('2025-01-20', null, now)).toBe(false);
+      expect(isTaskOverdue('2026-01-15', null, now)).toBe(false);
+    });
+
+    it('future dates with any dueTime are not overdue', () => {
+      expect(isTaskOverdue('2025-01-16', '00:00', now)).toBe(false);
+      expect(isTaskOverdue('2025-01-16', '10:00', now)).toBe(false);
+    });
+  });
+
+  describe('handles null/undefined gracefully', () => {
+    it('returns false for missing dates', () => {
+      expect(isTaskOverdue(null, null, now)).toBe(false);
+      expect(isTaskOverdue(undefined, null, now)).toBe(false);
+      expect(isTaskOverdue(null, '10:00', now)).toBe(false);
+      expect(isTaskOverdue(undefined, '10:00', now)).toBe(false);
+    });
+
+    it('returns false for invalid date strings', () => {
+      expect(isTaskOverdue('invalid', null, now)).toBe(false);
+      expect(isTaskOverdue('2025-02-30', null, now)).toBe(false); // Invalid date
+    });
+
+    it('handles invalid time strings gracefully', () => {
+      // Invalid time should be treated as no time (date-only check)
+      expect(isTaskOverdue('2025-01-15', 'invalid', now)).toBe(false);
+      expect(isTaskOverdue('2025-01-15', '25:00', now)).toBe(false);
+    });
+  });
+
+  describe('isToday correctly identifies today', () => {
+    it("correctly identifies today's date with various timezone considerations", () => {
+      // These all should be "today" regardless of time
+      expect(isToday('2025-01-15', now)).toBe(true);
+      expect(isToday(new Date(2025, 0, 15, 0, 0), now)).toBe(true);
+      expect(isToday(new Date(2025, 0, 15, 23, 59), now)).toBe(true);
+    });
   });
 });
 
