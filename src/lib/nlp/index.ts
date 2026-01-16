@@ -37,3 +37,14 @@ export { parseTime, extractTimeSpan, removeSpans, NAMED_TIME_DEFAULTS } from './
 // Recurrence Parser
 export type { RecurrenceParseResult } from './recurrenceParser';
 export { parseRecurrence, extractRecurrence } from './recurrenceParser';
+
+// NLP Integration Parser (unified entry point)
+export type {
+  ParseIssue,
+  ParseIssueCode,
+  NLPParseResult,
+  ParseNaturalLanguageOptions,
+  ExtractorContext,
+  Extractor,
+} from './parser';
+export { parseNaturalLanguage, resolveSpanConflicts, removeSpansFromText } from './parser';
