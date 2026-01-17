@@ -704,7 +704,7 @@
 **Tests:** Search finds tasks by title/description/notes, highlighting works, performance acceptable with 1000+ tasks
 
 ### Chunk 7.9: App Integration - Wire Everything Together
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 7.8 -->
 <!-- effort: small -->
 - Update App.tsx to import and render MainLayout
