@@ -674,7 +674,7 @@
 **Tests:** Grouping correct, collapse/expand works, filtering works
 
 ### Chunk 7.6: Tags View - Grouping and Filtering
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 7.1 -->
 <!-- effort: medium -->
 - Tasks grouped by tags
