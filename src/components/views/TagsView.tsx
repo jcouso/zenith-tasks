@@ -1,13 +1,17 @@
 // src/components/views/TagsView.tsx
-import { useCallback, useState, useId } from 'react';
-import { ChevronRight, X, Filter } from 'lucide-react';
+import { useCallback, useState, useId, useMemo } from 'react';
+import { ChevronRight, X, Filter, List, Cloud, Settings2 } from 'lucide-react';
 import { useTagsTasks } from '@/hooks/useTagsTasks';
+import { useTagsViewMode } from '@/hooks/useViewPreferences';
 import { useUIStore } from '@/stores/uiStore';
 import { useViewStore } from '@/stores/viewStore';
 import { useTaskStore } from '@/stores/taskStore';
 import { TaskItem } from '@/components/task/TaskItem';
-import { EmptyState, Icon, Button } from '@/components/ui';
+import { EmptyState, Icon, Button, Tooltip } from '@/components/ui';
 import { TagSelectionBar } from './TagSelectionBar';
+import { TagCloud, type TagCloudItem } from './TagCloud';
+import { TagManagementModal } from './TagManagementModal';
+import { TagActionMenu } from './TagActionMenu';
 import { VIEW_META } from '@/config/viewRegistry';
 import { cn } from '@/lib/cn';
 import { NO_TAGS_KEY } from '@/utils/tagUtils';
@@ -54,9 +58,26 @@ export function TagsView({ className, 'data-testid': testId = 'tags-view' }: Tag
   const viewMeta = VIEW_META.tags;
   const baseId = useId();
 
+  // View mode toggle (list vs cloud)
+  const [viewMode, setViewMode] = useTagsViewMode();
+
+  // Management modal state
+  const [isManagementModalOpen, setIsManagementModalOpen] = useState(false);
+
   // State for collapsed groups - keyed by tagKey for persistence
   // Start with all groups collapsed by default
   const [expandedMap, setExpandedMap] = useState<Map<string, boolean>>(() => new Map());
+
+  // Convert allTags to TagCloudItem format
+  const tagCloudItems: TagCloudItem[] = useMemo(
+    () =>
+      allTags.map((tag) => ({
+        name: tag.display,
+        canonical: tag.canonical,
+        count: tag.count,
+      })),
+    [allTags]
+  );
 
   // UI state for selection
   const selectedTaskId = useUIStore((state) => state.selectedTaskId);
@@ -164,16 +185,67 @@ export function TagsView({ className, 'data-testid': testId = 'tags-view' }: Tag
     <div className={cn('flex flex-col h-full', className)} data-testid={testId}>
       {/* Header */}
       <header className="flex-shrink-0 px-4 py-3 border-b border-gray-200 dark:border-gray-700">
-        <div className="flex items-center gap-2">
-          <h1 className="text-xl font-semibold text-content-primary">{viewMeta.label}</h1>
-          {totalCount > 0 && (
-            <span
-              className="px-2 py-0.5 text-sm bg-gray-100 dark:bg-gray-800 text-content-secondary rounded-full"
-              aria-label={`${String(totalCount)} task${totalCount !== 1 ? 's' : ''}`}
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <h1 className="text-xl font-semibold text-content-primary">{viewMeta.label}</h1>
+            {totalCount > 0 && (
+              <span
+                className="px-2 py-0.5 text-sm bg-gray-100 dark:bg-gray-800 text-content-secondary rounded-full"
+                aria-label={`${String(totalCount)} task${totalCount !== 1 ? 's' : ''}`}
+              >
+                {totalCount}
+              </span>
+            )}
+          </div>
+
+          {/* View Toggle and Manage Button */}
+          <div className="flex items-center gap-1">
+            {/* View Mode Toggle */}
+            <div
+              className="flex items-center rounded-md border border-surface-tertiary"
+              role="group"
+              aria-label="View mode"
             >
-              {totalCount}
-            </span>
-          )}
+              <Tooltip content="List view">
+                <Button
+                  variant={viewMode === 'list' ? 'primary' : 'ghost'}
+                  size="sm"
+                  className="h-7 w-7 p-0 rounded-r-none"
+                  onClick={() => setViewMode('list')}
+                  aria-pressed={viewMode === 'list'}
+                  data-testid={`${testId}-view-list`}
+                >
+                  <Icon icon={List} size="sm" />
+                </Button>
+              </Tooltip>
+              <Tooltip content="Cloud view">
+                <Button
+                  variant={viewMode === 'cloud' ? 'primary' : 'ghost'}
+                  size="sm"
+                  className="h-7 w-7 p-0 rounded-l-none border-l border-surface-tertiary"
+                  onClick={() => setViewMode('cloud')}
+                  aria-pressed={viewMode === 'cloud'}
+                  data-testid={`${testId}-view-cloud`}
+                >
+                  <Icon icon={Cloud} size="sm" />
+                </Button>
+              </Tooltip>
+            </div>
+
+            {/* Manage Tags Button */}
+            <Tooltip content="Manage tags">
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-7 w-7 p-0 ml-1"
+                onClick={() => setIsManagementModalOpen(true)}
+                aria-label="Manage tags"
+                data-testid={`${testId}-manage-tags`}
+              >
+                <Icon icon={Settings2} size="sm" />
+              </Button>
+            </Tooltip>
+          </div>
         </div>
         <p className="text-sm text-content-secondary mt-1">
           {totalCount > 0
@@ -256,6 +328,21 @@ export function TagsView({ className, 'data-testid': testId = 'tags-view' }: Tag
             aria-label="Tags view empty state"
             data-testid={`${testId}-empty`}
           />
+        ) : viewMode === 'cloud' ? (
+          // Cloud view: tag cloud visualization
+          <TagCloud
+            tags={tagCloudItems}
+            onTagClick={toggleTagInFilter}
+            onTagAction={(canonical, _action) => {
+              const tag = tagCloudItems.find((t) => t.canonical === canonical);
+              if (!tag) return;
+              // Actions are handled by TagActionMenu in management modal
+              // For inline cloud, we just open the management modal
+              setIsManagementModalOpen(true);
+            }}
+            selectedTags={selectedTags}
+            data-testid={`${testId}-cloud`}
+          />
         ) : (
           // Grouped view: collapsible groups by tag
           <div
@@ -330,6 +417,17 @@ export function TagsView({ className, 'data-testid': testId = 'tags-view' }: Tag
                           {group.totalCount}
                         </span>
                       </button>
+
+                      {/* Tag Action Menu (only for real tags, not "No Tags") */}
+                      {!isNoTags && (
+                        <TagActionMenu
+                          tagName={group.displayLabel}
+                          canonical={group.tagKey}
+                          taskCount={group.totalCount}
+                          size="sm"
+                          data-testid={`${testId}-action-${group.tagKey}`}
+                        />
+                      )}
                     </div>
                   </div>
 
@@ -364,6 +462,13 @@ export function TagsView({ className, 'data-testid': testId = 'tags-view' }: Tag
           </div>
         )}
       </main>
+
+      {/* Tag Management Modal */}
+      <TagManagementModal
+        isOpen={isManagementModalOpen}
+        onClose={() => setIsManagementModalOpen(false)}
+        data-testid={`${testId}-management-modal`}
+      />
     </div>
   );
 }

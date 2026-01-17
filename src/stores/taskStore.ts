@@ -4,6 +4,7 @@ import { db } from '@/lib/db';
 import { generateUUID } from '@/lib/utils/uuid';
 import { addDays, formatISODate } from '@/lib/utils/dates';
 import { reorderByIndex, normalizeOrder } from '@/lib/utils/reorder';
+import { tagsEqual, deduplicateTags, normalizeTag } from '@/lib/utils/tags';
 import { useUIStore } from './uiStore';
 import type {
   Task,
@@ -13,6 +14,14 @@ import type {
   TaskStatus,
   TaskPriority,
 } from './types';
+
+/**
+ * Result from tag management operations (rename/delete).
+ */
+export interface TagManagementResult {
+  /** Number of tasks affected by the operation */
+  affected: number;
+}
 
 /**
  * Applies completion timestamp logic based on status changes.
@@ -652,6 +661,119 @@ export const useTaskStore = create<TaskStore>((set, get) => ({
       set({ tasks: previousTasks });
       throw error;
     }
+  },
+
+  // Rename a tag across all tasks
+  renameTag: async (oldName: string, newName: string): Promise<TagManagementResult> => {
+    const normalizedOld = normalizeTag(oldName);
+    const normalizedNew = normalizeTag(newName);
+
+    // Validate new name is not empty
+    if (!normalizedNew) {
+      throw new Error('Tag name cannot be empty');
+    }
+
+    // No-op if same tag (case-insensitive)
+    if (tagsEqual(normalizedOld, normalizedNew)) {
+      return { affected: 0 };
+    }
+
+    const { tasks: previousTasks, taskIds } = get();
+
+    // Find all tasks that have the old tag
+    const affectedTasks = taskIds
+      .map((id) => previousTasks[id])
+      .filter((task): task is Task => task !== undefined && task.status !== 'archived')
+      .filter((task) => task.tags.some((tag) => tagsEqual(tag, normalizedOld)));
+
+    if (affectedTasks.length === 0) {
+      return { affected: 0 };
+    }
+
+    const now = new Date().toISOString();
+
+    // Build updated tasks with deduplication (handles merge with existing tags)
+    const updatedTasks: Task[] = affectedTasks.map((task) => ({
+      ...task,
+      tags: deduplicateTags(
+        task.tags.map((t) => (tagsEqual(t, normalizedOld) ? newName.trim() : t))
+      ),
+      updatedAt: now,
+    }));
+
+    // Build new tasks map
+    const newTasks = { ...previousTasks };
+    for (const task of updatedTasks) {
+      newTasks[task.id] = task;
+    }
+
+    // Optimistic update
+    set({ tasks: newTasks });
+
+    // Persist with atomic transaction and rollback on failure
+    try {
+      await db.transaction('rw', db.tasks, async () => {
+        await db.tasks.bulkPut(updatedTasks);
+      });
+    } catch (error) {
+      // Rollback to previous state
+      set({ tasks: previousTasks });
+      throw error;
+    }
+
+    return { affected: affectedTasks.length };
+  },
+
+  // Delete a tag from all tasks
+  deleteTag: async (tagName: string): Promise<TagManagementResult> => {
+    const normalized = normalizeTag(tagName);
+
+    if (!normalized) {
+      return { affected: 0 };
+    }
+
+    const { tasks: previousTasks, taskIds } = get();
+
+    // Find all tasks that have this tag
+    const affectedTasks = taskIds
+      .map((id) => previousTasks[id])
+      .filter((task): task is Task => task !== undefined && task.status !== 'archived')
+      .filter((task) => task.tags.some((tag) => tagsEqual(tag, normalized)));
+
+    if (affectedTasks.length === 0) {
+      return { affected: 0 };
+    }
+
+    const now = new Date().toISOString();
+
+    // Build updated tasks with tag removed
+    const updatedTasks: Task[] = affectedTasks.map((task) => ({
+      ...task,
+      tags: task.tags.filter((t) => !tagsEqual(t, normalized)),
+      updatedAt: now,
+    }));
+
+    // Build new tasks map
+    const newTasks = { ...previousTasks };
+    for (const task of updatedTasks) {
+      newTasks[task.id] = task;
+    }
+
+    // Optimistic update
+    set({ tasks: newTasks });
+
+    // Persist with atomic transaction and rollback on failure
+    try {
+      await db.transaction('rw', db.tasks, async () => {
+        await db.tasks.bulkPut(updatedTasks);
+      });
+    } catch (error) {
+      // Rollback to previous state
+      set({ tasks: previousTasks });
+      throw error;
+    }
+
+    return { affected: affectedTasks.length };
   },
 }));
 

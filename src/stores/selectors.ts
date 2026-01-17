@@ -920,3 +920,63 @@ export function createMemoizedSelector<Args extends unknown[], R>(
 // Export memoized versions of frequently-used selectors
 export const memoizedSelectViewCounts = createMemoizedSelector(selectViewCounts);
 export const memoizedSelectFilteredTasks = createMemoizedSelector(selectFilteredTasks);
+
+// ============================================================================
+// Tag Statistics Selector (for Tag Management)
+// ============================================================================
+
+/**
+ * Tag statistics with name, count, and affected task IDs.
+ * Used for tag management features (rename, delete).
+ */
+export interface TagStats {
+  /** Canonical tag name (lowercase) */
+  canonical: string;
+  /** Display name (preserves original case from first occurrence) */
+  name: string;
+  /** Number of tasks with this tag */
+  count: number;
+  /** IDs of tasks that have this tag */
+  taskIds: string[];
+}
+
+/**
+ * Select tag statistics from tasks.
+ * Returns an array of TagStats objects sorted alphabetically by name.
+ * Excludes archived tasks.
+ *
+ * Used by tag management features (rename, delete) to show affected task counts.
+ *
+ * @param tasks - All tasks
+ * @returns Array of TagStats objects
+ */
+export function selectTagStats(tasks: Task[]): TagStats[] {
+  const statsMap = new Map<string, { name: string; count: number; taskIds: string[] }>();
+
+  for (const task of tasks) {
+    if (task.status === 'archived') continue;
+
+    for (const tag of task.tags) {
+      const canonical = tag.toLowerCase().trim();
+      const existing = statsMap.get(canonical);
+      if (existing) {
+        existing.count++;
+        existing.taskIds.push(task.id);
+      } else {
+        statsMap.set(canonical, { name: tag.trim(), count: 1, taskIds: [task.id] });
+      }
+    }
+  }
+
+  return Array.from(statsMap.entries())
+    .map(([canonical, data]) => ({
+      canonical,
+      name: data.name,
+      count: data.count,
+      taskIds: data.taskIds,
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+// Memoized version for performance
+export const memoizedSelectTagStats = createMemoizedSelector(selectTagStats);

@@ -249,6 +249,22 @@ export interface TaskActions {
    * @param toIndex - Target index to move the subtask to
    */
   reorderSubtasks: (taskId: string, fromIndex: number, toIndex: number) => Promise<void>;
+  /**
+   * Renames a tag across all tasks that have it.
+   * Case-insensitive matching for the old name.
+   * Handles merge when renaming to an existing tag (deduplicates).
+   * @param oldName - The current tag name to rename
+   * @param newName - The new tag name
+   * @returns Object with count of affected tasks
+   */
+  renameTag: (oldName: string, newName: string) => Promise<{ affected: number }>;
+  /**
+   * Deletes a tag from all tasks that have it.
+   * Case-insensitive matching.
+   * @param tagName - The tag name to delete
+   * @returns Object with count of affected tasks
+   */
+  deleteTag: (tagName: string) => Promise<{ affected: number }>;
 }
 
 /**

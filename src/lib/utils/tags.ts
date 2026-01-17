@@ -135,3 +135,56 @@ export function filterSuggestions(
     .filter((s) => s.toLowerCase().includes(normalizedQuery))
     .slice(0, limit);
 }
+
+/**
+ * Checks if two tags are equal (case-insensitive comparison).
+ *
+ * @param a - First tag
+ * @param b - Second tag
+ * @returns True if tags are equal after normalization
+ *
+ * @example
+ * tagsEqual("Work", "work") // true
+ * tagsEqual("urgent", "URGENT") // true
+ * tagsEqual("work", "home") // false
+ */
+export function tagsEqual(a: string, b: string): boolean {
+  return normalizeTag(a) === normalizeTag(b);
+}
+
+/**
+ * Deduplicates an array of tags, preserving the first occurrence of each unique tag.
+ * Comparison is case-insensitive.
+ *
+ * @param tags - Array of tags (may contain duplicates)
+ * @returns Deduplicated array preserving first occurrence
+ *
+ * @example
+ * deduplicateTags(["Work", "work", "WORK"]) // ["Work"]
+ * deduplicateTags(["work", "home", "Work"]) // ["work", "home"]
+ */
+export function deduplicateTags(tags: string[]): string[] {
+  const seen = new Map<string, string>();
+  return tags.filter((tag) => {
+    const key = normalizeTag(tag);
+    if (seen.has(key)) return false;
+    seen.set(key, tag);
+    return true;
+  });
+}
+
+/**
+ * Canonicalizes a tag for storage/comparison.
+ * Trims whitespace, collapses internal whitespace, and enforces max length.
+ * Preserves case for display.
+ *
+ * @param tag - Raw tag string
+ * @returns Canonicalized tag string
+ *
+ * @example
+ * canonicalizeTagForStorage("  My  Tag  ") // "My Tag"
+ * canonicalizeTagForStorage("a".repeat(50)) // first 30 chars
+ */
+export function canonicalizeTagForStorage(tag: string): string {
+  return tag.trim().replace(/\s+/g, ' ').slice(0, MAX_TAG_LENGTH);
+}
