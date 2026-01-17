@@ -662,7 +662,7 @@
 **Tests:** Tasks grouped correctly by date, 7-day window works
 
 ### Chunk 7.5: Projects View
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 7.1, 4.4, 2.4 -->
 <!-- effort: medium -->
 - Tasks grouped by project field
