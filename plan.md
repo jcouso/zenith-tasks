@@ -1308,3 +1308,266 @@
 - WCAG 2.1 AA compliance verification
   **Files:** `e2e/a11y.spec.ts`
   **Tests:** Axe-core E2E passes, no critical a11y issues
+
+## Phase 12: Gap Filling
+<!-- status: pending -->
+
+### Chunk 12.1: JSON Export Utility
+<!-- status: failed -->
+<!-- depends_on: none -->
+<!-- effort: small -->
+<!-- last_error: Pipeline failed at step: re-anchor -->
+- Create `src/lib/export/jsonExport.ts` with `exportToJson()` function
+- Generate JSON with version, exportedAt, tasks array, and metadata
+- Implement file download via `URL.createObjectURL()` and hidden anchor click
+- Add TypeScript types for export data structure
+**Files:** `src/lib/export/jsonExport.ts`, `src/lib/export/index.ts`
+**Tests:** Unit tests verify JSON structure, proper date formatting, and download trigger
+
+### Chunk 12.2: CSV Export Utility
+<!-- status: failed -->
+<!-- depends_on: 12.1 -->
+<!-- effort: small -->
+<!-- last_error: Pipeline failed at step: re-anchor -->
+- Create `src/lib/export/csvExport.ts` with `exportToCsv()` function
+- Implement proper CSV escaping (quotes, commas, newlines)
+- Define column mapping: id, title, description, status, priority, dueDate, dueTime, tags (comma-separated), project, createdAt, completedAt
+- Trigger file download with .csv extension
+**Files:** `src/lib/export/csvExport.ts`
+**Tests:** Unit tests verify CSV escaping, column order, and special character handling
+
+### Chunk 12.3: Plain Text Import Parser
+<!-- status: failed -->
+<!-- depends_on: none -->
+<!-- effort: small -->
+<!-- last_error: Pipeline failed at step: re-anchor -->
+- Create `src/lib/import/plainTextImport.ts` with `parsePlainText()` function
+- Parse newline-separated text into task titles
+- Apply existing `plainTextImportSchema` validation
+- Return array of `ImportTask` objects with default status/priority
+**Files:** `src/lib/import/plainTextImport.ts`
+**Tests:** Unit tests for line splitting, empty line filtering, validation limits
+
+### Chunk 12.4: JSON Import Logic
+<!-- status: failed -->
+<!-- depends_on: 12.3 -->
+<!-- effort: medium -->
+<!-- last_error: Pipeline failed at step: re-anchor -->
+- Create `src/lib/import/jsonImport.ts` with `importFromJson()` function
+- Implement merge mode: add tasks with new IDs, skip duplicates if option set
+- Implement replace mode: clear existing tasks, import all
+- Normalize timestamps, generate missing IDs/order values
+- Integrate with `taskStore` for bulk operations
+**Files:** `src/lib/import/jsonImport.ts`
+**Tests:** Unit tests for merge/replace logic, ID generation, duplicate handling
+
+### Chunk 12.5: Import/Export Settings Panel
+<!-- status: failed -->
+<!-- depends_on: 12.1, 12.2, 12.4 -->
+<!-- effort: medium -->
+<!-- last_error: Pipeline failed at step: re-anchor -->
+- Create `src/components/settings/ExportPanel.tsx` with JSON/CSV export buttons
+- Create `src/components/settings/ImportPanel.tsx` with file picker and format detection
+- Add merge/replace radio options and Todoist format support
+- Implement file drag-drop zone for import
+- Add progress indicator and error display
+**Files:** `src/components/settings/ExportPanel.tsx`, `src/components/settings/ImportPanel.tsx`, `src/components/settings/index.ts`
+**Tests:** Component tests verify button rendering, file selection, mode switching
+
+### Chunk 12.6: PWA Manifest and Icons
+<!-- status: failed -->
+<!-- depends_on: none -->
+<!-- effort: small -->
+<!-- last_error: Pipeline failed at step: re-anchor -->
+- Create `public/manifest.json` with app name, icons, theme colors, display mode
+- Add PWA icon set (192x192, 512x512) to `public/icons/`
+- Configure `vite-plugin-pwa` in `vite.config.ts` with manifest generation
+- Add maskable icon variant for Android
+**Files:** `vite.config.ts`, `public/manifest.json`, `public/icons/icon-192.png`, `public/icons/icon-512.png`
+**Tests:** Build verification, manifest validation
+
+### Chunk 12.7: Service Worker and Offline Caching
+<!-- status: failed -->
+<!-- depends_on: 12.6 -->
+<!-- effort: medium -->
+<!-- last_error: Pipeline failed at step: re-anchor -->
+- Configure Workbox in vite-plugin-pwa for precaching static assets
+- Implement runtime caching strategy for app shell
+- Add offline fallback page
+- Register service worker in `main.tsx`
+**Files:** `vite.config.ts` (workbox config), `src/sw.ts` (custom service worker logic if needed)
+**Tests:** Build produces valid service worker, offline simulation test
+
+### Chunk 12.8: Sync Status Indicator Component
+<!-- status: failed -->
+<!-- depends_on: 12.7 -->
+<!-- effort: small -->
+<!-- last_error: Pipeline failed at step: re-anchor -->
+- Create `src/components/ui/SyncStatus.tsx` showing online/offline state
+- Use `navigator.onLine` and online/offline events
+- Display subtle indicator in header when offline
+- Add aria-live region for screen reader announcements
+**Files:** `src/components/ui/SyncStatus.tsx`
+**Tests:** Component renders correct state, responds to online/offline events
+
+### Chunk 12.9: File Attachments Type and Storage
+<!-- status: failed -->
+<!-- depends_on: none -->
+<!-- effort: medium -->
+<!-- last_error: Pipeline failed at step: re-anchor -->
+- Add `attachments` field to `Task` type in `src/types/task.ts`
+- Define `Attachment` interface with id, name, mimeType, size, base64Data
+- Add validation: max 5MB per file, supported mime types
+- Update IndexedDB schema version for attachments field
+**Files:** `src/types/task.ts`, `src/lib/db/schema.ts`, `src/lib/validation/attachmentSchema.ts`
+**Tests:** Schema validates size limits, type checking for attachment structure
+
+### Chunk 12.10: File Dropzone Component
+<!-- status: failed -->
+<!-- depends_on: 12.9 -->
+<!-- effort: medium -->
+<!-- last_error: Pipeline failed at step: re-anchor -->
+- Create `src/components/task/FileDropzone.tsx` for drag-and-drop file uploads
+- Implement base64 conversion with FileReader
+- Validate file size (max 5MB) and show error for oversized files
+- Display attachment list with remove button
+- Integrate with task detail panel
+**Files:** `src/components/task/FileDropzone.tsx`, `src/components/task/AttachmentList.tsx`
+**Tests:** Component accepts valid files, rejects oversized files, displays attachments
+
+### Chunk 12.11: Auto-Save and Crash Recovery
+<!-- status: failed -->
+<!-- depends_on: none -->
+<!-- effort: medium -->
+<!-- last_error: Pipeline failed at step: re-anchor -->
+- Create `src/hooks/useAutoSave.ts` with 30-second interval save
+- Store recovery snapshot in localStorage with timestamp
+- Add recovery detection on app mount in `App.tsx`
+- Prompt user to restore from recovery snapshot if found
+**Files:** `src/hooks/useAutoSave.ts`, `src/App.tsx`
+**Tests:** Hook triggers save at interval, recovery prompt appears when snapshot exists
+
+### Chunk 12.12: Conflict Resolution and Undo Stack
+<!-- status: failed -->
+<!-- depends_on: 12.4 -->
+<!-- effort: medium -->
+<!-- last_error: Pipeline failed at step: re-anchor -->
+- Create `src/lib/import/conflictResolution.ts` with last-write-wins logic
+- Create `src/stores/undoStore.ts` for operation history
+- Track import operations with before/after snapshots
+- Add undo action for reverting last import
+**Files:** `src/lib/import/conflictResolution.ts`, `src/stores/undoStore.ts`
+**Tests:** Conflict detection identifies matching IDs, undo restores previous state
+
+### Chunk 12.13: Code Splitting and Lazy Loading
+<!-- status: failed -->
+<!-- depends_on: none -->
+<!-- effort: small -->
+<!-- last_error: Pipeline failed at step: re-anchor -->
+- Convert view components to use `React.lazy()` in `App.tsx`
+- Add `Suspense` boundaries with loading fallbacks
+- Configure Vite manual chunks for vendor splitting
+- Ensure route-based code splitting
+**Files:** `src/App.tsx`, `vite.config.ts`
+**Tests:** Build produces separate chunks, lazy components load on navigation
+
+### Chunk 12.14: Task List ARIA and Live Regions
+<!-- status: failed -->
+<!-- depends_on: none -->
+<!-- effort: small -->
+<!-- last_error: Pipeline failed at step: re-anchor -->
+- Add `aria-live="polite"` region to `TaskList.tsx` for announcements
+- Announce task additions, completions, and deletions
+- Add `role="list"` and `role="listitem"` to task list structure
+- Ensure proper `aria-label` on all interactive elements
+**Files:** `src/components/task/TaskList.tsx`, `src/components/task/TaskItem.tsx`
+**Tests:** Screen reader announcements fire on list mutations
+
+### Chunk 12.15: Component ARIA Audit
+<!-- status: failed -->
+<!-- depends_on: 12.14 -->
+<!-- effort: medium -->
+<!-- last_error: Pipeline failed at step: re-anchor -->
+- Audit `Sidebar.tsx` for landmark roles and navigation labels
+- Add `aria-expanded`, `aria-controls` to collapsible sections
+- Ensure all buttons have accessible names
+- Verify focus indicators meet WCAG 2.1 AA contrast
+**Files:** `src/components/layout/Sidebar.tsx`, `src/components/task/TaskItem.tsx`, `src/components/task/TaskList.tsx`
+**Tests:** axe-core passes on main views
+
+### Chunk 12.16: Playwright Configuration
+<!-- status: failed -->
+<!-- depends_on: none -->
+<!-- effort: small -->
+<!-- last_error: Pipeline failed at step: re-anchor -->
+- Create `playwright.config.ts` with Chrome, Firefox, WebKit browsers
+- Configure base URL, test directory, screenshot settings
+- Add npm scripts for E2E test execution
+- Set up test fixtures for common scenarios
+**Files:** `playwright.config.ts`, `package.json`, `e2e/fixtures.ts`
+**Tests:** Playwright runs successfully with empty test suite
+
+### Chunk 12.17: E2E Happy Path Tests
+<!-- status: failed -->
+<!-- depends_on: 12.16 -->
+<!-- effort: medium -->
+<!-- last_error: Pipeline failed at step: re-anchor -->
+- Create `e2e/tasks.spec.ts` for task CRUD operations
+- Create `e2e/navigation.spec.ts` for view switching
+- Test quick capture, task completion, task deletion
+- Verify sidebar navigation and view rendering
+**Files:** `e2e/tasks.spec.ts`, `e2e/navigation.spec.ts`
+**Tests:** All happy path scenarios pass in CI
+
+### Chunk 12.18: E2E Accessibility Tests
+<!-- status: failed -->
+<!-- depends_on: 12.16, 12.15 -->
+<!-- effort: small -->
+<!-- last_error: Pipeline failed at step: re-anchor -->
+- Create `e2e/accessibility.spec.ts` with axe-core integration
+- Test main views: Inbox, Today, Search, Task Detail
+- Configure axe rules for WCAG 2.1 AA
+- Report violations with element selectors
+**Files:** `e2e/accessibility.spec.ts`
+**Tests:** No critical/serious axe violations on tested views
+
+### Chunk 12.19: E2E Visual Regression Tests
+<!-- status: failed -->
+<!-- depends_on: 12.16 -->
+<!-- effort: small -->
+<!-- last_error: Pipeline failed at step: re-anchor -->
+- Create `e2e/visual-regression.spec.ts` with screenshot comparisons
+- Capture baseline screenshots for Inbox, Today, TaskDetail views
+- Configure threshold for acceptable pixel differences
+- Add light and dark mode variants
+- **gap-1** (JSON export): Addressed by Chunk 12.1, 12.5
+- **gap-2** (CSV export): Addressed by Chunk 12.2, 12.5
+- **gap-3** (JSON import merge/replace): Addressed by Chunk 12.4, 12.5
+- **gap-4** (Todoist import UI): Addressed by Chunk 12.5 (integrates existing todoist.ts)
+- **gap-5** (Plain text import): Addressed by Chunk 12.3, 12.5
+- **gap-6** (PWA installable): Addressed by Chunk 12.6, 12.7
+- **gap-7** (Offline with sync status): Addressed by Chunk 12.7, 12.8
+- **gap-8** (File attachments): Addressed by Chunk 12.9, 12.10
+- **gap-9** (Crash recovery): Addressed by Chunk 12.11
+- **gap-10** (E2E tests): Addressed by Chunk 12.16, 12.17
+- **gap-11** (Accessibility tests): Addressed by Chunk 12.18
+- **gap-12** (Visual regression): Addressed by Chunk 12.19
+- **gap-14** (Code splitting): Addressed by Chunk 12.13
+- **gap-15** (ARIA audit): Addressed by Chunk 12.14, 12.15
+- **gap-16** (Screen reader announcements): Addressed by Chunk 12.14
+- **gap-17** (Conflict resolution with undo): Addressed by Chunk 12.12
+- **Group A**: 12.1, 12.3, 12.6, 12.9, 12.11, 12.13, 12.14, 12.16 (no dependencies)
+- **Group B**: 12.2, 12.4, 12.7, 12.10, 12.15, 12.17, 12.19 (single dependencies)
+- **Group C**: 12.5, 12.8, 12.12, 12.18 (multiple dependencies)
+- **PWA service worker caching (12.7)**: Service workers can cause stale cache issues; mitigation: implement cache versioning and update prompts
+- **File attachment storage (12.9, 12.10)**: Base64 encoding increases storage size by ~33%; mitigation: enforce strict 5MB limit, compress before encoding if supported
+- **IndexedDB schema migration (12.9)**: Adding attachments field requires schema version bump; mitigation: use Dexie's upgrade() for safe migration
+- **Visual regression flakiness (12.19)**: Screenshots can vary due to fonts/rendering; mitigation: use Docker for consistent environment, increase threshold for minor differences
+- **E2E test stability (12.17)**: E2E tests can be flaky; mitigation: add proper waits, use test IDs, retry on failure
+- Phase 12 has 19 chunks which exceeds the 6-chunk maximum guideline. This is justified because the gaps span multiple domains (export/import, PWA, accessibility, testing) that cannot be reasonably consolidated without creating overly complex chunks.
+- The existing `src/lib/import/todoist.ts` and `src/lib/validation/importSchema.ts` provide solid foundations for import features, reducing implementation effort for Chunks 12.3-12.5.
+- The existing `useCrashReporter.ts` hook handles error logging but not periodic state saving; Chunk 12.11 complements it with recovery functionality.
+- Consider splitting Phase 12 into sub-phases (12A: Export/Import, 12B: PWA, 12C: Accessibility, 12D: Testing) if more granular tracking is needed.
+- The `useAnnounce` hook already exists and should be leveraged in Chunk 12.14 for screen reader announcements.
+**Files:** `e2e/visual-regression.spec.ts`
+**Tests:** Screenshots match baseline within threshold

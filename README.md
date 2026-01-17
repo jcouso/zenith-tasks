@@ -1,73 +1,89 @@
-# React + TypeScript + Vite
+# Zenith Tasks
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A modern, keyboard-first task management application built with React 19 and TypeScript.
 
-Currently, two official plugins are available:
+> **Research Project Notice**: This application was generated using an experimental adversarial AI loop pipeline, where Claude (Anthropic) implements code and Codex (OpenAI) reviews it for bugs and architectural issues. This is a research project exploring AI-assisted software development.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Features
 
-## React Compiler
+- **Keyboard-First Design** - Navigate and manage tasks without touching your mouse
+- **Multiple Views** - List, Kanban board, and Calendar views
+- **Smart Organization** - Projects, tags, priorities, and due dates
+- **Command Palette** - Quick access to all actions via `Cmd+K`
+- **Drag & Drop** - Intuitive task reordering across views
+- **Dark/Light Mode** - System-aware theme with manual override
+- **Offline-First** - All data stored locally in IndexedDB
+- **Markdown Support** - Rich text in task descriptions
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Tech Stack
 
-## Expanding the ESLint configuration
+- **React 19** with TypeScript
+- **Zustand** for state management
+- **Tailwind CSS v4** for styling
+- **Dexie.js** (IndexedDB) for persistence
+- **@dnd-kit** for drag and drop
+- **Vite** for blazing fast builds
+- **Vitest** for testing
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Getting Started
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+```bash
+# Install dependencies
+npm install
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+# Start development server
+npm run dev
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+# Run tests
+npm test
+
+# Build for production
+npm run build
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## Keyboard Shortcuts
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+| Shortcut | Action |
+|----------|--------|
+| `Cmd+K` | Open command palette |
+| `?` | Show keyboard shortcuts |
+| `/` | Focus search |
+| `n` | New task |
+| `Escape` | Close modals/panels |
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+## Project Status
+
+This project is under active development as part of a research initiative. While the core functionality works, **not all features have been thoroughly tested**.
+
+### Known Limitations
+
+- Some edge cases in drag-and-drop may not be handled
+- Calendar view has limited functionality
+- Mobile experience needs improvement
+
+## Contributing
+
+We welcome contributions! Since this is a research project, we're especially interested in:
+
+- Bug reports and feature requests via [Issues](https://github.com/your-username/zenith-tasks/issues)
+- Pull requests for bug fixes
+- Feedback on AI-generated code quality
+
+## How It Was Built
+
+This application was built using an adversarial AI pipeline:
+
+1. **Claude (Anthropic)** generates implementation plans and writes code
+2. **Codex (OpenAI)** reviews the code for bugs, security issues, and architectural problems
+3. **Claude** incorporates feedback and iterates
+4. **Automated verification** runs TypeScript checks, ESLint, and tests
+
+This approach explores whether AI models can catch each other's mistakes and produce higher quality code through adversarial collaboration.
+
+## License
+
+MIT License - see [LICENSE](LICENSE) for details.
+
+---
+
+Built with AI, reviewed by AI, improved by humans.

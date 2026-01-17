@@ -167,7 +167,7 @@ export function MobileSidebar() {
       <nav role="navigation" aria-label="Main navigation" className="flex h-full flex-col">
         {/* Header with close button */}
         <div className="flex h-14 items-center justify-between border-b border-border px-4">
-          <span className="text-lg font-semibold text-text-primary">TaskFlow</span>
+          <span className="text-lg font-semibold text-text-primary">Zenith</span>
           <Button
             variant="ghost"
             size="sm"

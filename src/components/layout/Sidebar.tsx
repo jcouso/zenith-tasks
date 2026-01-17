@@ -85,7 +85,7 @@ export function Sidebar({ className }: SidebarProps) {
       >
         {/* Logo/Title - hidden when collapsed */}
         {!sidebarCollapsed && (
-          <span className="text-lg font-semibold text-text-primary">TaskFlow</span>
+          <span className="text-lg font-semibold text-text-primary">Zenith</span>
         )}
 
         {/* Collapse toggle button */}

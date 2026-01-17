@@ -123,10 +123,10 @@ describe('Sidebar', () => {
       expect(nav).toBeInTheDocument();
     });
 
-    it('renders TaskFlow logo in expanded mode', () => {
+    it('renders Zenith logo in expanded mode', () => {
       render(<Sidebar />);
 
-      expect(screen.getByText('TaskFlow')).toBeInTheDocument();
+      expect(screen.getByText('Zenith')).toBeInTheDocument();
     });
 
     it('renders collapse toggle button', () => {

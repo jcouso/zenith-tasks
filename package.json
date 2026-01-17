@@ -1,7 +1,21 @@
 {
-  "name": "taskflow-pro",
-  "private": true,
-  "version": "0.0.0",
+  "name": "zenith-tasks",
+  "version": "0.1.0",
+  "description": "A modern, keyboard-first task management app built with React and TypeScript",
+  "license": "MIT",
+  "author": "AI-Generated with Human Oversight",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-username/zenith-tasks"
+  },
+  "keywords": [
+    "todo",
+    "task-management",
+    "react",
+    "typescript",
+    "keyboard-first",
+    "ai-generated"
+  ],
   "type": "module",
   "scripts": {
     "dev": "vite",
