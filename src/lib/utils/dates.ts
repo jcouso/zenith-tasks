@@ -8,6 +8,9 @@
 /** Default number of days for isUpcoming check */
 export const DEFAULT_UPCOMING_DAYS = 7;
 
+/** Default number of days to look back for completed tasks */
+export const COMPLETED_LOOKBACK_DAYS = 30;
+
 // ============================================================================
 // Core Helper Functions
 // ============================================================================
@@ -751,4 +754,97 @@ export function addMonths(date: Date, months: number): Date {
   result.setDate(Math.min(originalDay, daysInTargetMonth));
 
   return result;
+}
+
+// ============================================================================
+// Completed View Utilities
+// ============================================================================
+
+/**
+ * Returns the cutoff timestamp (epoch ms) for the completed view.
+ * Uses local calendar days: startOfDay(today - COMPLETED_LOOKBACK_DAYS).
+ *
+ * @param now - Reference date (defaults to current date)
+ * @returns Epoch milliseconds for the cutoff date
+ */
+export function getCompletedCutoffMs(now: Date = new Date()): number {
+  const cutoff = addDays(now, -COMPLETED_LOOKBACK_DAYS);
+  return startOfDay(cutoff).getTime();
+}
+
+/**
+ * Checks if a completedAt date string is within the lookback window.
+ * Returns false for null, undefined, or invalid date strings.
+ *
+ * @param completedAt - ISO timestamp string or null/undefined
+ * @param cutoffMs - Cutoff timestamp from getCompletedCutoffMs (optional, computed if not provided)
+ * @param now - Reference date for computing cutoff (defaults to current date)
+ * @returns true if the completedAt date is within the lookback window
+ *
+ * @example
+ * ```typescript
+ * isWithinLast30Days('2025-01-10T10:00:00Z')  // true if within 30 days
+ * isWithinLast30Days(null)                    // false
+ * isWithinLast30Days('invalid')               // false
+ * ```
+ */
+export function isWithinLast30Days(
+  completedAt: string | null | undefined,
+  cutoffMs?: number,
+  now: Date = new Date()
+): boolean {
+  if (!completedAt) return false;
+
+  const timestamp = Date.parse(completedAt);
+  if (Number.isNaN(timestamp)) return false;
+
+  const cutoff = cutoffMs ?? getCompletedCutoffMs(now);
+  return timestamp >= cutoff;
+}
+
+/**
+ * Parses completedAt to epoch ms. Returns null if invalid.
+ *
+ * @param completedAt - ISO timestamp string or null/undefined
+ * @returns Epoch milliseconds or null if invalid
+ */
+export function parseCompletedAt(completedAt: string | null | undefined): number | null {
+  if (!completedAt) return null;
+  const timestamp = Date.parse(completedAt);
+  return Number.isNaN(timestamp) ? null : timestamp;
+}
+
+/**
+ * Formats completion date for display.
+ * Returns "Today", "Yesterday", "N days ago", or "Mon D" format.
+ *
+ * @param completedAt - ISO timestamp string
+ * @param now - Reference date (defaults to current date)
+ * @returns Formatted completion date string
+ *
+ * @example
+ * ```typescript
+ * formatCompletedDate('2025-01-15T10:00:00Z', now)  // "Today" if today is Jan 15
+ * formatCompletedDate('2025-01-14T10:00:00Z', now)  // "Yesterday"
+ * formatCompletedDate('2025-01-12T10:00:00Z', now)  // "3 days ago"
+ * formatCompletedDate('2025-01-05T10:00:00Z', now)  // "Jan 5"
+ * ```
+ */
+export function formatCompletedDate(completedAt: string, now: Date = new Date()): string {
+  const timestamp = Date.parse(completedAt);
+  if (Number.isNaN(timestamp)) return 'Unknown';
+
+  const completedDate = new Date(timestamp);
+  const todayStart = startOfDay(now);
+  const completedDayStart = startOfDay(completedDate);
+
+  const diffMs = todayStart.getTime() - completedDayStart.getTime();
+  const diffDays = Math.floor(diffMs / (24 * 60 * 60 * 1000));
+
+  if (diffDays === 0) return 'Today';
+  if (diffDays === 1) return 'Yesterday';
+  if (diffDays <= 7 && diffDays > 0) return `${String(diffDays)} days ago`;
+
+  // For older dates, use "Mon D" format using Intl APIs
+  return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' }).format(completedDate);
 }

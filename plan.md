@@ -642,7 +642,7 @@
 **Tests:** Today shows correct tasks, overdue highlighted, Someday filters correctly
 
 ### Chunk 7.3: Completed View
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 7.1 -->
 <!-- effort: small -->
 - Completed view (status = 'done', last 30 days filter)

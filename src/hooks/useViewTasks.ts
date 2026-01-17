@@ -6,6 +6,7 @@ import {
   selectAllTasks,
   selectTodayTasks,
   selectSomedayTasks,
+  selectCompletedTasks,
   selectViewCounts,
   isOverdue,
 } from '@/stores/selectors';
@@ -144,4 +145,34 @@ export function useSomedayCount(): number {
   const counts = useMemo(() => selectViewCounts(tasks), [tasks]);
 
   return counts.someday;
+}
+
+/**
+ * Hook for completed view tasks.
+ * Returns tasks with status 'done' completed within the last 30 days,
+ * sorted by completedAt descending (most recent first).
+ *
+ * Uses memoization to prevent unnecessary re-renders when
+ * the filtered task list hasn't changed.
+ */
+export function useCompletedTasks(): Task[] {
+  const tasksRecord = useTaskStore((state) => state.tasks);
+  const tasks = useMemo(() => Object.values(tasksRecord), [tasksRecord]);
+
+  return useMemo(() => {
+    const now = new Date();
+    return selectCompletedTasks(tasks, now);
+  }, [tasks]);
+}
+
+/**
+ * Hook for completed task count.
+ * More efficient than calling useCompletedTasks().length when only count is needed.
+ */
+export function useCompletedCount(): number {
+  const tasksRecord = useTaskStore((state) => state.tasks);
+  const tasks = useMemo(() => Object.values(tasksRecord), [tasksRecord]);
+  const counts = useMemo(() => selectViewCounts(tasks), [tasks]);
+
+  return counts.completed;
 }

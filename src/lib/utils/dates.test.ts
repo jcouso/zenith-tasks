@@ -3,6 +3,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   DEFAULT_UPCOMING_DAYS,
+  COMPLETED_LOOKBACK_DAYS,
   normalizeToDate,
   startOfDay,
   endOfDay,
@@ -34,6 +35,10 @@ import {
   getWeekdayName,
   getDaysInMonth,
   addMonths,
+  getCompletedCutoffMs,
+  isWithinLast30Days,
+  parseCompletedAt,
+  formatCompletedDate,
 } from './dates';
 
 // ============================================================================
@@ -1059,5 +1064,185 @@ describe('Edge Cases', () => {
     // Calculations
     expect(getDaysDifference(now, dateObj)).toBe(getDaysDifference(now, dateStr));
     expect(getWeekday(dateObj)).toBe(getWeekday(dateStr));
+  });
+});
+
+// ============================================================================
+// Completed View Utilities Tests
+// ============================================================================
+
+describe('COMPLETED_LOOKBACK_DAYS', () => {
+  it('is set to 30', () => {
+    expect(COMPLETED_LOOKBACK_DAYS).toBe(30);
+  });
+});
+
+describe('getCompletedCutoffMs', () => {
+  it('returns start of day 30 days ago', () => {
+    const now = new Date(2025, 0, 15, 14, 30, 45); // Jan 15, 2025 at 2:30 PM
+    const cutoffMs = getCompletedCutoffMs(now);
+
+    // Cutoff should be start of Dec 16, 2024 (30 days before Jan 15)
+    const expectedCutoff = new Date(2024, 11, 16, 0, 0, 0, 0);
+    expect(cutoffMs).toBe(expectedCutoff.getTime());
+  });
+
+  it('handles month boundaries correctly', () => {
+    const now = new Date(2025, 1, 15); // Feb 15, 2025
+    const cutoffMs = getCompletedCutoffMs(now);
+
+    // Cutoff should be start of Jan 16, 2025
+    const expectedCutoff = new Date(2025, 0, 16, 0, 0, 0, 0);
+    expect(cutoffMs).toBe(expectedCutoff.getTime());
+  });
+
+  it('handles year boundaries correctly', () => {
+    const now = new Date(2025, 0, 10); // Jan 10, 2025
+    const cutoffMs = getCompletedCutoffMs(now);
+
+    // Cutoff should be start of Dec 11, 2024
+    const expectedCutoff = new Date(2024, 11, 11, 0, 0, 0, 0);
+    expect(cutoffMs).toBe(expectedCutoff.getTime());
+  });
+});
+
+describe('isWithinLast30Days', () => {
+  const now = new Date(2025, 0, 15, 12, 0); // Jan 15, 2025 at noon
+
+  it('returns true for date 1 day ago', () => {
+    // Jan 14, 2025
+    const completedAt = new Date(2025, 0, 14, 10, 0).toISOString();
+    expect(isWithinLast30Days(completedAt, undefined, now)).toBe(true);
+  });
+
+  it('returns true for date completed today', () => {
+    const completedAt = new Date(2025, 0, 15, 9, 0).toISOString();
+    expect(isWithinLast30Days(completedAt, undefined, now)).toBe(true);
+  });
+
+  it('returns true for date exactly 30 days ago', () => {
+    // Dec 16, 2024 at start of day should be included
+    const completedAt = new Date(2024, 11, 16, 0, 0, 0, 0).toISOString();
+    expect(isWithinLast30Days(completedAt, undefined, now)).toBe(true);
+  });
+
+  it('returns true for date 30 days ago at end of day', () => {
+    // Dec 16, 2024 at 23:59:59 should be included
+    const completedAt = new Date(2024, 11, 16, 23, 59, 59, 999).toISOString();
+    expect(isWithinLast30Days(completedAt, undefined, now)).toBe(true);
+  });
+
+  it('returns false for date 31 days ago', () => {
+    // Dec 15, 2024 should be excluded
+    const completedAt = new Date(2024, 11, 15, 23, 59, 59, 999).toISOString();
+    expect(isWithinLast30Days(completedAt, undefined, now)).toBe(false);
+  });
+
+  it('returns false for null', () => {
+    expect(isWithinLast30Days(null, undefined, now)).toBe(false);
+  });
+
+  it('returns false for undefined', () => {
+    expect(isWithinLast30Days(undefined, undefined, now)).toBe(false);
+  });
+
+  it('returns false for invalid date string', () => {
+    expect(isWithinLast30Days('invalid', undefined, now)).toBe(false);
+    expect(isWithinLast30Days('not-a-date', undefined, now)).toBe(false);
+  });
+
+  it('returns false for empty string', () => {
+    expect(isWithinLast30Days('', undefined, now)).toBe(false);
+  });
+
+  it('accepts pre-computed cutoffMs for performance', () => {
+    const cutoffMs = getCompletedCutoffMs(now);
+    const completedAt = new Date(2025, 0, 10).toISOString();
+
+    expect(isWithinLast30Days(completedAt, cutoffMs)).toBe(true);
+  });
+});
+
+describe('parseCompletedAt', () => {
+  it('parses valid ISO timestamp to milliseconds', () => {
+    const timestamp = new Date(2025, 0, 15, 10, 30).toISOString();
+    const result = parseCompletedAt(timestamp);
+
+    expect(result).toBeTypeOf('number');
+    expect(result).toBe(Date.parse(timestamp));
+  });
+
+  it('returns null for null input', () => {
+    expect(parseCompletedAt(null)).toBe(null);
+  });
+
+  it('returns null for undefined input', () => {
+    expect(parseCompletedAt(undefined)).toBe(null);
+  });
+
+  it('returns null for invalid date string', () => {
+    expect(parseCompletedAt('invalid')).toBe(null);
+    expect(parseCompletedAt('not-a-date')).toBe(null);
+  });
+
+  it('returns null for empty string', () => {
+    expect(parseCompletedAt('')).toBe(null);
+  });
+});
+
+describe('formatCompletedDate', () => {
+  const now = new Date(2025, 0, 15, 12, 0); // Jan 15, 2025 at noon
+
+  it('shows "Today" for tasks completed today', () => {
+    const completedAt = new Date(2025, 0, 15, 9, 0).toISOString();
+    expect(formatCompletedDate(completedAt, now)).toBe('Today');
+  });
+
+  it('shows "Today" for tasks completed at any time today', () => {
+    // Early morning
+    const earlyMorning = new Date(2025, 0, 15, 0, 1).toISOString();
+    expect(formatCompletedDate(earlyMorning, now)).toBe('Today');
+
+    // Late night
+    const lateNight = new Date(2025, 0, 15, 23, 59).toISOString();
+    expect(formatCompletedDate(lateNight, now)).toBe('Today');
+  });
+
+  it('shows "Yesterday" for tasks completed yesterday', () => {
+    const completedAt = new Date(2025, 0, 14, 15, 30).toISOString();
+    expect(formatCompletedDate(completedAt, now)).toBe('Yesterday');
+  });
+
+  it('shows relative days for recent tasks (2-7 days ago)', () => {
+    // 2 days ago
+    const twoDaysAgo = new Date(2025, 0, 13, 10, 0).toISOString();
+    expect(formatCompletedDate(twoDaysAgo, now)).toBe('2 days ago');
+
+    // 3 days ago
+    const threeDaysAgo = new Date(2025, 0, 12, 10, 0).toISOString();
+    expect(formatCompletedDate(threeDaysAgo, now)).toBe('3 days ago');
+
+    // 7 days ago
+    const sevenDaysAgo = new Date(2025, 0, 8, 10, 0).toISOString();
+    expect(formatCompletedDate(sevenDaysAgo, now)).toBe('7 days ago');
+  });
+
+  it('shows date for older tasks (> 7 days)', () => {
+    // 8 days ago - should show "Jan 7"
+    const eightDaysAgo = new Date(2025, 0, 7, 10, 0).toISOString();
+    expect(formatCompletedDate(eightDaysAgo, now)).toBe('Jan 7');
+
+    // 10 days ago - should show "Jan 5"
+    const tenDaysAgo = new Date(2025, 0, 5, 10, 0).toISOString();
+    expect(formatCompletedDate(tenDaysAgo, now)).toBe('Jan 5');
+
+    // Different month - should show "Dec 20"
+    const lastMonth = new Date(2024, 11, 20, 10, 0).toISOString();
+    expect(formatCompletedDate(lastMonth, now)).toBe('Dec 20');
+  });
+
+  it('returns "Unknown" for invalid date', () => {
+    expect(formatCompletedDate('invalid', now)).toBe('Unknown');
+    expect(formatCompletedDate('not-a-date', now)).toBe('Unknown');
   });
 });
