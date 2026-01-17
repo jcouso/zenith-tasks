@@ -683,7 +683,7 @@
 **Tests:** Tag grouping works, multi-select filters correctly
 
 ### Chunk 7.7: Tags View - Cloud and Management
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 7.6 -->
 <!-- effort: small -->
 - Tag cloud or list view toggle
