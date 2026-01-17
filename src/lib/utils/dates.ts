@@ -757,6 +757,89 @@ export function addMonths(date: Date, months: number): Date {
 }
 
 // ============================================================================
+// Upcoming View Utilities
+// ============================================================================
+
+/**
+ * Gets an array of the next 7 date keys starting from today.
+ * Date keys are in YYYY-MM-DD format (local timezone).
+ *
+ * @param now - Reference date (defaults to current date)
+ * @returns Array of 7 date keys from today through today+6
+ *
+ * @example
+ * ```typescript
+ * // If today is Jan 15, 2025
+ * getNext7DateKeys()  // ["2025-01-15", "2025-01-16", ..., "2025-01-21"]
+ * ```
+ */
+export function getNext7DateKeys(now: Date = new Date()): string[] {
+  const today = startOfDay(now);
+  return Array.from({ length: 7 }, (_, i) => formatISODate(addDays(today, i)));
+}
+
+/**
+ * Formats a date key for display in the upcoming view.
+ * Returns "Today", "Tomorrow", or day name with date (e.g., "Wednesday, Jan 22").
+ *
+ * @param dateKey - Date key in YYYY-MM-DD format
+ * @param now - Reference date (defaults to current date)
+ * @returns Formatted label for the date
+ *
+ * @example
+ * ```typescript
+ * // If today is Jan 15, 2025
+ * formatUpcomingDateLabel("2025-01-15")  // "Today"
+ * formatUpcomingDateLabel("2025-01-16")  // "Tomorrow"
+ * formatUpcomingDateLabel("2025-01-17")  // "Friday, Jan 17"
+ * ```
+ */
+export function formatUpcomingDateLabel(dateKey: string, now: Date = new Date()): string {
+  const date = parseLocalDateKey(dateKey);
+  if (!date) return dateKey;
+
+  const today = startOfDay(now);
+  const tomorrow = addDays(today, 1);
+
+  if (isSameDay(date, today)) return 'Today';
+  if (isSameDay(date, tomorrow)) return 'Tomorrow';
+
+  // Format as "Wednesday, Jan 22"
+  const weekday = date.toLocaleDateString('en-US', { weekday: 'long' });
+  const month = date.toLocaleDateString('en-US', { month: 'short' });
+  const day = String(date.getDate());
+  return `${weekday}, ${month} ${day}`;
+}
+
+/**
+ * Parses a local date key (YYYY-MM-DD) back to a Date at local midnight.
+ * Returns null if the date key is invalid.
+ *
+ * @param dateKey - Date key in YYYY-MM-DD format
+ * @returns Date at local midnight, or null if invalid
+ *
+ * @example
+ * ```typescript
+ * parseLocalDateKey("2025-01-15")  // Date at Jan 15, 2025 00:00:00 local
+ * parseLocalDateKey("invalid")     // null
+ * ```
+ */
+export function parseLocalDateKey(dateKey: string): Date | null {
+  return parseISODate(dateKey);
+}
+
+/**
+ * Checks if a task is eligible for active views (not archived, not done).
+ * Tasks that are done or archived should not appear in Inbox, Today, Upcoming, etc.
+ *
+ * @param status - Task status to check
+ * @returns true if task is eligible for active views
+ */
+export function isTaskEligibleForActiveViews(status: string): boolean {
+  return status !== 'archived' && status !== 'done';
+}
+
+// ============================================================================
 // Completed View Utilities
 // ============================================================================
 

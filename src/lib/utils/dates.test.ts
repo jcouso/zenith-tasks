@@ -39,6 +39,11 @@ import {
   isWithinLast30Days,
   parseCompletedAt,
   formatCompletedDate,
+  // Upcoming view utilities
+  getNext7DateKeys,
+  formatUpcomingDateLabel,
+  parseLocalDateKey,
+  isTaskEligibleForActiveViews,
 } from './dates';
 
 // ============================================================================
@@ -1244,5 +1249,208 @@ describe('formatCompletedDate', () => {
   it('returns "Unknown" for invalid date', () => {
     expect(formatCompletedDate('invalid', now)).toBe('Unknown');
     expect(formatCompletedDate('not-a-date', now)).toBe('Unknown');
+  });
+});
+
+// ============================================================================
+// Upcoming View Utilities Tests
+// ============================================================================
+
+describe('getNext7DateKeys', () => {
+  it('returns exactly 7 date keys starting from today', () => {
+    const now = new Date(2025, 0, 15); // Jan 15, 2025
+    const keys = getNext7DateKeys(now);
+
+    expect(keys).toHaveLength(7);
+    expect(keys[0]).toBe('2025-01-15'); // Today
+    expect(keys[1]).toBe('2025-01-16');
+    expect(keys[2]).toBe('2025-01-17');
+    expect(keys[3]).toBe('2025-01-18');
+    expect(keys[4]).toBe('2025-01-19');
+    expect(keys[5]).toBe('2025-01-20');
+    expect(keys[6]).toBe('2025-01-21'); // Day 6 (7th day total)
+  });
+
+  it('handles month boundary correctly', () => {
+    const now = new Date(2025, 0, 29); // Jan 29, 2025
+    const keys = getNext7DateKeys(now);
+
+    expect(keys).toHaveLength(7);
+    expect(keys[0]).toBe('2025-01-29');
+    expect(keys[1]).toBe('2025-01-30');
+    expect(keys[2]).toBe('2025-01-31');
+    expect(keys[3]).toBe('2025-02-01'); // Feb starts
+    expect(keys[4]).toBe('2025-02-02');
+    expect(keys[5]).toBe('2025-02-03');
+    expect(keys[6]).toBe('2025-02-04');
+  });
+
+  it('handles year boundary correctly', () => {
+    const now = new Date(2024, 11, 29); // Dec 29, 2024
+    const keys = getNext7DateKeys(now);
+
+    expect(keys).toHaveLength(7);
+    expect(keys[0]).toBe('2024-12-29');
+    expect(keys[1]).toBe('2024-12-30');
+    expect(keys[2]).toBe('2024-12-31');
+    expect(keys[3]).toBe('2025-01-01'); // New year
+    expect(keys[4]).toBe('2025-01-02');
+    expect(keys[5]).toBe('2025-01-03');
+    expect(keys[6]).toBe('2025-01-04');
+  });
+
+  it('uses current date when no argument provided', () => {
+    const keys = getNext7DateKeys();
+    expect(keys).toHaveLength(7);
+    // First key should be today
+    expect(keys[0]).toBe(formatISODate(new Date()));
+  });
+
+  it('ignores time component and uses start of day', () => {
+    const now = new Date(2025, 0, 15, 23, 59, 59, 999);
+    const keys = getNext7DateKeys(now);
+
+    // Should still start with Jan 15, not Jan 16
+    expect(keys[0]).toBe('2025-01-15');
+  });
+});
+
+describe('formatUpcomingDateLabel', () => {
+  const now = new Date(2025, 0, 15, 12, 0); // Jan 15, 2025, noon
+
+  it('returns "Today" for today\'s date key', () => {
+    expect(formatUpcomingDateLabel('2025-01-15', now)).toBe('Today');
+  });
+
+  it('returns "Tomorrow" for tomorrow\'s date key', () => {
+    expect(formatUpcomingDateLabel('2025-01-16', now)).toBe('Tomorrow');
+  });
+
+  it('returns day name with date for other days', () => {
+    // Jan 17, 2025 is a Friday
+    expect(formatUpcomingDateLabel('2025-01-17', now)).toBe('Friday, Jan 17');
+
+    // Jan 18, 2025 is a Saturday
+    expect(formatUpcomingDateLabel('2025-01-18', now)).toBe('Saturday, Jan 18');
+
+    // Jan 19, 2025 is a Sunday
+    expect(formatUpcomingDateLabel('2025-01-19', now)).toBe('Sunday, Jan 19');
+
+    // Jan 20, 2025 is a Monday
+    expect(formatUpcomingDateLabel('2025-01-20', now)).toBe('Monday, Jan 20');
+  });
+
+  it('returns original string for invalid date key', () => {
+    expect(formatUpcomingDateLabel('invalid', now)).toBe('invalid');
+    expect(formatUpcomingDateLabel('not-a-date', now)).toBe('not-a-date');
+    expect(formatUpcomingDateLabel('2025-02-30', now)).toBe('2025-02-30'); // Invalid date
+  });
+
+  it('handles month boundary labels correctly', () => {
+    const endOfJan = new Date(2025, 0, 31, 12, 0);
+    // Feb 1, 2025 is a Saturday
+    expect(formatUpcomingDateLabel('2025-02-01', endOfJan)).toBe('Tomorrow');
+    expect(formatUpcomingDateLabel('2025-02-02', endOfJan)).toBe('Sunday, Feb 2');
+  });
+
+  it('uses current date when no now argument provided', () => {
+    const today = formatISODate(new Date());
+    expect(formatUpcomingDateLabel(today)).toBe('Today');
+  });
+});
+
+describe('parseLocalDateKey', () => {
+  it('parses valid YYYY-MM-DD to Date at local midnight', () => {
+    const result = parseLocalDateKey('2025-01-15');
+
+    expect(result).toBeInstanceOf(Date);
+    expect(result?.getFullYear()).toBe(2025);
+    expect(result?.getMonth()).toBe(0); // January
+    expect(result?.getDate()).toBe(15);
+    expect(result?.getHours()).toBe(0);
+    expect(result?.getMinutes()).toBe(0);
+    expect(result?.getSeconds()).toBe(0);
+    expect(result?.getMilliseconds()).toBe(0);
+  });
+
+  it('returns null for invalid date key', () => {
+    expect(parseLocalDateKey('invalid')).toBe(null);
+    expect(parseLocalDateKey('not-a-date')).toBe(null);
+    expect(parseLocalDateKey('')).toBe(null);
+  });
+
+  it('returns null for impossible dates', () => {
+    expect(parseLocalDateKey('2025-02-30')).toBe(null); // Feb 30
+    expect(parseLocalDateKey('2025-04-31')).toBe(null); // Apr 31
+    expect(parseLocalDateKey('2025-13-01')).toBe(null); // Month 13
+  });
+
+  it('handles leap year dates correctly', () => {
+    const leapYearDate = parseLocalDateKey('2024-02-29');
+    expect(leapYearDate).toBeInstanceOf(Date);
+    expect(leapYearDate?.getMonth()).toBe(1);
+    expect(leapYearDate?.getDate()).toBe(29);
+  });
+
+  it('returns null for invalid leap year date', () => {
+    expect(parseLocalDateKey('2023-02-29')).toBe(null); // 2023 is not a leap year
+  });
+});
+
+describe('isTaskEligibleForActiveViews', () => {
+  it('returns true for inbox status', () => {
+    expect(isTaskEligibleForActiveViews('inbox')).toBe(true);
+  });
+
+  it('returns true for today status', () => {
+    expect(isTaskEligibleForActiveViews('today')).toBe(true);
+  });
+
+  it('returns true for upcoming status', () => {
+    expect(isTaskEligibleForActiveViews('upcoming')).toBe(true);
+  });
+
+  it('returns true for someday status', () => {
+    expect(isTaskEligibleForActiveViews('someday')).toBe(true);
+  });
+
+  it('returns false for done status', () => {
+    expect(isTaskEligibleForActiveViews('done')).toBe(false);
+  });
+
+  it('returns false for archived status', () => {
+    expect(isTaskEligibleForActiveViews('archived')).toBe(false);
+  });
+});
+
+describe('upcoming view 7-day window calculation', () => {
+  const now = new Date(2025, 0, 15, 12, 0); // Jan 15, 2025, noon
+
+  it('calculates correct 7-day window boundaries', () => {
+    const dateKeys = getNext7DateKeys(now);
+
+    // Window should start at today (inclusive)
+    expect(dateKeys[0]).toBe('2025-01-15');
+
+    // Window should end at day 6 (7 days total: today + 6)
+    expect(dateKeys[6]).toBe('2025-01-21');
+
+    // Day 7 (Jan 22) should NOT be in the window
+    expect(dateKeys).not.toContain('2025-01-22');
+  });
+
+  it('first day (today) is within window', () => {
+    const dateKeys = getNext7DateKeys(now);
+    expect(dateKeys.includes('2025-01-15')).toBe(true);
+  });
+
+  it('day 6 (6 days from now) is within window', () => {
+    const dateKeys = getNext7DateKeys(now);
+    expect(dateKeys.includes('2025-01-21')).toBe(true);
+  });
+
+  it('day 7 (7 days from now) is NOT within window', () => {
+    const dateKeys = getNext7DateKeys(now);
+    expect(dateKeys.includes('2025-01-22')).toBe(false);
   });
 });
