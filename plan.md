@@ -7,527 +7,635 @@
 # Project Plan: TaskFlow Pro
 
 ## Phase 1: Foundation & Core Infrastructure
+
 <!-- status: pending -->
 
 ### Chunk 1.1: Vite + React + TypeScript Setup
+
 <!-- status: completed -->
 <!-- depends_on: none -->
 <!-- effort: small -->
+
 - Initialize Vite 5 with React 18 and TypeScript strict mode
 - Configure path aliases (@/ for src)
 - Set up basic project structure
-**Files:** `vite.config.ts`, `tsconfig.json`, `src/main.tsx`, `src/App.tsx`
-**Tests:** Project builds and runs successfully with `npm run dev`
+  **Files:** `vite.config.ts`, `tsconfig.json`, `src/main.tsx`, `src/App.tsx`
+  **Tests:** Project builds and runs successfully with `npm run dev`
 
 ### Chunk 1.2: Testing Infrastructure
+
 <!-- status: completed -->
 <!-- depends_on: 1.1 -->
 <!-- effort: small -->
+
 - Configure Vitest with React Testing Library
 - Set up jsdom environment for component tests
 - Add test scripts to package.json
-**Files:** `vitest.config.ts`, `src/test/setup.ts`, `package.json`
-**Tests:** Sample test file runs successfully with `npm test`
+  **Files:** `vitest.config.ts`, `src/test/setup.ts`, `package.json`
+  **Tests:** Sample test file runs successfully with `npm test`
 
 ### Chunk 1.3: Tailwind CSS + Design Tokens
+
 <!-- status: completed -->
 <!-- depends_on: 1.1 -->
 <!-- effort: small -->
+
 - Configure Tailwind CSS with custom design tokens
 - Set up color palette, spacing scale, shadows, border radius
 - Configure dark mode CSS variables (class-based toggling)
-**Files:** `tailwind.config.js`, `src/styles/globals.css`, `postcss.config.js`
-**Tests:** Tailwind classes apply correctly, CSS variables defined
+  **Files:** `tailwind.config.js`, `src/styles/globals.css`, `postcss.config.js`
+  **Tests:** Tailwind classes apply correctly, CSS variables defined
 
 ### Chunk 1.4: ESLint + Prettier Configuration
+
 <!-- status: completed -->
 <!-- depends_on: 1.1 -->
 <!-- effort: small -->
+
 - Configure ESLint for React/TypeScript
 - Configure Prettier for consistent formatting
 - Add lint scripts to package.json
-**Files:** `.eslintrc.js`, `.prettierrc`, `package.json`
-**Tests:** Lint and format commands run without errors
+  **Files:** `.eslintrc.js`, `.prettierrc`, `package.json`
+  **Tests:** Lint and format commands run without errors
 
 ### Chunk 1.5: Core Type Definitions
+
 <!-- status: completed -->
 <!-- depends_on: 1.1 -->
 <!-- effort: small -->
+
 - Define Task interface with all fields (id, title, description, status, priority, dates, tags, project, recurrence, subtasks, notes, timestamps, order)
 - Define Subtask interface
 - Define Note interface
 - Define RecurrenceRule types (daily, weekly, monthly, custom)
 - Define view types and filter types
-**Files:** `src/types/task.ts`, `src/types/recurrence.ts`, `src/types/views.ts`, `src/types/index.ts`
-**Tests:** TypeScript compiles without errors
+  **Files:** `src/types/task.ts`, `src/types/recurrence.ts`, `src/types/views.ts`, `src/types/index.ts`
+  **Tests:** TypeScript compiles without errors
 
 ### Chunk 1.6: UUID and Slug Utilities
+
 <!-- status: completed -->
 <!-- depends_on: 1.2, 1.5 -->
 <!-- effort: small -->
+
 - UUID v4 generation utility
 - Slug/ID generation for tags and projects
-**Files:** `src/lib/utils/uuid.ts`, `src/lib/utils/uuid.test.ts`
-**Tests:** Unit tests for UUID generation and slug creation
+  **Files:** `src/lib/utils/uuid.ts`, `src/lib/utils/uuid.test.ts`
+  **Tests:** Unit tests for UUID generation and slug creation
 
 ### Chunk 1.7: Date Formatting and Comparison Utilities
+
 <!-- status: completed -->
 <!-- depends_on: 1.2, 1.5 -->
 <!-- effort: small -->
+
 - Date formatting utilities (ISO dates, HH:mm times)
 - Date comparison helpers (isToday, isOverdue, isUpcoming, isSameDay)
 - Date parsing utilities
-**Files:** `src/lib/utils/dates.ts`, `src/lib/utils/dates.test.ts`
-**Tests:** Unit tests for all date utilities with edge cases
+  **Files:** `src/lib/utils/dates.ts`, `src/lib/utils/dates.test.ts`
+  **Tests:** Unit tests for all date utilities with edge cases
 
 ### Chunk 1.8: Recurrence Calculation Utilities
+
 <!-- status: completed -->
 <!-- depends_on: 1.7 -->
 <!-- effort: medium -->
+
 - Calculate next occurrence for daily recurrence
 - Calculate next occurrence for weekly recurrence (specific days)
 - Calculate next occurrence for monthly recurrence (day of month, last day, first Monday, etc.)
-**Files:** `src/lib/utils/recurrence.ts`, `src/lib/utils/recurrence.test.ts`
-**Tests:** Unit tests for all recurrence patterns with edge cases
+  **Files:** `src/lib/utils/recurrence.ts`, `src/lib/utils/recurrence.test.ts`
+  **Tests:** Unit tests for all recurrence patterns with edge cases
 
 ### Chunk 1.9: IndexedDB Schema with Dexie
+
 <!-- status: completed -->
 <!-- depends_on: 1.5 -->
 <!-- effort: small -->
+
 - Configure Dexie database with Task table
 - Define indexes for efficient queries (status, dueDate, priority, project, tags)
 - Basic CRUD operations
-**Files:** `src/lib/db/database.ts`, `src/lib/db/index.ts`
-**Tests:** Database initializes correctly, basic CRUD works
+  **Files:** `src/lib/db/database.ts`, `src/lib/db/index.ts`
+  **Tests:** Database initializes correctly, basic CRUD works
 
 ### Chunk 1.10: Database Migrations and Fallback
+
 <!-- status: completed -->
 <!-- depends_on: 1.9 -->
 <!-- effort: small -->
+
 - Add database versioning and migration support
 - Implement localStorage fallback detection
 - Error handling for storage unavailability
-**Files:** `src/lib/db/migrations.ts`, `src/lib/db/fallback.ts`
-**Tests:** Migrations run correctly, fallback triggers when IndexedDB unavailable
+  **Files:** `src/lib/db/migrations.ts`, `src/lib/db/fallback.ts`
+  **Tests:** Migrations run correctly, fallback triggers when IndexedDB unavailable
 
 ## Phase 2: State Management & Data Layer
+
 <!-- status: pending -->
 
 ### Chunk 2.1: Form Validation Schemas
+
 <!-- status: completed -->
 <!-- depends_on: 1.5 -->
 <!-- effort: small -->
+
 - Define Zod schema for task creation/editing
 - Define schema for subtask validation
 - Define schema for recurrence rule validation
 - Create reusable validation helpers
-**Files:** `src/lib/validation/taskSchema.ts`, `src/lib/validation/index.ts`
-**Tests:** Valid data passes, invalid data rejected with correct error messages
+  **Files:** `src/lib/validation/taskSchema.ts`, `src/lib/validation/index.ts`
+  **Tests:** Valid data passes, invalid data rejected with correct error messages
 
 ### Chunk 2.2: Task Store (Zustand) - Core CRUD
+
 <!-- status: completed -->
 <!-- depends_on: 1.6, 1.9 -->
 <!-- effort: medium -->
+
 - Create Zustand store for task state
 - Implement CRUD actions (createTask, updateTask, deleteTask)
 - Implement completeTask action
 - Persist to IndexedDB on state changes
-**Files:** `src/stores/taskStore.ts`, `src/stores/types.ts`
-**Tests:** Store actions work correctly, persistence verified
+  **Files:** `src/stores/taskStore.ts`, `src/stores/types.ts`
+  **Tests:** Store actions work correctly, persistence verified
 
 ### Chunk 2.3: Task Store - Bulk Operations and Reordering
+
 <!-- status: completed -->
 <!-- depends_on: 2.2 -->
 <!-- effort: small -->
+
 - Implement bulk operations (bulkDelete, bulkUpdate)
 - Implement reordering logic (moveTask, reorderTasks)
 - Update order field handling
-**Files:** `src/stores/taskStore.ts` (update)
-**Tests:** Bulk operations work, reordering persists correctly
+  **Files:** `src/stores/taskStore.ts` (update)
+  **Tests:** Bulk operations work, reordering persists correctly
 
 ### Chunk 2.4: View & Filter Store with Selectors
+
 <!-- status: completed -->
 <!-- depends_on: 2.2 -->
 <!-- effort: medium -->
+
 - Create store for current view state
 - Implement view switching logic
 - Create computed selectors for each view (inbox, today, upcoming, someday, etc.)
 - Implement search filter state
 - Implement tag and project filter state
-**Files:** `src/stores/viewStore.ts`, `src/stores/selectors.ts`
-**Tests:** View switching updates correctly, selectors return correct filtered tasks
+  **Files:** `src/stores/viewStore.ts`, `src/stores/selectors.ts`
+  **Tests:** View switching updates correctly, selectors return correct filtered tasks
 
 ### Chunk 2.5: UI State Store
+
 <!-- status: completed -->
 <!-- depends_on: 1.3 -->
 <!-- effort: small -->
+
 - Create store for UI state (sidebar collapsed, detail panel open, selected task)
 - Implement dark mode toggle with persistence and system preference detection
 - Track current selection index for keyboard navigation
 - Implement keyboard shortcuts modal state
 - Implement command palette open/close state
-**Files:** `src/stores/uiStore.ts`
-**Tests:** UI state persists across reloads, dark mode syncs with system preference
+  **Files:** `src/stores/uiStore.ts`
+  **Tests:** UI state persists across reloads, dark mode syncs with system preference
 
 ### Chunk 2.6: Import Data Validation Schema
+
 <!-- status: completed -->
 <!-- depends_on: 2.1 -->
 <!-- effort: small -->
+
 - Define schema for import data validation (JSON format)
 - Define schema for Todoist format validation
-**Files:** `src/lib/validation/importSchema.ts`
-**Tests:** Valid import data passes, invalid data rejected with correct errors
+  **Files:** `src/lib/validation/importSchema.ts`
+  **Tests:** Valid import data passes, invalid data rejected with correct errors
 
 ## Phase 3: UI Primitives & Layout
+
 <!-- status: pending -->
 
 ### Chunk 3.1: Button and Icon Components
+
 <!-- status: completed -->
 <!-- depends_on: 1.3 -->
 <!-- effort: small -->
+
 - Button component (variants: primary, secondary, ghost, danger; sizes: sm, md, lg)
 - Icon wrapper component (use Lucide React)
-**Files:** `src/components/ui/Button.tsx`, `src/components/ui/Icon.tsx`
-**Tests:** Components render correctly, variants apply proper styles, accessibility attributes present
+  **Files:** `src/components/ui/Button.tsx`, `src/components/ui/Icon.tsx`
+  **Tests:** Components render correctly, variants apply proper styles, accessibility attributes present
 
 ### Chunk 3.2: Input and Checkbox Components
+
 <!-- status: completed -->
 <!-- depends_on: 3.1 -->
 <!-- effort: small -->
+
 - Input component with error state and label
 - Checkbox component with "pop" animation
-**Files:** `src/components/ui/Input.tsx`, `src/components/ui/Checkbox.tsx`
-**Tests:** Components render correctly, animations work, accessibility attributes present
+  **Files:** `src/components/ui/Input.tsx`, `src/components/ui/Checkbox.tsx`
+  **Tests:** Components render correctly, animations work, accessibility attributes present
 
 ### Chunk 3.3: Badge Component
+
 <!-- status: completed -->
 <!-- depends_on: 3.1 -->
 <!-- effort: small -->
+
 - Badge component for tags and priority indicators
 - Color variants for priority levels (P1-P4)
-**Files:** `src/components/ui/Badge.tsx`
-**Tests:** Component renders correctly, priority colors match design tokens
+  **Files:** `src/components/ui/Badge.tsx`
+  **Tests:** Component renders correctly, priority colors match design tokens
 
 ### Chunk 3.4: Modal and Confirm Dialog
+
 <!-- status: completed -->
 <!-- depends_on: 3.1 -->
 <!-- effort: medium -->
+
 - Modal component with backdrop and focus trap
 - Confirmation dialog component
-**Files:** `src/components/ui/Modal.tsx`, `src/components/ui/ConfirmDialog.tsx`
-**Tests:** Modals trap focus, escape closes, screen reader announcements work
+  **Files:** `src/components/ui/Modal.tsx`, `src/components/ui/ConfirmDialog.tsx`
+  **Tests:** Modals trap focus, escape closes, screen reader announcements work
 
 ### Chunk 3.5: Dropdown and Tooltip Components
+
 <!-- status: completed -->
 <!-- depends_on: 3.1 -->
 <!-- effort: small -->
+
 - Dropdown menu component
 - Tooltip component
-**Files:** `src/components/ui/Dropdown.tsx`, `src/components/ui/Tooltip.tsx`
-**Tests:** Dropdown opens/closes correctly, tooltip positioning works
+  **Files:** `src/components/ui/Dropdown.tsx`, `src/components/ui/Tooltip.tsx`
+  **Tests:** Dropdown opens/closes correctly, tooltip positioning works
 
 ### Chunk 3.6: Toast Notification System
+
 <!-- status: completed -->
 <!-- depends_on: 3.1 -->
 <!-- effort: small -->
+
 - Toast notification system with auto-dismiss
 - Success, error, warning, info variants
-**Files:** `src/components/ui/Toast.tsx`, `src/hooks/useToast.ts`
-**Tests:** Toasts auto-dismiss, screen reader announcements work
+  **Files:** `src/components/ui/Toast.tsx`, `src/hooks/useToast.ts`
+  **Tests:** Toasts auto-dismiss, screen reader announcements work
 
 ### Chunk 3.7: Empty States and Loading Components
+
 <!-- status: completed -->
 <!-- depends_on: 3.1 -->
 <!-- effort: small -->
+
 - Empty state component with illustration placeholder and CTA
 - Loading spinner component
 - Skeleton loader for task lists
-**Files:** `src/components/ui/EmptyState.tsx`, `src/components/ui/Spinner.tsx`, `src/components/ui/Skeleton.tsx`
-**Tests:** Empty states show appropriate messages, loading states render
+  **Files:** `src/components/ui/EmptyState.tsx`, `src/components/ui/Spinner.tsx`, `src/components/ui/Skeleton.tsx`
+  **Tests:** Empty states show appropriate messages, loading states render
 
 ### Chunk 3.8: Error Boundary Component
+
 <!-- status: completed -->
 <!-- depends_on: 3.1 -->
 <!-- effort: small -->
+
 - Error boundary component with recovery UI
 - Crash reporting hook
-**Files:** `src/components/ui/ErrorBoundary.tsx`
-**Tests:** Error boundary catches errors gracefully, recovery UI shows
+  **Files:** `src/components/ui/ErrorBoundary.tsx`
+  **Tests:** Error boundary catches errors gracefully, recovery UI shows
 
 ### Chunk 3.9: Sidebar Component
+
 <!-- status: completed -->
 <!-- depends_on: 3.1, 2.4, 2.5 -->
 <!-- effort: medium -->
+
 - Sidebar component (collapsible, navigation items)
 - View counts from viewStore selectors
 - Responsive behavior (collapse on tablet)
-**Files:** `src/components/layout/Sidebar.tsx`
-**Tests:** Sidebar collapses, view counts display correctly
+  **Files:** `src/components/layout/Sidebar.tsx`
+  **Tests:** Sidebar collapses, view counts display correctly
 
 ### Chunk 3.10: Header Component
+
 <!-- status: completed -->
 <!-- depends_on: 3.2, 2.4, 2.5 -->
 <!-- effort: small -->
+
 - Header component with search input
 - Settings access
 - Dark mode toggle
-**Files:** `src/components/layout/Header.tsx`
-**Tests:** Search focuses correctly, dark mode toggle works
+  **Files:** `src/components/layout/Header.tsx`
+  **Tests:** Search focuses correctly, dark mode toggle works
 
 ### Chunk 3.11: Main Layout Shell
+
 <!-- status: completed -->
 <!-- depends_on: 3.9, 3.10 -->
 <!-- effort: small -->
+
 - Main content area with proper responsive behavior
 - Responsive layout logic (mobile/tablet/desktop breakpoints)
-**Files:** `src/components/layout/MainLayout.tsx`
-**Tests:** Layout responds to breakpoints correctly
+  **Files:** `src/components/layout/MainLayout.tsx`
+  **Tests:** Layout responds to breakpoints correctly
 
 ### Chunk 3.12: Detail Panel Container
+
 <!-- status: completed -->
 <!-- depends_on: 3.11, 2.5 -->
 <!-- effort: small -->
+
 - Detail panel container (slide-in from right)
 - 200ms slide transition animation
-**Files:** `src/components/layout/DetailPanel.tsx`
-**Tests:** Panel slides correctly, animation smooth
+  **Files:** `src/components/layout/DetailPanel.tsx`
+  **Tests:** Panel slides correctly, animation smooth
 
 ## Phase 4: Task Components & CRUD
+
 <!-- status: pending -->
 
 ### Chunk 4.1: Task List Item Component
+
 <!-- status: completed -->
 <!-- depends_on: 3.2, 3.3, 2.2 -->
 <!-- effort: medium -->
+
 - TaskItem component displaying title, priority indicator, due date, tags
 - Checkbox for completion with animation
 - Selection highlight state for keyboard navigation
 - Overdue visual indicator (red styling)
-**Files:** `src/components/task/TaskItem.tsx`, `src/components/task/TaskPriority.tsx`, `src/components/task/TaskDueDate.tsx`, `src/components/task/TaskTags.tsx`
-**Tests:** Task renders all fields correctly, completion toggles work, priority colors correct, overdue tasks highlighted
+  **Files:** `src/components/task/TaskItem.tsx`, `src/components/task/TaskPriority.tsx`, `src/components/task/TaskDueDate.tsx`, `src/components/task/TaskTags.tsx`
+  **Tests:** Task renders all fields correctly, completion toggles work, priority colors correct, overdue tasks highlighted
 
 ### Chunk 4.2: Basic Task List Container
+
 <!-- status: completed -->
 <!-- depends_on: 4.1, 2.4 -->
 <!-- effort: small -->
+
 - TaskList component with basic rendering
 - Empty state integration per view
 - Selection state management for keyboard nav
-**Files:** `src/components/task/TaskList.tsx`
-**Tests:** List renders tasks, empty states show, selection works
+  **Files:** `src/components/task/TaskList.tsx`
+  **Tests:** List renders tasks, empty states show, selection works
 
 ### Chunk 4.3: Virtual Task List
+
 <!-- status: completed -->
 <!-- depends_on: 4.2 -->
 <!-- effort: medium -->
+
 - Virtualization for 100+ items using react-window
 - Smooth scrolling at 60fps with 1000 items
-**Files:** `src/components/task/VirtualTaskList.tsx`
-**Tests:** Virtual list performs at 60fps with 1000 items
+  **Files:** `src/components/task/VirtualTaskList.tsx`
+  **Tests:** Virtual list performs at 60fps with 1000 items
 
 ### Chunk 4.4: Grouped Task List
+
 <!-- status: completed -->
 <!-- depends_on: 4.2 -->
 <!-- effort: small -->
+
 - Grouped list variant (for Upcoming by date, Projects by project)
 - Collapsible group headers
-**Files:** `src/components/task/TaskGroup.tsx`
-**Tests:** Grouping works correctly, collapse/expand functions
+  **Files:** `src/components/task/TaskGroup.tsx`
+  **Tests:** Grouping works correctly, collapse/expand functions
 
 ### Chunk 4.5: Task List Animations
+
 <!-- status: completed -->
 <!-- depends_on: 4.2 -->
 <!-- effort: small -->
+
 - Smooth add/remove animations (150ms ease-out)
 - List item transitions
-**Files:** `src/components/task/TaskList.tsx` (update), `src/styles/animations.css`
-**Tests:** Animations smooth, 150ms timing correct
+  **Files:** `src/components/task/TaskList.tsx` (update), `src/styles/animations.css`
+  **Tests:** Animations smooth, 150ms timing correct
 
 ### Chunk 4.6: Task Detail Panel Shell
+
 <!-- status: completed -->
 <!-- depends_on: 3.12, 4.1 -->
 <!-- effort: small -->
+
 - Task detail view container
 - Title display and inline editing
 - Priority selector
-**Files:** `src/components/task/TaskDetail.tsx`
-**Tests:** Detail panel displays task, title editable, priority changes persist
+  **Files:** `src/components/task/TaskDetail.tsx`
+  **Tests:** Detail panel displays task, title editable, priority changes persist
 
 ### Chunk 4.7: Task Description with Markdown
+
 <!-- status: completed -->
 <!-- depends_on: 4.6 -->
 <!-- effort: medium -->
+
 - Description field with markdown support
 - Inline editing for description
 - Markdown rendering
-**Files:** `src/components/task/TaskDescription.tsx`
-**Tests:** Markdown renders correctly, editing works
+  **Files:** `src/components/task/TaskDescription.tsx`
+  **Tests:** Markdown renders correctly, editing works
 
 ### Chunk 4.8: Date and Time Picker
+
 <!-- status: completed -->
 <!-- depends_on: 4.6, 1.7 -->
 <!-- effort: medium -->
+
 - Date picker for due date
 - Time picker (only available when date set)
-**Files:** `src/components/task/DatePicker.tsx`
-**Tests:** Date selection works, time only available with date
+  **Files:** `src/components/task/DatePicker.tsx`
+  **Tests:** Date selection works, time only available with date
 
 ### Chunk 4.9: Tag Editor
+
 <!-- status: completed -->
 <!-- depends_on: 4.6, 3.3 -->
 <!-- effort: small -->
+
 - Tag editor (add/remove tags)
 - Tag autocomplete from existing tags
 - Max 10 tags, 30 chars each enforced
-**Files:** `src/components/task/TagEditor.tsx`
-**Tests:** Tags add/remove, limits enforced, autocomplete works
+  **Files:** `src/components/task/TagEditor.tsx`
+  **Tests:** Tags add/remove, limits enforced, autocomplete works
 
 ### Chunk 4.10: Project Selector
+
 <!-- status: completed -->
 <!-- depends_on: 4.6 -->
 <!-- effort: small -->
+
 - Project selector dropdown
 - Create new project inline
-**Files:** `src/components/task/ProjectSelector.tsx`
-**Tests:** Project selection works, new project creation works
+  **Files:** `src/components/task/ProjectSelector.tsx`
+  **Tests:** Project selection works, new project creation works
 
 ### Chunk 4.11: Notes Section
+
 <!-- status: completed -->
 <!-- depends_on: 4.6 -->
 <!-- effort: small -->
+
 - Notes section with timestamps
 - Add new note input
 - Note list display
-**Files:** `src/components/task/NotesSection.tsx`
-**Tests:** Notes add with timestamp, display chronologically
+  **Files:** `src/components/task/NotesSection.tsx`
+  **Tests:** Notes add with timestamp, display chronologically
 
 ### Chunk 4.12: Quick Capture Input
+
 <!-- status: completed -->
 <!-- depends_on: 3.2, 2.2, 2.1 -->
 <!-- effort: small -->
+
 - Quick capture input (single line, creates task on Enter)
 - React Hook Form integration with Zod validation
 - Inline validation errors with shake animation
-**Files:** `src/components/task/QuickCapture.tsx`, `src/hooks/useTaskForm.ts`
-**Tests:** Task creation works, validation prevents invalid data, form resets after submit
+  **Files:** `src/components/task/QuickCapture.tsx`, `src/hooks/useTaskForm.ts`
+  **Tests:** Task creation works, validation prevents invalid data, form resets after submit
 
 ### Chunk 4.13: Full Task Creation Form
+
 <!-- status: completed -->
 <!-- depends_on: 4.12, 3.4 -->
 <!-- effort: medium -->
+
 - Full task creation form in modal
 - All task fields editable
 - Keyboard shortcut 'n' focuses quick capture
-**Files:** `src/components/task/TaskForm.tsx`
-**Tests:** Full form works, modal opens/closes, all fields save
+  **Files:** `src/components/task/TaskForm.tsx`
+  **Tests:** Full form works, modal opens/closes, all fields save
 
 ### Chunk 4.14: Subtask List Component
+
 <!-- status: completed -->
 <!-- depends_on: 4.6 -->
 <!-- effort: small -->
+
 - Subtask list component within task detail
 - Add subtask inline input
 - Checkbox completion for subtasks
 - Delete subtask with confirmation
 - Max 20 subtask limit enforced
-**Files:** `src/components/task/SubtaskList.tsx`, `src/components/task/SubtaskItem.tsx`, `src/hooks/useSubtasks.ts`
-**Tests:** Subtasks CRUD works, max 20 limit enforced
+  **Files:** `src/components/task/SubtaskList.tsx`, `src/components/task/SubtaskItem.tsx`, `src/hooks/useSubtasks.ts`
+  **Tests:** Subtasks CRUD works, max 20 limit enforced
 
 ### Chunk 4.15: Recurrence Utilities Integration
+
 <!-- status: completed -->
 <!-- depends_on: 2.2, 1.8 -->
 <!-- effort: small -->
+
 - Integrate recurrence calculation with task store
 - Auto-create next task on completion logic
-**Files:** `src/stores/taskStore.ts` (update), `src/hooks/useRecurrence.ts`
-**Tests:** Completing recurring task creates next occurrence
+  **Files:** `src/stores/taskStore.ts` (update), `src/hooks/useRecurrence.ts`
+  **Tests:** Completing recurring task creates next occurrence
 
 ### Chunk 4.16: Recurrence Editor UI
+
 <!-- status: completed -->
 <!-- depends_on: 4.6, 4.15 -->
 <!-- effort: medium -->
+
 - Recurrence rule editor UI
 - Preset options (daily, weekly, monthly)
 - Custom day selection for weekly
 - Day-of-month selection for monthly
 - Preview of next occurrences
-**Files:** `src/components/task/RecurrenceEditor.tsx`
-**Tests:** Recurrence rules save correctly, preview shows next dates
+  **Files:** `src/components/task/RecurrenceEditor.tsx`
+  **Tests:** Recurrence rules save correctly, preview shows next dates
 
 ## Phase 5: Drag & Drop Infrastructure
+
 <!-- status: pending -->
 
 ### Chunk 5.1: Drag & Drop Setup
+
 <!-- status: completed -->
 <!-- depends_on: 4.2 -->
 <!-- effort: small -->
+
 - Set up @dnd-kit/core and @dnd-kit/sortable
 - Create DndContext provider
 - Create drag overlay with shadow styling
-**Files:** `src/components/dnd/DndContext.tsx`, `src/components/dnd/DragOverlay.tsx`
-**Tests:** Drag context initializes, overlay renders
+  **Files:** `src/components/dnd/DndContext.tsx`, `src/components/dnd/DragOverlay.tsx`
+  **Tests:** Drag context initializes, overlay renders
 
 ### Chunk 5.2: Drag & Drop Hooks
+
 <!-- status: completed -->
 <!-- depends_on: 5.1 -->
 <!-- effort: small -->
+
 - Implement drag/drop hooks
 - Accessibility announcements for drag operations
 - 60fps drag animation
-**Files:** `src/hooks/useDragDrop.ts`
-**Tests:** Drag initializes correctly, performance stays at 60fps
+  **Files:** `src/hooks/useDragDrop.ts`
+  **Tests:** Drag initializes correctly, performance stays at 60fps
 
 ### Chunk 5.3: Task Reordering with DnD
+
 <!-- status: completed -->
 <!-- depends_on: 5.2, 2.3 -->
 <!-- effort: medium -->
+
 - Drag to reorder tasks within same view
 - Update order field in store
 - Persist order to IndexedDB
 - Visual feedback during drag (insertion indicator)
-**Files:** `src/components/task/SortableTaskList.tsx`, `src/components/task/SortableTaskItem.tsx`
-**Tests:** Reordering persists across page reload, correct insertion point shown
+  **Files:** `src/components/task/SortableTaskList.tsx`, `src/components/task/SortableTaskItem.tsx`
+  **Tests:** Reordering persists across page reload, correct insertion point shown
 
 ### Chunk 5.4: Cross-View Drag
+
 <!-- status: completed -->
 <!-- depends_on: 5.3, 3.9, 2.4 -->
 <!-- effort: medium -->
+
 - Drag task from one view to another (e.g., Inbox to Today)
 - Sidebar droppable zones
 - Update task status on drop
 - Visual feedback on valid drop targets
-**Files:** `src/components/layout/DroppableSidebar.tsx`, `src/hooks/useCrossViewDrag.ts`
-**Tests:** Dragging to sidebar updates task status, visual feedback shows valid targets
+  **Files:** `src/components/layout/DroppableSidebar.tsx`, `src/hooks/useCrossViewDrag.ts`
+  **Tests:** Dragging to sidebar updates task status, visual feedback shows valid targets
 
 ### Chunk 5.5: Subtask Reordering with DnD
+
 <!-- status: completed -->
 <!-- depends_on: 5.2, 4.14 -->
 <!-- effort: small -->
+
 - Drag to reorder subtasks within task detail
 - Update subtask order
-**Files:** `src/components/task/SortableSubtaskList.tsx`
-**Tests:** Subtask reordering persists correctly
+  **Files:** `src/components/task/SortableSubtaskList.tsx`
+  **Tests:** Subtask reordering persists correctly
 
 ## Phase 6: Keyboard Navigation & Commands
+
 <!-- status: pending -->
 
 ### Chunk 6.1: Keyboard Navigation System
+
 <!-- status: completed -->
 <!-- depends_on: 4.2, 2.5 -->
 <!-- effort: medium -->
+
 - Global keyboard event handler hook
 - j/k navigation through task list
 - Enter to open detail, Escape to close
 - Selection state tracking
 - Focus management between components
 - Input field detection (disable shortcuts when typing)
-**Files:** `src/hooks/useKeyboardNavigation.ts`, `src/hooks/useKeyboardShortcuts.ts`, `src/lib/utils/keyboard.ts`
-**Tests:** All navigation shortcuts work, focus moves correctly, no conflicts with input fields
+  **Files:** `src/hooks/useKeyboardNavigation.ts`, `src/hooks/useKeyboardShortcuts.ts`, `src/lib/utils/keyboard.ts`
+  **Tests:** All navigation shortcuts work, focus moves correctly, no conflicts with input fields
 
 ### Chunk 6.2: Task Action Shortcuts
+
 <!-- status: completed -->
 <!-- depends_on: 6.1, 2.2, 3.4 -->
 <!-- effort: small -->
+
 - 'd' toggle done on selected task
 - '1-4' set priority
 - 't' move to Today
@@ -535,524 +643,668 @@
 - 'i' move to Inbox
 - Delete/Backspace with confirmation dialog
 - 'e' to edit selected task
-**Files:** `src/hooks/useTaskShortcuts.ts`
-**Tests:** All action shortcuts work on selected task, confirmation dialogs appear for destructive actions
+  **Files:** `src/hooks/useTaskShortcuts.ts`
+  **Tests:** All action shortcuts work on selected task, confirmation dialogs appear for destructive actions
 
 ### Chunk 6.3: Keyboard Shortcuts Modal
+
 <!-- status: completed -->
 <!-- depends_on: 3.4, 6.1 -->
 <!-- effort: small -->
+
 - Modal showing all available shortcuts
 - Grouped by category (navigation, actions, views)
 - Triggered by '?' key
 - Search/filter shortcuts
-**Files:** `src/components/ui/KeyboardShortcutsModal.tsx`
-**Tests:** Modal opens on '?', all shortcuts listed, modal closes on Escape
+  **Files:** `src/components/ui/KeyboardShortcutsModal.tsx`
+  **Tests:** Modal opens on '?', all shortcuts listed, modal closes on Escape
 
 ### Chunk 6.4: Command Palette Core
+
 <!-- status: completed -->
 <!-- depends_on: 3.4, 2.4, 2.5, 6.1 -->
 <!-- effort: medium -->
+
 - Command palette modal (Cmd+K / Ctrl+K)
 - Fuzzy search through commands
 - View switching commands
 - Settings access commands
 - Recent commands history
-**Files:** `src/components/ui/CommandPalette.tsx`, `src/hooks/useCommandPalette.ts`, `src/lib/utils/fuzzySearch.ts`
-**Tests:** Palette opens on shortcut, fuzzy search works, commands execute correctly
+  **Files:** `src/components/ui/CommandPalette.tsx`, `src/hooks/useCommandPalette.ts`, `src/lib/utils/fuzzySearch.ts`
+  **Tests:** Palette opens on shortcut, fuzzy search works, commands execute correctly
 
 ### Chunk 6.5: NLP Tokenizer and Basic Extraction
+
 <!-- status: completed -->
 <!-- depends_on: 1.2 -->
 <!-- effort: medium -->
+
 - Tokenizer for natural language input
 - Extract tags (#tag)
 - Extract project (@project)
 - Extract priority (p1, p2, p3, p4, !, urgent)
-**Files:** `src/lib/nlp/tokenizer.ts`, `src/lib/nlp/extractors.ts`, `src/lib/nlp/tokenizer.test.ts`
-**Tests:** Tokenizer splits input correctly, tags/project/priority extracted
+  **Files:** `src/lib/nlp/tokenizer.ts`, `src/lib/nlp/extractors.ts`, `src/lib/nlp/tokenizer.test.ts`
+  **Tests:** Tokenizer splits input correctly, tags/project/priority extracted
 
 ### Chunk 6.6: NLP Date Parser
+
 <!-- status: completed -->
 <!-- depends_on: 6.5, 1.7 -->
 <!-- effort: medium -->
+
 - Parse date expressions ("tomorrow", "next friday", "in 3 days", "monday")
 - Handle relative dates
 - Handle specific dates
-**Files:** `src/lib/nlp/dateParser.ts`, `src/lib/nlp/dateParser.test.ts`
-**Tests:** All date patterns parse correctly
+  **Files:** `src/lib/nlp/dateParser.ts`, `src/lib/nlp/dateParser.test.ts`
+  **Tests:** All date patterns parse correctly
 
 ### Chunk 6.7: NLP Time Parser
+
 <!-- status: completed -->
 <!-- depends_on: 6.6 -->
 <!-- effort: small -->
+
 - Parse time expressions ("at 3pm", "at 15:00", "at noon")
 - Handle 12-hour and 24-hour formats
-**Files:** `src/lib/nlp/timeParser.ts`, `src/lib/nlp/timeParser.test.ts`
-**Tests:** Time patterns parse correctly
+  **Files:** `src/lib/nlp/timeParser.ts`, `src/lib/nlp/timeParser.test.ts`
+  **Tests:** Time patterns parse correctly
 
 ### Chunk 6.8: NLP Recurrence Parser
+
 <!-- status: completed -->
 <!-- depends_on: 6.6 -->
 <!-- effort: medium -->
+
 - Parse recurrence expressions ("every day", "weekly on monday", "monthly on the 15th")
 - Convert to RecurrenceRule type
-**Files:** `src/lib/nlp/recurrenceParser.ts`, `src/lib/nlp/recurrenceParser.test.ts`
-**Tests:** Recurrence patterns parse to correct rule types
+  **Files:** `src/lib/nlp/recurrenceParser.ts`, `src/lib/nlp/recurrenceParser.test.ts`
+  **Tests:** Recurrence patterns parse to correct rule types
 
 ### Chunk 6.9: NLP Integration Module
+
 <!-- status: completed -->
 <!-- depends_on: 6.5, 6.6, 6.7, 6.8 -->
 <!-- effort: small -->
+
 - Combine all NLP parsers into unified parser
 - Return structured task data from natural language
-**Files:** `src/lib/nlp/parser.ts`, `src/lib/nlp/index.ts`, `src/lib/nlp/parser.test.ts`
-**Tests:** All example strings from spec parse correctly, edge cases handled
+  **Files:** `src/lib/nlp/parser.ts`, `src/lib/nlp/index.ts`, `src/lib/nlp/parser.test.ts`
+  **Tests:** All example strings from spec parse correctly, edge cases handled
 
 ### Chunk 6.10: Quick Add with NLP
+
 <!-- status: completed -->
 <!-- depends_on: 6.4, 6.9 -->
 <!-- effort: small -->
+
 - Integrate NLP parser with command palette
 - Live preview of parsed task
 - Create task from natural language input
 - Show parsing feedback (highlight recognized elements)
-**Files:** `src/components/task/NLPTaskInput.tsx`, `src/hooks/useNLPInput.ts`
-**Tests:** Natural language creates correct task structure, preview updates in real-time
+  **Files:** `src/components/task/NLPTaskInput.tsx`, `src/hooks/useNLPInput.ts`
+  **Tests:** Natural language creates correct task structure, preview updates in real-time
 
 ## Phase 7: Views & Filtering
+
 <!-- status: pending -->
 
 ### Chunk 7.1: Inbox and All Tasks Views
+
 <!-- status: completed -->
 <!-- depends_on: 4.2, 2.4 -->
 <!-- effort: small -->
+
 - Inbox view component (status = 'inbox')
 - All Tasks view (everything except archived)
-**Files:** `src/components/views/InboxView.tsx`, `src/components/views/AllTasksView.tsx`
-**Tests:** Each view shows correct filtered tasks, counts in sidebar match
+  **Files:** `src/components/views/InboxView.tsx`, `src/components/views/AllTasksView.tsx`
+  **Tests:** Each view shows correct filtered tasks, counts in sidebar match
 
 ### Chunk 7.2: Today and Someday Views
+
 <!-- status: completed -->
 <!-- depends_on: 7.1 -->
 <!-- effort: small -->
+
 - Today view (today's tasks + overdue highlighted red)
 - Someday view (status = 'someday')
-**Files:** `src/components/views/TodayView.tsx`, `src/components/views/SomedayView.tsx`
-**Tests:** Today shows correct tasks, overdue highlighted, Someday filters correctly
+  **Files:** `src/components/views/TodayView.tsx`, `src/components/views/SomedayView.tsx`
+  **Tests:** Today shows correct tasks, overdue highlighted, Someday filters correctly
 
 ### Chunk 7.3: Completed View
+
 <!-- status: completed -->
 <!-- depends_on: 7.1 -->
 <!-- effort: small -->
+
 - Completed view (status = 'done', last 30 days filter)
 - Completed date display
-**Files:** `src/components/views/CompletedView.tsx`
-**Tests:** Shows only completed tasks from last 30 days
+  **Files:** `src/components/views/CompletedView.tsx`
+  **Tests:** Shows only completed tasks from last 30 days
 
 ### Chunk 7.4: Upcoming View
+
 <!-- status: completed -->
 <!-- depends_on: 7.1, 4.4 -->
 <!-- effort: medium -->
+
 - Upcoming view showing next 7 days
 - Group tasks by date using TaskGroup
 - Date headers with day name
 - Empty day handling
-**Files:** `src/components/views/UpcomingView.tsx`, `src/hooks/useUpcomingTasks.ts`
-**Tests:** Tasks grouped correctly by date, 7-day window works
+  **Files:** `src/components/views/UpcomingView.tsx`, `src/hooks/useUpcomingTasks.ts`
+  **Tests:** Tasks grouped correctly by date, 7-day window works
 
 ### Chunk 7.5: Projects View
+
 <!-- status: completed -->
 <!-- depends_on: 7.1, 4.4, 2.4 -->
 <!-- effort: medium -->
+
 - Tasks grouped by project field
 - Collapsible project sections
 - "No Project" section for unassigned tasks
 - Project task count badges
 - Click project to filter to just that project
-**Files:** `src/components/views/ProjectsView.tsx`, `src/components/views/ProjectGroup.tsx`
-**Tests:** Grouping correct, collapse/expand works, filtering works
+  **Files:** `src/components/views/ProjectsView.tsx`, `src/components/views/ProjectGroup.tsx`
+  **Tests:** Grouping correct, collapse/expand works, filtering works
 
 ### Chunk 7.6: Tags View - Grouping and Filtering
+
 <!-- status: completed -->
 <!-- depends_on: 7.1 -->
 <!-- effort: medium -->
+
 - Tasks grouped by tags
 - Multi-tag selection (intersection filter)
-**Files:** `src/components/views/TagsView.tsx`, `src/hooks/useTagsFilter.ts`
-**Tests:** Tag grouping works, multi-select filters correctly
+  **Files:** `src/components/views/TagsView.tsx`, `src/hooks/useTagsFilter.ts`
+  **Tests:** Tag grouping works, multi-select filters correctly
 
 ### Chunk 7.7: Tags View - Cloud and Management
+
 <!-- status: completed -->
 <!-- depends_on: 7.6 -->
 <!-- effort: small -->
+
 - Tag cloud or list view toggle
 - Tag management (rename, delete across tasks)
-**Files:** `src/components/views/TagCloud.tsx`, `src/hooks/useTagManagement.ts`
-**Tests:** Tag cloud displays, tag operations cascade to tasks
+  **Files:** `src/components/views/TagCloud.tsx`, `src/hooks/useTagManagement.ts`
+  **Tests:** Tag cloud displays, tag operations cascade to tasks
 
 ### Chunk 7.8: Search View
+
 <!-- status: completed -->
 <!-- depends_on: 7.1, 2.4 -->
 <!-- effort: medium -->
+
 - Full-text search across title, description, notes
 - Real-time search results
 - Highlight matched terms
 - '/' shortcut focuses search
 - Search history/recent searches
-**Files:** `src/components/views/SearchView.tsx`, `src/hooks/useSearch.ts`, `src/lib/utils/search.ts`
-**Tests:** Search finds tasks by title/description/notes, highlighting works, performance acceptable with 1000+ tasks
+  **Files:** `src/components/views/SearchView.tsx`, `src/hooks/useSearch.ts`, `src/lib/utils/search.ts`
+  **Tests:** Search finds tasks by title/description/notes, highlighting works, performance acceptable with 1000+ tasks
 
 ### Chunk 7.9: App Integration - Wire Everything Together
+
 <!-- status: completed -->
 <!-- depends_on: 7.8 -->
 <!-- effort: small -->
+
 - Update App.tsx to import and render MainLayout
 - Wire Sidebar, Header, TaskListContainer into MainLayout
 - Connect view routing so clicking sidebar items shows the correct view
 - Ensure QuickCapture is visible and functional
 - Verify the app renders all components from entry point
-**Files:** `src/App.tsx`, `src/components/layout/MainLayout.tsx`
-**Tests:** App renders with sidebar, task list, and quick capture. Navigation between views works.
+  **Files:** `src/App.tsx`, `src/components/layout/MainLayout.tsx`
+  **Tests:** App renders with sidebar, task list, and quick capture. Navigation between views works.
 
 ## Phase 8: Data Import/Export
+
 <!-- SKIPPED - Not needed for MVP -->
 <!-- status: pending -->
 
 ### Chunk 8.1: JSON Export
-<!-- status: completed -->
+<!-- last_error: Pipeline failed at step: re-anchor -->
+
+<!-- status: failed -->
 <!-- depends_on: 2.2 -->
 <!-- effort: small -->
+
 - Export all tasks as JSON file download
 - Proper JSON formatting
-**Files:** `src/lib/export/jsonExport.ts`
-**Tests:** Export creates valid JSON with all task data
+  **Files:** `src/lib/export/jsonExport.ts`
+  **Tests:** Export creates valid JSON with all task data
 
 ### Chunk 8.2: JSON Import with Validation
-<!-- status: completed -->
+<!-- last_error: Pipeline failed at step: re-anchor -->
+
+<!-- status: failed -->
 <!-- depends_on: 8.1, 2.6 -->
 <!-- effort: medium -->
+
 - Import JSON with validation
 - Merge mode (add to existing) and replace mode
-**Files:** `src/lib/import/jsonImport.ts`
-**Tests:** Import validates data, merge/replace modes work correctly
+  **Files:** `src/lib/import/jsonImport.ts`
+  **Tests:** Import validates data, merge/replace modes work correctly
 
 ### Chunk 8.3: Import Conflict Detection
-<!-- status: completed -->
+<!-- last_error: Pipeline failed at step: re-anchor -->
+
+<!-- status: failed -->
 <!-- depends_on: 8.2 -->
 <!-- effort: small -->
+
 - Conflict detection logic (duplicate IDs)
 - Undo import capability (store pre-import state)
-**Files:** `src/lib/import/conflictDetection.ts`, `src/lib/import/importUndo.ts`
-**Tests:** Conflicts detected correctly, undo restores previous state
+  **Files:** `src/lib/import/conflictDetection.ts`, `src/lib/import/importUndo.ts`
+  **Tests:** Conflicts detected correctly, undo restores previous state
 
 ### Chunk 8.4: Import/Export UI Panel
-<!-- status: completed -->
+<!-- last_error: Pipeline failed at step: re-anchor -->
+
+<!-- status: failed -->
 <!-- depends_on: 8.3, 3.4, 3.6 -->
 <!-- effort: medium -->
+
 - Import/Export settings panel
 - File picker for import
 - Download button for export
 - Conflict resolution UI
 - Undo import button
-**Files:** `src/components/settings/ImportExportPanel.tsx`
-**Tests:** UI works end-to-end, conflicts shown to user
+  **Files:** `src/components/settings/ImportExportPanel.tsx`
+  **Tests:** UI works end-to-end, conflicts shown to user
 
 ### Chunk 8.5: CSV Export
-<!-- status: completed -->
+<!-- last_error: Pipeline failed at step: re-anchor -->
+
+<!-- status: failed -->
 <!-- depends_on: 8.1 -->
 <!-- effort: small -->
+
 - Export tasks as CSV (flattened structure)
 - Handle arrays (tags) as comma-separated in cell
 - Proper escaping for special characters
-**Files:** `src/lib/export/csvExport.ts`
-**Tests:** CSV opens correctly in Excel/Sheets, special characters handled
+  **Files:** `src/lib/export/csvExport.ts`
+  **Tests:** CSV opens correctly in Excel/Sheets, special characters handled
 
 ### Chunk 8.6: Format Detector and Plain Text Import
-<!-- status: completed -->
+<!-- last_error: Pipeline failed at step: re-anchor -->
+
+<!-- status: failed -->
 <!-- depends_on: 8.2 -->
 <!-- effort: small -->
+
 - Format auto-detection
 - Import from plain text (one task per line)
-**Files:** `src/lib/import/formatDetector.ts`, `src/lib/import/plainTextImport.ts`
-**Tests:** Detection works, plain text creates tasks
+  **Files:** `src/lib/import/formatDetector.ts`, `src/lib/import/plainTextImport.ts`
+  **Tests:** Detection works, plain text creates tasks
 
 ### Chunk 8.7: Todoist Import
-<!-- status: completed -->
+<!-- last_error: Pipeline failed at step: re-anchor -->
+
+<!-- status: failed -->
 <!-- depends_on: 8.6 -->
 <!-- effort: medium -->
+
 - Import from Todoist JSON export format
 - Field mapping from Todoist to TaskFlow schema
-**Files:** `src/lib/import/todoistImport.ts`
-**Tests:** Todoist format imports correctly
+  **Files:** `src/lib/import/todoistImport.ts`
+  **Tests:** Todoist format imports correctly
 
 ## Phase 9: PWA & Performance
-<!-- status: completed -->
+
+<!-- status: pending -->
 
 ### Chunk 9.1: PWA Plugin and Manifest
-<!-- status: completed -->
+<!-- last_error: Pipeline failed at step: re-anchor -->
+
+<!-- status: failed -->
 <!-- depends_on: 1.1 -->
 <!-- effort: small -->
+
 - Vite PWA plugin configuration
 - Web app manifest with app info
-**Files:** `vite.config.ts` (update), `public/manifest.json`
-**Tests:** Manifest valid, PWA plugin configured
+  **Files:** `vite.config.ts` (update), `public/manifest.json`
+  **Tests:** Manifest valid, PWA plugin configured
 
 ### Chunk 9.2: Service Worker and Offline
-<!-- status: completed -->
+<!-- last_error: Pipeline failed at step: re-anchor -->
+
+<!-- status: failed -->
 <!-- depends_on: 9.1 -->
 <!-- effort: small -->
+
 - Service worker setup
 - Offline fallback page
 - Install prompt handling
-**Files:** `src/sw.ts`, `public/offline.html`
-**Tests:** App works offline, install prompt shows
+  **Files:** `src/sw.ts`, `public/offline.html`
+  **Tests:** App works offline, install prompt shows
 
 ### Chunk 9.3: PWA Icons
-<!-- status: completed -->
+<!-- last_error: Pipeline failed at step: re-anchor -->
+
+<!-- status: failed -->
 <!-- depends_on: 9.1 -->
 <!-- effort: small -->
+
 - Generate PWA icons at required sizes
 - Configure icon paths in manifest
-**Files:** `public/icons/*`, `public/manifest.json` (update)
-**Tests:** Icons display correctly, app installable
+  **Files:** `public/icons/*`, `public/manifest.json` (update)
+  **Tests:** Icons display correctly, app installable
 
 ### Chunk 9.4: Code Splitting and Lazy Loading
-<!-- status: completed -->
+<!-- last_error: Pipeline failed at step: re-anchor -->
+
+<!-- status: failed -->
 <!-- depends_on: 4.2, 7.1 -->
 <!-- effort: medium -->
+
 - Code splitting by route/view
 - Lazy load detail panel and modals
 - React.lazy and Suspense setup
-**Files:** `src/App.tsx` (update), `src/components/views/index.ts`
-**Tests:** Views load lazily, bundle split confirmed
+  **Files:** `src/App.tsx` (update), `src/components/views/index.ts`
+  **Tests:** Views load lazily, bundle split confirmed
 
 ### Chunk 9.5: Selector Memoization
-<!-- status: completed -->
+<!-- last_error: Pipeline failed at step: re-anchor -->
+
+<!-- status: failed -->
 <!-- depends_on: 2.4 -->
 <!-- effort: small -->
+
 - Memoization of expensive selectors
 - React.memo for heavy components
-**Files:** `src/stores/selectors.ts` (update)
-**Tests:** Re-renders minimized, selectors cached
+  **Files:** `src/stores/selectors.ts` (update)
+  **Tests:** Re-renders minimized, selectors cached
 
 ### Chunk 9.6: Bundle Analysis and Optimization
-<!-- status: completed -->
+<!-- last_error: Pipeline failed at step: re-anchor -->
+
+<!-- status: failed -->
 <!-- depends_on: 9.4 -->
 <!-- effort: small -->
+
 - Bundle analysis tooling
 - Identify and remove unused code
 - Tree shaking verification
-**Files:** `vite.config.ts` (update)
-**Tests:** Bundle < 200KB gzipped
+  **Files:** `vite.config.ts` (update)
+  **Tests:** Bundle < 200KB gzipped
 
 ### Chunk 9.7: Performance Tuning
-<!-- status: completed -->
+<!-- last_error: Pipeline failed at step: re-anchor -->
+
+<!-- status: failed -->
 <!-- depends_on: 9.6 -->
 <!-- effort: small -->
+
 - Prefetch critical resources
 - Lighthouse audit and fixes
-**Files:** `index.html` (update), `vite.config.ts` (update)
-**Tests:** FCP < 1.5s, TTI < 3s (Lighthouse audit)
+  **Files:** `index.html` (update), `vite.config.ts` (update)
+  **Tests:** FCP < 1.5s, TTI < 3s (Lighthouse audit)
 
 ### Chunk 9.8: Auto-Save and Crash Recovery
-<!-- status: completed -->
+<!-- last_error: Pipeline failed at step: re-anchor -->
+
+<!-- status: failed -->
 <!-- depends_on: 2.2, 3.7 -->
 <!-- effort: small -->
+
 - Auto-save state every 30 seconds
 - Restore state on crash/reload
 - Last saved timestamp tracking
-**Files:** `src/hooks/useAutoSave.ts`
-**Tests:** State recovers after simulated crash
+  **Files:** `src/hooks/useAutoSave.ts`
+  **Tests:** State recovers after simulated crash
 
 ### Chunk 9.9: Sync Status Indicator
-<!-- status: completed -->
+<!-- last_error: Pipeline failed at step: re-anchor -->
+
+<!-- status: failed -->
 <!-- depends_on: 9.8 -->
 <!-- effort: small -->
+
 - Sync status indicator component
 - Last saved timestamp display
-**Files:** `src/components/ui/SyncStatus.tsx`
-**Tests:** Sync indicator updates correctly
+  **Files:** `src/components/ui/SyncStatus.tsx`
+  **Tests:** Sync indicator updates correctly
 
 ## Phase 10: Accessibility & Polish
-<!-- status: completed -->
+
+<!-- status: pending -->
 
 ### Chunk 10.1: Layout ARIA and Landmarks
-<!-- status: completed -->
+<!-- last_error: Pipeline failed at step: re-anchor -->
+
+<!-- status: failed -->
 <!-- depends_on: 3.11 -->
 <!-- effort: small -->
+
 - Landmark regions for layout (main, nav, aside)
 - Basic focus order audit
-**Files:** `src/components/layout/MainLayout.tsx` (update), `src/lib/utils/a11y.ts`
-**Tests:** Landmarks present, focus order logical
+  **Files:** `src/components/layout/MainLayout.tsx` (update), `src/lib/utils/a11y.ts`
+  **Tests:** Landmarks present, focus order logical
 
 ### Chunk 10.2: Task List ARIA
-<!-- status: completed -->
+<!-- last_error: Pipeline failed at step: re-anchor -->
+
+<!-- status: failed -->
 <!-- depends_on: 10.1, 4.2, 6.1 -->
 <!-- effort: medium -->
+
 - Add proper ARIA labels to task list items
 - Live regions for list changes announcements
 - Focus management for keyboard navigation
-**Files:** `src/components/task/TaskList.tsx` (update), `src/components/task/TaskItem.tsx` (update)
-**Tests:** Axe-core passes on task list, screen reader announces changes
+  **Files:** `src/components/task/TaskList.tsx` (update), `src/components/task/TaskItem.tsx` (update)
+  **Tests:** Axe-core passes on task list, screen reader announces changes
 
 ### Chunk 10.3: Component ARIA Audit
-<!-- status: completed -->
+<!-- last_error: Pipeline failed at step: re-anchor -->
+
+<!-- status: failed -->
 <!-- depends_on: 10.2 -->
 <!-- effort: small -->
+
 - ARIA labels on all remaining interactive elements
 - Focus visible states audit (2px outline)
-**Files:** Multiple component updates
-**Tests:** Axe-core passes, screen reader testing with VoiceOver
+  **Files:** Multiple component updates
+  **Tests:** Axe-core passes, screen reader testing with VoiceOver
 
 ### Chunk 10.4: Reduced Motion Support
-<!-- status: completed -->
+<!-- last_error: Pipeline failed at step: re-anchor -->
+
+<!-- status: failed -->
 <!-- depends_on: 4.5 -->
 <!-- effort: small -->
+
 - Respect prefers-reduced-motion media query
 - Centralized motion tokens
-**Files:** `src/styles/animations.css` (update)
-**Tests:** Reduced motion disables animations
+  **Files:** `src/styles/animations.css` (update)
+  **Tests:** Reduced motion disables animations
 
 ### Chunk 10.5: Animation Polish
-<!-- status: completed -->
+<!-- last_error: Pipeline failed at step: re-anchor -->
+
+<!-- status: failed -->
 <!-- depends_on: 10.4 -->
 <!-- effort: small -->
+
 - Audit all animations for 150ms/200ms timing
 - Polish checkbox "pop" animation
 - Add missing transitions
-**Files:** `src/components/ui/Checkbox.tsx` (update), `src/styles/animations.css` (update)
-**Tests:** All animations smooth, timing correct
+  **Files:** `src/components/ui/Checkbox.tsx` (update), `src/styles/animations.css` (update)
+  **Tests:** All animations smooth, timing correct
 
 ### Chunk 10.6: Mobile Layout
-<!-- status: completed -->
+<!-- last_error: Pipeline failed at step: re-anchor -->
+
+<!-- status: failed -->
 <!-- depends_on: 3.11 -->
 <!-- effort: medium -->
+
 - Mobile-optimized task detail (full screen)
 - Mobile navigation patterns
 - Single column layout on mobile
-**Files:** `src/components/layout/MobileLayout.tsx`
-**Tests:** Layout correct at mobile breakpoint
+  **Files:** `src/components/layout/MobileLayout.tsx`
+  **Tests:** Layout correct at mobile breakpoint
 
 ### Chunk 10.7: Touch Target Sizing
-<!-- status: completed -->
+<!-- last_error: Pipeline failed at step: re-anchor -->
+
+<!-- status: failed -->
 <!-- depends_on: 10.6 -->
 <!-- effort: small -->
+
 - Touch targets 44x44px minimum audit
 - Fix undersized touch targets
-**Files:** Multiple component updates
-**Tests:** All touch targets meet 44x44px minimum
+  **Files:** Multiple component updates
+  **Tests:** All touch targets meet 44x44px minimum
 
 ### Chunk 10.8: Touch Gestures
-<!-- status: completed -->
+<!-- last_error: Pipeline failed at step: re-anchor -->
+
+<!-- status: failed -->
 <!-- depends_on: 10.7 -->
 <!-- effort: medium -->
+
 - Touch gesture support (swipe to complete)
 - Swipe to delete
-**Files:** `src/hooks/useTouchGestures.ts`, component updates
-**Tests:** Touch gestures work on mobile devices
+  **Files:** `src/hooks/useTouchGestures.ts`, component updates
+  **Tests:** Touch gestures work on mobile devices
 
 ## Phase 11: Testing & Documentation
-<!-- status: completed -->
+
+<!-- status: pending -->
 
 ### Chunk 11.1: Utility Function Tests
-<!-- status: completed -->
+<!-- last_error: Pipeline failed at step: re-anchor -->
+
+<!-- status: failed -->
 <!-- depends_on: 1.6, 1.7, 1.8 -->
 <!-- effort: small -->
+
 - Comprehensive tests for UUID utilities
 - Comprehensive tests for date utilities
 - Comprehensive tests for recurrence utilities
-**Files:** `src/lib/utils/*.test.ts`
-**Tests:** 90%+ coverage on utility functions
+  **Files:** `src/lib/utils/*.test.ts`
+  **Tests:** 90%+ coverage on utility functions
 
 ### Chunk 11.2: Store Tests
-<!-- status: completed -->
+<!-- last_error: Pipeline failed at step: re-anchor -->
+
+<!-- status: failed -->
 <!-- depends_on: 2.2, 2.4, 2.5 -->
 <!-- effort: medium -->
+
 - Tests for task store actions
 - Tests for view store and selectors
 - Tests for UI store
-**Files:** `src/stores/*.test.ts`
-**Tests:** Store actions tested, selectors return correct data
+  **Files:** `src/stores/*.test.ts`
+  **Tests:** Store actions tested, selectors return correct data
 
 ### Chunk 11.3: Validation Tests
-<!-- status: completed -->
+<!-- last_error: Pipeline failed at step: re-anchor -->
+
+<!-- status: failed -->
 <!-- depends_on: 2.1, 2.6 -->
 <!-- effort: small -->
+
 - Tests for task validation schema
 - Tests for import validation schema
-**Files:** `src/lib/validation/*.test.ts`
-**Tests:** Validation edge cases covered
+  **Files:** `src/lib/validation/*.test.ts`
+  **Tests:** Validation edge cases covered
 
 ### Chunk 11.4: NLP Tests
-<!-- status: completed -->
+<!-- last_error: Pipeline failed at step: re-anchor -->
+
+<!-- status: failed -->
 <!-- depends_on: 6.9 -->
 <!-- effort: medium -->
+
 - Comprehensive tests for NLP parser
 - Test all example strings from spec
 - Edge case tests
-**Files:** `src/lib/nlp/*.test.ts`
-**Tests:** All NLP patterns tested, edge cases handled
+  **Files:** `src/lib/nlp/*.test.ts`
+  **Tests:** All NLP patterns tested, edge cases handled
 
 ### Chunk 11.5: CRUD Integration Tests
-<!-- status: completed -->
+<!-- last_error: Pipeline failed at step: re-anchor -->
+
+<!-- status: failed -->
 <!-- depends_on: 11.2, 4.13 -->
 <!-- effort: medium -->
+
 - Task CRUD flow tests
 - Form validation tests
-**Files:** `src/tests/integration/crud.test.tsx`
-**Tests:** Create, read, update, delete flows work end-to-end
+  **Files:** `src/tests/integration/crud.test.tsx`
+  **Tests:** Create, read, update, delete flows work end-to-end
 
 ### Chunk 11.6: View and Filter Integration Tests
-<!-- status: completed -->
+<!-- last_error: Pipeline failed at step: re-anchor -->
+
+<!-- status: failed -->
 <!-- depends_on: 11.5, 7.1 -->
 <!-- effort: small -->
+
 - Filtering and view switching tests
 - Search tests
-**Files:** `src/tests/integration/views.test.tsx`
-**Tests:** View filtering works correctly
+  **Files:** `src/tests/integration/views.test.tsx`
+  **Tests:** View filtering works correctly
 
 ### Chunk 11.7: Keyboard Navigation Integration Tests
-<!-- status: completed -->
+<!-- last_error: Pipeline failed at step: re-anchor -->
+
+<!-- status: failed -->
 <!-- depends_on: 11.5, 6.1 -->
 <!-- effort: small -->
+
 - Keyboard navigation tests
 - Shortcut tests
-**Files:** `src/tests/integration/keyboard.test.tsx`
-**Tests:** Keyboard navigation works as specified
+  **Files:** `src/tests/integration/keyboard.test.tsx`
+  **Tests:** Keyboard navigation works as specified
 
 ### Chunk 11.8: Playwright Setup
-<!-- status: completed -->
+<!-- last_error: Pipeline failed at step: re-anchor -->
+
+<!-- status: failed -->
 <!-- depends_on: 11.5 -->
 <!-- effort: small -->
+
 - Playwright configuration
 - One smoke test
-**Files:** `playwright.config.ts`, `e2e/smoke.spec.ts`
-**Tests:** Playwright runs, smoke test passes
+  **Files:** `playwright.config.ts`, `e2e/smoke.spec.ts`
+  **Tests:** Playwright runs, smoke test passes
 
 ### Chunk 11.9: E2E Happy Path Tests
-<!-- status: completed -->
+<!-- last_error: Pipeline failed at step: re-anchor -->
+
+<!-- status: failed -->
 <!-- depends_on: 11.8 -->
 <!-- effort: medium -->
+
 - Happy path E2E tests for main features
 - Task creation, completion, filtering flows
-**Files:** `e2e/happyPath.spec.ts`
-**Tests:** Happy path E2E passes
+  **Files:** `e2e/happyPath.spec.ts`
+  **Tests:** Happy path E2E passes
 
 ### Chunk 11.10: E2E Visual Regression
-<!-- status: completed -->
+<!-- last_error: Pipeline failed at step: re-anchor -->
+
+<!-- status: failed -->
 <!-- depends_on: 11.9 -->
 <!-- effort: small -->
+
 - Visual regression screenshots
 - Baseline establishment
-**Files:** `e2e/visual.spec.ts`
-**Tests:** Visual snapshots baseline established
+  **Files:** `e2e/visual.spec.ts`
+  **Tests:** Visual snapshots baseline established
 
 ### Chunk 11.11: E2E Accessibility Tests
-<!-- status: completed -->
+<!-- last_error: Pipeline failed at step: re-anchor -->
+
+<!-- status: failed -->
 <!-- depends_on: 11.9 -->
 <!-- effort: small -->
+
 - Accessibility E2E tests with axe-core
 - WCAG 2.1 AA compliance verification
-**Files:** `e2e/a11y.spec.ts`
-**Tests:** Axe-core E2E passes, no critical a11y issues
+  **Files:** `e2e/a11y.spec.ts`
+  **Tests:** Axe-core E2E passes, no critical a11y issues
