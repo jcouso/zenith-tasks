@@ -81,6 +81,7 @@ function getViewState(): ViewState {
     selectedTags: state.selectedTags,
     selectedProject: state.selectedProject,
     dateRange: state.dateRange,
+    projectsViewFilter: state.projectsViewFilter,
   };
 }
 

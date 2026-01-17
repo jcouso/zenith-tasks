@@ -37,6 +37,18 @@ export interface DateRange {
 }
 
 /**
+ * Project filter type for Projects View.
+ * Uses discriminated union for explicit filter states:
+ * - 'all': Show all projects
+ * - 'project': Filter to a specific project by normalized key
+ * - 'unassigned': Filter to tasks without a project
+ */
+export type ProjectsViewFilter =
+  | { type: 'all' }
+  | { type: 'project'; key: string }
+  | { type: 'unassigned' };
+
+/**
  * View store state shape.
  */
 export interface ViewState {
@@ -50,6 +62,8 @@ export interface ViewState {
   selectedProject: string | null;
   /** Custom date range for upcoming view (null uses default 7 days) */
   dateRange: DateRange | null;
+  /** Filter for Projects View (defaults to showing all projects) */
+  projectsViewFilter: ProjectsViewFilter;
 }
 
 /**
@@ -70,6 +84,10 @@ export interface ViewActions {
   setProjectFilter: (project: string | null) => void;
   /** Set custom date range for upcoming view */
   setDateRange: (range: DateRange | null) => void;
+  /** Set filter for Projects View */
+  setProjectsViewFilter: (filter: ProjectsViewFilter) => void;
+  /** Clear Projects View filter (reset to 'all') */
+  clearProjectsViewFilter: () => void;
   /** Clear all filters but preserve current view */
   clearAllFilters: () => void;
   /** Reset to default state (inbox view, no filters) */

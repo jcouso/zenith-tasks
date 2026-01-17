@@ -1,7 +1,12 @@
 // src/stores/viewStore.ts
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { ViewStore, ViewState, ViewType, DateRange } from './types';
+import type { ViewStore, ViewState, ViewType, DateRange, ProjectsViewFilter } from './types';
+
+/**
+ * Default projects view filter (show all projects).
+ */
+const DEFAULT_PROJECTS_VIEW_FILTER: ProjectsViewFilter = { type: 'all' };
 
 /**
  * Default state for the view store.
@@ -12,6 +17,7 @@ const DEFAULT_VIEW_STATE: ViewState = {
   selectedTags: [],
   selectedProject: null,
   dateRange: null,
+  projectsViewFilter: DEFAULT_PROJECTS_VIEW_FILTER,
 };
 
 /**
@@ -48,7 +54,13 @@ export const useViewStore = create<ViewStore>()(
 
       // Switch to a different view
       setView: (view: ViewType): void => {
-        set({ currentView: view });
+        const currentView = get().currentView;
+        // Reset projectsViewFilter when switching away from projects view
+        if (currentView === 'projects' && view !== 'projects') {
+          set({ currentView: view, projectsViewFilter: DEFAULT_PROJECTS_VIEW_FILTER });
+        } else {
+          set({ currentView: view });
+        }
       },
 
       // Update search query with debouncing
@@ -109,6 +121,16 @@ export const useViewStore = create<ViewStore>()(
         set({ dateRange: range });
       },
 
+      // Set filter for Projects View
+      setProjectsViewFilter: (filter: ProjectsViewFilter): void => {
+        set({ projectsViewFilter: filter });
+      },
+
+      // Clear Projects View filter (reset to 'all')
+      clearProjectsViewFilter: (): void => {
+        set({ projectsViewFilter: DEFAULT_PROJECTS_VIEW_FILTER });
+      },
+
       // Clear all filters but preserve current view
       clearAllFilters: (): void => {
         set({
@@ -116,6 +138,7 @@ export const useViewStore = create<ViewStore>()(
           selectedTags: [],
           selectedProject: null,
           dateRange: null,
+          projectsViewFilter: DEFAULT_PROJECTS_VIEW_FILTER,
         });
       },
 
@@ -144,6 +167,7 @@ export function getViewState(): ViewState {
     selectedTags: state.selectedTags,
     selectedProject: state.selectedProject,
     dateRange: state.dateRange,
+    projectsViewFilter: state.projectsViewFilter,
   };
 }
 

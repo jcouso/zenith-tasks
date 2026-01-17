@@ -10,7 +10,21 @@ import {
   isAfter,
   parseISO,
 } from 'date-fns';
-import type { Task, ViewType, ViewState, DateString, DateRange, ViewCounts } from './types';
+import type {
+  Task,
+  ViewType,
+  ViewState,
+  DateString,
+  DateRange,
+  ViewCounts,
+  ProjectsViewFilter,
+} from './types';
+import {
+  normalizeProjectKey,
+  getProjectDisplayLabel,
+  compareProjectKeys,
+  UNASSIGNED_PROJECT_KEY,
+} from '@/utils/projectUtils';
 
 /**
  * Parse a date string to a Date object.
@@ -417,6 +431,100 @@ export function selectAllProjectsFromTasks(tasks: Task[]): string[] {
   }
 
   return Array.from(projectsSet).sort();
+}
+
+// ============================================================================
+// Project Group Selectors (for Projects View)
+// ============================================================================
+
+/**
+ * Represents a project group with normalized key, display label, tasks, and count.
+ */
+export interface ProjectGroup {
+  /** Normalized project key (lowercase, trimmed, or UNASSIGNED_PROJECT_KEY) */
+  projectKey: string;
+  /** Display label for the group header */
+  displayLabel: string;
+  /** Tasks in this group, sorted by order */
+  tasks: Task[];
+  /** Total count of tasks in the group */
+  totalCount: number;
+}
+
+/**
+ * Select tasks grouped by project using normalized keys.
+ * Returns an array of ProjectGroup objects sorted alphabetically with unassigned last.
+ * Excludes archived tasks.
+ *
+ * Key design decisions:
+ * - Uses normalizeProjectKey for consistent grouping (handles null, empty, whitespace)
+ * - Uses UNASSIGNED_PROJECT_KEY sentinel to prevent collision with real "No Project" names
+ * - Preserves original display label (with proper casing)
+ * - Sorts groups alphabetically with unassigned last
+ * - Sorts tasks within each group by order field
+ *
+ * @param tasks - All tasks
+ * @returns Array of ProjectGroup objects
+ */
+export function selectProjectGroups(tasks: Task[]): ProjectGroup[] {
+  // Map from normalized key to { displayLabel, tasks }
+  const groupMap = new Map<string, { displayLabel: string; tasks: Task[] }>();
+
+  for (const task of tasks) {
+    if (task.status === 'archived') continue;
+
+    const key = normalizeProjectKey(task.project);
+    const display = getProjectDisplayLabel(task.project);
+
+    const existingGroup = groupMap.get(key);
+    if (existingGroup) {
+      existingGroup.tasks.push(task);
+    } else {
+      groupMap.set(key, { displayLabel: display, tasks: [task] });
+    }
+  }
+
+  // Build ProjectGroup array
+  const groups: ProjectGroup[] = [];
+  for (const [projectKey, data] of groupMap) {
+    // Sort tasks within each group by order field
+    data.tasks.sort((a, b) => a.order - b.order);
+
+    groups.push({
+      projectKey,
+      displayLabel: data.displayLabel,
+      tasks: data.tasks,
+      totalCount: data.tasks.length,
+    });
+  }
+
+  // Sort groups alphabetically with unassigned last
+  groups.sort((a, b) => compareProjectKeys(a.projectKey, b.projectKey));
+
+  return groups;
+}
+
+/**
+ * Filter project groups based on the ProjectsViewFilter.
+ *
+ * @param groups - Array of ProjectGroup objects
+ * @param filter - The current filter state
+ * @returns Filtered array of ProjectGroup objects
+ */
+export function selectFilteredProjectGroups(
+  groups: ProjectGroup[],
+  filter: ProjectsViewFilter
+): ProjectGroup[] {
+  if (filter.type === 'all') {
+    return groups;
+  }
+
+  if (filter.type === 'unassigned') {
+    return groups.filter((g) => g.projectKey === UNASSIGNED_PROJECT_KEY);
+  }
+
+  // filter.type === 'project'
+  return groups.filter((g) => g.projectKey === filter.key);
 }
 
 // ============================================================================

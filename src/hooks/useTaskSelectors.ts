@@ -37,6 +37,7 @@ export function useFilteredTaskList(): Task[] {
       selectedTags,
       selectedProject,
       dateRange,
+      projectsViewFilter: { type: 'all' },
     }),
     [currentView, searchQuery, selectedTags, selectedProject, dateRange]
   );
@@ -146,6 +147,7 @@ export function useViewState(): ViewState {
       selectedTags,
       selectedProject,
       dateRange,
+      projectsViewFilter: { type: 'all' },
     }),
     [currentView, searchQuery, selectedTags, selectedProject, dateRange]
   );

@@ -12,3 +12,6 @@ export type { TodayViewProps } from './TodayView';
 
 export { SomedayView, default as SomedayViewDefault } from './SomedayView';
 export type { SomedayViewProps } from './SomedayView';
+
+export { ProjectsView, default as ProjectsViewDefault } from './ProjectsView';
+export type { ProjectsViewProps } from './ProjectsView';
