@@ -703,6 +703,9 @@ const viewSelectors: Record<ViewType, ViewSelectorFn> = {
   projects: (task) => task.status !== 'archived',
 
   tags: (task) => task.status !== 'archived',
+
+  // Search view - filtering is handled by the search store
+  search: (task) => task.status !== 'archived',
 };
 
 // ============================================================================
@@ -836,6 +839,7 @@ export function selectViewCounts(tasks: Task[], now: Date = new Date()): ViewCou
     tags: 0,
     all: 0,
     completed: 0,
+    search: 0, // Search count is handled by the search store
   };
 
   const thirtyDaysAgo = subDays(now, 30);

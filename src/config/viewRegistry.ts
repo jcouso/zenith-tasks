@@ -20,7 +20,8 @@ export type ViewIconId =
   | 'folder'
   | 'tag'
   | 'list'
-  | 'check-circle';
+  | 'check-circle'
+  | 'search';
 
 /**
  * Metadata for a single view in the sidebar navigation.
@@ -92,6 +93,12 @@ export const VIEW_META: Record<ViewId, ViewMeta> = {
     iconId: 'check-circle',
     showCount: false,
   },
+  search: {
+    id: 'search',
+    label: 'Search',
+    iconId: 'search',
+    showCount: false,
+  },
 };
 
 /**
@@ -107,6 +114,7 @@ export const SIDEBAR_NAV_ORDER: ViewId[] = [
   'tags',
   'all',
   'completed',
+  'search',
 ];
 
 /**

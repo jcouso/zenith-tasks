@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 import { useKeyboardManager } from '@/contexts/KeyboardManager';
 import { useUIStore } from '@/stores/uiStore';
+import { useViewStore } from '@/stores/viewStore';
 import { Keys } from '@/types/keyboard';
 
 /**
@@ -10,7 +11,7 @@ import { Keys } from '@/types/keyboard';
  *
  * Currently registers:
  * - '?' - Toggle keyboard shortcuts modal
- * - '/' - Focus search (TODO: implement when search is added)
+ * - '/' - Focus search (navigates to search view)
  * - 'Cmd/Ctrl+K' - Open command palette (TODO: implement when palette is added)
  *
  * These shortcuts are suppressed when:
@@ -26,6 +27,9 @@ export function useGlobalShortcuts(enabled = true): void {
   const isShortcutsModalOpen = useUIStore((state) => state.isShortcutsModalOpen);
   const toggleShortcutsModal = useUIStore((state) => state.toggleShortcutsModal);
   const setActiveOverlay = useUIStore((state) => state.setActiveOverlay);
+
+  // Get view store for search navigation
+  const setView = useViewStore((state) => state.setView);
 
   useEffect(() => {
     if (!enabled) return;
@@ -50,10 +54,24 @@ export function useGlobalShortcuts(enabled = true): void {
       })
     );
 
+    // / - Focus search (navigate to search view)
+    // The search view will auto-focus the input on mount
+    unregisters.push(
+      register({
+        id: 'global-focus-search',
+        key: Keys.SLASH,
+        scope: 'global',
+        handler: () => {
+          setView('search');
+        },
+        description: 'Focus search',
+      })
+    );
+
     return () => {
       unregisters.forEach((unregister) => unregister());
     };
-  }, [enabled, register, isShortcutsModalOpen, toggleShortcutsModal, setActiveOverlay]);
+  }, [enabled, register, isShortcutsModalOpen, toggleShortcutsModal, setActiveOverlay, setView]);
 
   // Sync modal state with activeOverlay when shortcuts modal changes
   // This handles cases where the modal is closed via Escape or backdrop click

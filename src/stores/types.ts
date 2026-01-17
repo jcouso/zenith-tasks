@@ -10,7 +10,6 @@ export type { Task, TaskStatus, TaskPriority, Subtask, Note, RecurrenceRule };
 
 /**
  * Available view types for the application.
- * Note: 'search' is NOT a view type - search is a filter that operates on any view.
  */
 export type ViewType =
   | 'inbox'
@@ -20,7 +19,8 @@ export type ViewType =
   | 'projects'
   | 'tags'
   | 'all'
-  | 'completed';
+  | 'completed'
+  | 'search';
 
 /**
  * Branded type for ISO date strings (YYYY-MM-DD format).

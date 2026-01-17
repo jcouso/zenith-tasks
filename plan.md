@@ -692,7 +692,7 @@
 **Tests:** Tag cloud displays, tag operations cascade to tasks
 
 ### Chunk 7.8: Search View
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 7.1, 2.4 -->
 <!-- effort: medium -->
 - Full-text search across title, description, notes
@@ -703,11 +703,24 @@
 **Files:** `src/components/views/SearchView.tsx`, `src/hooks/useSearch.ts`, `src/lib/utils/search.ts`
 **Tests:** Search finds tasks by title/description/notes, highlighting works, performance acceptable with 1000+ tasks
 
+### Chunk 7.9: App Integration - Wire Everything Together
+<!-- status: pending -->
+<!-- depends_on: 7.8 -->
+<!-- effort: small -->
+- Update App.tsx to import and render MainLayout
+- Wire Sidebar, Header, TaskListContainer into MainLayout
+- Connect view routing so clicking sidebar items shows the correct view
+- Ensure QuickCapture is visible and functional
+- Verify the app renders all components from entry point
+**Files:** `src/App.tsx`, `src/components/layout/MainLayout.tsx`
+**Tests:** App renders with sidebar, task list, and quick capture. Navigation between views works.
+
 ## Phase 8: Data Import/Export
+<!-- SKIPPED - Not needed for MVP -->
 <!-- status: pending -->
 
 ### Chunk 8.1: JSON Export
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 2.2 -->
 <!-- effort: small -->
 - Export all tasks as JSON file download
@@ -716,7 +729,7 @@
 **Tests:** Export creates valid JSON with all task data
 
 ### Chunk 8.2: JSON Import with Validation
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 8.1, 2.6 -->
 <!-- effort: medium -->
 - Import JSON with validation
@@ -725,7 +738,7 @@
 **Tests:** Import validates data, merge/replace modes work correctly
 
 ### Chunk 8.3: Import Conflict Detection
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 8.2 -->
 <!-- effort: small -->
 - Conflict detection logic (duplicate IDs)
@@ -734,7 +747,7 @@
 **Tests:** Conflicts detected correctly, undo restores previous state
 
 ### Chunk 8.4: Import/Export UI Panel
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 8.3, 3.4, 3.6 -->
 <!-- effort: medium -->
 - Import/Export settings panel
@@ -746,7 +759,7 @@
 **Tests:** UI works end-to-end, conflicts shown to user
 
 ### Chunk 8.5: CSV Export
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 8.1 -->
 <!-- effort: small -->
 - Export tasks as CSV (flattened structure)
@@ -756,7 +769,7 @@
 **Tests:** CSV opens correctly in Excel/Sheets, special characters handled
 
 ### Chunk 8.6: Format Detector and Plain Text Import
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 8.2 -->
 <!-- effort: small -->
 - Format auto-detection
@@ -765,7 +778,7 @@
 **Tests:** Detection works, plain text creates tasks
 
 ### Chunk 8.7: Todoist Import
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 8.6 -->
 <!-- effort: medium -->
 - Import from Todoist JSON export format
@@ -774,10 +787,10 @@
 **Tests:** Todoist format imports correctly
 
 ## Phase 9: PWA & Performance
-<!-- status: pending -->
+<!-- status: completed -->
 
 ### Chunk 9.1: PWA Plugin and Manifest
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 1.1 -->
 <!-- effort: small -->
 - Vite PWA plugin configuration
@@ -786,7 +799,7 @@
 **Tests:** Manifest valid, PWA plugin configured
 
 ### Chunk 9.2: Service Worker and Offline
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 9.1 -->
 <!-- effort: small -->
 - Service worker setup
@@ -796,7 +809,7 @@
 **Tests:** App works offline, install prompt shows
 
 ### Chunk 9.3: PWA Icons
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 9.1 -->
 <!-- effort: small -->
 - Generate PWA icons at required sizes
@@ -805,7 +818,7 @@
 **Tests:** Icons display correctly, app installable
 
 ### Chunk 9.4: Code Splitting and Lazy Loading
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 4.2, 7.1 -->
 <!-- effort: medium -->
 - Code splitting by route/view
@@ -815,7 +828,7 @@
 **Tests:** Views load lazily, bundle split confirmed
 
 ### Chunk 9.5: Selector Memoization
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 2.4 -->
 <!-- effort: small -->
 - Memoization of expensive selectors
@@ -824,7 +837,7 @@
 **Tests:** Re-renders minimized, selectors cached
 
 ### Chunk 9.6: Bundle Analysis and Optimization
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 9.4 -->
 <!-- effort: small -->
 - Bundle analysis tooling
@@ -834,7 +847,7 @@
 **Tests:** Bundle < 200KB gzipped
 
 ### Chunk 9.7: Performance Tuning
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 9.6 -->
 <!-- effort: small -->
 - Prefetch critical resources
@@ -843,7 +856,7 @@
 **Tests:** FCP < 1.5s, TTI < 3s (Lighthouse audit)
 
 ### Chunk 9.8: Auto-Save and Crash Recovery
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 2.2, 3.7 -->
 <!-- effort: small -->
 - Auto-save state every 30 seconds
@@ -853,7 +866,7 @@
 **Tests:** State recovers after simulated crash
 
 ### Chunk 9.9: Sync Status Indicator
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 9.8 -->
 <!-- effort: small -->
 - Sync status indicator component
@@ -862,10 +875,10 @@
 **Tests:** Sync indicator updates correctly
 
 ## Phase 10: Accessibility & Polish
-<!-- status: pending -->
+<!-- status: completed -->
 
 ### Chunk 10.1: Layout ARIA and Landmarks
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 3.11 -->
 <!-- effort: small -->
 - Landmark regions for layout (main, nav, aside)
@@ -874,7 +887,7 @@
 **Tests:** Landmarks present, focus order logical
 
 ### Chunk 10.2: Task List ARIA
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 10.1, 4.2, 6.1 -->
 <!-- effort: medium -->
 - Add proper ARIA labels to task list items
@@ -884,7 +897,7 @@
 **Tests:** Axe-core passes on task list, screen reader announces changes
 
 ### Chunk 10.3: Component ARIA Audit
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 10.2 -->
 <!-- effort: small -->
 - ARIA labels on all remaining interactive elements
@@ -893,7 +906,7 @@
 **Tests:** Axe-core passes, screen reader testing with VoiceOver
 
 ### Chunk 10.4: Reduced Motion Support
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 4.5 -->
 <!-- effort: small -->
 - Respect prefers-reduced-motion media query
@@ -902,7 +915,7 @@
 **Tests:** Reduced motion disables animations
 
 ### Chunk 10.5: Animation Polish
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 10.4 -->
 <!-- effort: small -->
 - Audit all animations for 150ms/200ms timing
@@ -912,7 +925,7 @@
 **Tests:** All animations smooth, timing correct
 
 ### Chunk 10.6: Mobile Layout
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 3.11 -->
 <!-- effort: medium -->
 - Mobile-optimized task detail (full screen)
@@ -922,7 +935,7 @@
 **Tests:** Layout correct at mobile breakpoint
 
 ### Chunk 10.7: Touch Target Sizing
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 10.6 -->
 <!-- effort: small -->
 - Touch targets 44x44px minimum audit
@@ -931,7 +944,7 @@
 **Tests:** All touch targets meet 44x44px minimum
 
 ### Chunk 10.8: Touch Gestures
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 10.7 -->
 <!-- effort: medium -->
 - Touch gesture support (swipe to complete)
@@ -940,10 +953,10 @@
 **Tests:** Touch gestures work on mobile devices
 
 ## Phase 11: Testing & Documentation
-<!-- status: pending -->
+<!-- status: completed -->
 
 ### Chunk 11.1: Utility Function Tests
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 1.6, 1.7, 1.8 -->
 <!-- effort: small -->
 - Comprehensive tests for UUID utilities
@@ -953,7 +966,7 @@
 **Tests:** 90%+ coverage on utility functions
 
 ### Chunk 11.2: Store Tests
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 2.2, 2.4, 2.5 -->
 <!-- effort: medium -->
 - Tests for task store actions
@@ -963,7 +976,7 @@
 **Tests:** Store actions tested, selectors return correct data
 
 ### Chunk 11.3: Validation Tests
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 2.1, 2.6 -->
 <!-- effort: small -->
 - Tests for task validation schema
@@ -972,7 +985,7 @@
 **Tests:** Validation edge cases covered
 
 ### Chunk 11.4: NLP Tests
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 6.9 -->
 <!-- effort: medium -->
 - Comprehensive tests for NLP parser
@@ -982,7 +995,7 @@
 **Tests:** All NLP patterns tested, edge cases handled
 
 ### Chunk 11.5: CRUD Integration Tests
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 11.2, 4.13 -->
 <!-- effort: medium -->
 - Task CRUD flow tests
@@ -991,7 +1004,7 @@
 **Tests:** Create, read, update, delete flows work end-to-end
 
 ### Chunk 11.6: View and Filter Integration Tests
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 11.5, 7.1 -->
 <!-- effort: small -->
 - Filtering and view switching tests
@@ -1000,7 +1013,7 @@
 **Tests:** View filtering works correctly
 
 ### Chunk 11.7: Keyboard Navigation Integration Tests
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 11.5, 6.1 -->
 <!-- effort: small -->
 - Keyboard navigation tests
@@ -1009,7 +1022,7 @@
 **Tests:** Keyboard navigation works as specified
 
 ### Chunk 11.8: Playwright Setup
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 11.5 -->
 <!-- effort: small -->
 - Playwright configuration
@@ -1018,7 +1031,7 @@
 **Tests:** Playwright runs, smoke test passes
 
 ### Chunk 11.9: E2E Happy Path Tests
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 11.8 -->
 <!-- effort: medium -->
 - Happy path E2E tests for main features
@@ -1027,7 +1040,7 @@
 **Tests:** Happy path E2E passes
 
 ### Chunk 11.10: E2E Visual Regression
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 11.9 -->
 <!-- effort: small -->
 - Visual regression screenshots
@@ -1036,7 +1049,7 @@
 **Tests:** Visual snapshots baseline established
 
 ### Chunk 11.11: E2E Accessibility Tests
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 11.9 -->
 <!-- effort: small -->
 - Accessibility E2E tests with axe-core

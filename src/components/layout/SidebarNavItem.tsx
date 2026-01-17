@@ -1,7 +1,7 @@
 // src/components/layout/SidebarNavItem.tsx
 
 import type { LucideIcon } from 'lucide-react';
-import { Inbox, Sun, Calendar, Clock, Folder, Tag, List, CheckCircle } from 'lucide-react';
+import { Inbox, Sun, Calendar, Clock, Folder, Tag, List, CheckCircle, Search } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { Icon } from '@/components/ui/Icon';
 import { VIEW_META, type ViewIconId } from '@/config/viewRegistry';
@@ -19,6 +19,7 @@ const ICON_MAP: Record<ViewIconId, LucideIcon> = {
   tag: Tag,
   list: List,
   'check-circle': CheckCircle,
+  search: Search,
 };
 
 /**

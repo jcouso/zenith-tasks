@@ -43,6 +43,7 @@ function getEmptyStateVariant(view: ViewType): EmptyStateVariant {
     all: 'all',
     projects: 'projects',
     tags: 'tags',
+    search: 'all', // Search uses 'all' variant as fallback
   };
   return viewToVariant[view];
 }
