@@ -651,7 +651,7 @@
 **Tests:** Shows only completed tasks from last 30 days
 
 ### Chunk 7.4: Upcoming View
-<!-- status: pending -->
+<!-- status: completed -->
 <!-- depends_on: 7.1, 4.4 -->
 <!-- effort: medium -->
 - Upcoming view showing next 7 days
