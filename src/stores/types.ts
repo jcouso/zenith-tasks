@@ -49,6 +49,20 @@ export type ProjectsViewFilter =
   | { type: 'unassigned' };
 
 /**
+ * Tags View filter type.
+ * Uses discriminated union for explicit filter states:
+ * - 'all': Show all tags (grouped view)
+ * - 'selected': Filter by selected tags (intersection/AND logic)
+ * - 'tag': Filter to a specific tag
+ * - 'untagged': Filter to tasks without tags
+ */
+export type TagsViewFilter =
+  | { type: 'all' }
+  | { type: 'selected'; tags: string[] }
+  | { type: 'tag'; key: string }
+  | { type: 'untagged' };
+
+/**
  * View store state shape.
  */
 export interface ViewState {
@@ -64,6 +78,8 @@ export interface ViewState {
   dateRange: DateRange | null;
   /** Filter for Projects View (defaults to showing all projects) */
   projectsViewFilter: ProjectsViewFilter;
+  /** Filter for Tags View (defaults to showing all tags grouped) */
+  tagsViewFilter: TagsViewFilter;
 }
 
 /**
@@ -88,6 +104,12 @@ export interface ViewActions {
   setProjectsViewFilter: (filter: ProjectsViewFilter) => void;
   /** Clear Projects View filter (reset to 'all') */
   clearProjectsViewFilter: () => void;
+  /** Set filter for Tags View */
+  setTagsViewFilter: (filter: TagsViewFilter) => void;
+  /** Toggle a tag in the Tags View selected filter (add if not present, remove if present) */
+  toggleTagInFilter: (canonicalTag: string) => void;
+  /** Clear Tags View filter (reset to 'all') */
+  clearTagsViewFilter: () => void;
   /** Clear all filters but preserve current view */
   clearAllFilters: () => void;
   /** Reset to default state (inbox view, no filters) */

@@ -848,6 +848,7 @@ describe('selectors', () => {
       selectedProject: null,
       dateRange: null,
       projectsViewFilter: { type: 'all' },
+      tagsViewFilter: { type: 'all' },
       ...overrides,
     });
 

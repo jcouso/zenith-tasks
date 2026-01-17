@@ -30,6 +30,7 @@ export function useFilteredTasks(): Task[] {
         selectedProject: state.selectedProject,
         dateRange: state.dateRange,
         projectsViewFilter: state.projectsViewFilter,
+        tagsViewFilter: state.tagsViewFilter,
       })
     )
   );

@@ -15,3 +15,9 @@ export type { SomedayViewProps } from './SomedayView';
 
 export { ProjectsView, default as ProjectsViewDefault } from './ProjectsView';
 export type { ProjectsViewProps } from './ProjectsView';
+
+export { TagsView, default as TagsViewDefault } from './TagsView';
+export type { TagsViewProps } from './TagsView';
+
+export { TagSelectionBar } from './TagSelectionBar';
+export type { TagSelectionBarProps } from './TagSelectionBar';

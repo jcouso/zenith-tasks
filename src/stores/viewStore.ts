@@ -1,12 +1,24 @@
 // src/stores/viewStore.ts
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { ViewStore, ViewState, ViewType, DateRange, ProjectsViewFilter } from './types';
+import type {
+  ViewStore,
+  ViewState,
+  ViewType,
+  DateRange,
+  ProjectsViewFilter,
+  TagsViewFilter,
+} from './types';
 
 /**
  * Default projects view filter (show all projects).
  */
 const DEFAULT_PROJECTS_VIEW_FILTER: ProjectsViewFilter = { type: 'all' };
+
+/**
+ * Default tags view filter (show all tags grouped).
+ */
+const DEFAULT_TAGS_VIEW_FILTER: TagsViewFilter = { type: 'all' };
 
 /**
  * Default state for the view store.
@@ -18,6 +30,7 @@ const DEFAULT_VIEW_STATE: ViewState = {
   selectedProject: null,
   dateRange: null,
   projectsViewFilter: DEFAULT_PROJECTS_VIEW_FILTER,
+  tagsViewFilter: DEFAULT_TAGS_VIEW_FILTER,
 };
 
 /**
@@ -55,12 +68,18 @@ export const useViewStore = create<ViewStore>()(
       // Switch to a different view
       setView: (view: ViewType): void => {
         const currentView = get().currentView;
+        const updates: Partial<ViewState> = { currentView: view };
+
         // Reset projectsViewFilter when switching away from projects view
         if (currentView === 'projects' && view !== 'projects') {
-          set({ currentView: view, projectsViewFilter: DEFAULT_PROJECTS_VIEW_FILTER });
-        } else {
-          set({ currentView: view });
+          updates.projectsViewFilter = DEFAULT_PROJECTS_VIEW_FILTER;
         }
+        // Reset tagsViewFilter when switching away from tags view
+        if (currentView === 'tags' && view !== 'tags') {
+          updates.tagsViewFilter = DEFAULT_TAGS_VIEW_FILTER;
+        }
+
+        set(updates);
       },
 
       // Update search query with debouncing
@@ -131,6 +150,44 @@ export const useViewStore = create<ViewStore>()(
         set({ projectsViewFilter: DEFAULT_PROJECTS_VIEW_FILTER });
       },
 
+      // Set filter for Tags View
+      setTagsViewFilter: (filter: TagsViewFilter): void => {
+        set({ tagsViewFilter: filter });
+      },
+
+      // Toggle a tag in the Tags View selected filter
+      toggleTagInFilter: (canonicalTag: string): void => {
+        const { tagsViewFilter } = get();
+
+        // Get current selected tags (if any)
+        const currentTags = tagsViewFilter.type === 'selected' ? tagsViewFilter.tags : [];
+
+        // Toggle the tag
+        const tagIndex = currentTags.indexOf(canonicalTag);
+        let newTags: string[];
+
+        if (tagIndex >= 0) {
+          // Remove the tag
+          newTags = currentTags.filter((t) => t !== canonicalTag);
+        } else {
+          // Add the tag
+          newTags = [...currentTags, canonicalTag];
+        }
+
+        // Update filter state
+        if (newTags.length === 0) {
+          // No tags selected - return to 'all' (grouped) view
+          set({ tagsViewFilter: DEFAULT_TAGS_VIEW_FILTER });
+        } else {
+          set({ tagsViewFilter: { type: 'selected', tags: newTags } });
+        }
+      },
+
+      // Clear Tags View filter (reset to 'all')
+      clearTagsViewFilter: (): void => {
+        set({ tagsViewFilter: DEFAULT_TAGS_VIEW_FILTER });
+      },
+
       // Clear all filters but preserve current view
       clearAllFilters: (): void => {
         set({
@@ -139,6 +196,7 @@ export const useViewStore = create<ViewStore>()(
           selectedProject: null,
           dateRange: null,
           projectsViewFilter: DEFAULT_PROJECTS_VIEW_FILTER,
+          tagsViewFilter: DEFAULT_TAGS_VIEW_FILTER,
         });
       },
 
@@ -168,6 +226,7 @@ export function getViewState(): ViewState {
     selectedProject: state.selectedProject,
     dateRange: state.dateRange,
     projectsViewFilter: state.projectsViewFilter,
+    tagsViewFilter: state.tagsViewFilter,
   };
 }
 

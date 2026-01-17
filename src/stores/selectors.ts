@@ -528,6 +528,143 @@ export function selectFilteredProjectGroups(
 }
 
 // ============================================================================
+// Tag Group Selectors (for Tags View)
+// ============================================================================
+
+import {
+  extractAllTags,
+  groupTasksByTag,
+  filterTasksByTagsIntersection,
+  countUntaggedTasks,
+  NO_TAGS_KEY,
+  type TagInfo,
+  type TagGroup,
+} from '@/utils/tagUtils';
+import type { TagsViewFilter } from './types';
+
+// Re-export types for convenience
+export { NO_TAGS_KEY };
+export type { TagInfo, TagGroup };
+
+/**
+ * Represents a tag group with full task objects (for rendering).
+ * Similar to ProjectGroup but for tags.
+ */
+export interface TagGroupWithTasks {
+  /** Normalized tag key (lowercase, trimmed, or NO_TAGS_KEY) */
+  tagKey: string;
+  /** Display label for the group header */
+  displayLabel: string;
+  /** Tasks in this group, sorted by order */
+  tasks: Task[];
+  /** Total count of tasks in the group */
+  totalCount: number;
+}
+
+/**
+ * Select all unique tags from tasks with counts.
+ * Returns TagInfo objects sorted alphabetically by canonical form.
+ * Excludes archived tasks.
+ *
+ * @param tasks - All tasks
+ * @returns Array of TagInfo objects with canonical key, display label, and count
+ */
+export function selectAllTags(tasks: Task[]): TagInfo[] {
+  return extractAllTags(tasks);
+}
+
+/**
+ * Select tasks grouped by tag using canonical keys.
+ * Returns an array of TagGroupWithTasks objects sorted alphabetically with "No Tags" last.
+ * Excludes archived tasks.
+ *
+ * Key design decisions:
+ * - Uses canonical tag keys (lowercase, trimmed) for consistent grouping
+ * - Uses NO_TAGS_KEY sentinel for tasks without tags
+ * - Preserves original display label (with proper casing from first occurrence)
+ * - A task appears in each of its tag groups
+ * - Sorts groups alphabetically with "No Tags" last
+ * - Sorts tasks within each group by order field
+ *
+ * @param tasks - All tasks
+ * @returns Array of TagGroupWithTasks objects
+ */
+export function selectTagGroups(tasks: Task[]): TagGroupWithTasks[] {
+  const taskMap = new Map(tasks.map((t) => [t.id, t]));
+  const groups = groupTasksByTag(tasks);
+
+  return groups.map((group) => ({
+    tagKey: group.canonical,
+    displayLabel: group.display,
+    tasks: group.taskIds
+      .map((id) => taskMap.get(id))
+      .filter((t): t is Task => t !== undefined)
+      .sort((a, b) => a.order - b.order),
+    totalCount: group.taskIds.length,
+  }));
+}
+
+/**
+ * Filter tag groups based on the TagsViewFilter.
+ *
+ * @param groups - Array of TagGroupWithTasks objects
+ * @param filter - The current filter state
+ * @param tasks - All tasks (needed for 'selected' filter to compute intersection)
+ * @returns Filtered/transformed array based on filter type
+ */
+export function selectFilteredTagGroups(
+  groups: TagGroupWithTasks[],
+  filter: TagsViewFilter,
+  tasks: Task[]
+): TagGroupWithTasks[] {
+  if (filter.type === 'all') {
+    return groups;
+  }
+
+  if (filter.type === 'untagged') {
+    return groups.filter((g) => g.tagKey === NO_TAGS_KEY);
+  }
+
+  if (filter.type === 'tag') {
+    return groups.filter((g) => g.tagKey === filter.key);
+  }
+
+  // filter.type === 'selected' - intersection filter
+  // Return a single synthetic group containing tasks that match ALL selected tags
+  const filteredTasks = filterTasksByTagsIntersection(tasks, filter.tags);
+
+  if (filteredTasks.length === 0) {
+    return [];
+  }
+
+  // Create synthetic group for filtered results
+  const displayLabel =
+    filter.tags.length === 1
+      ? (filter.tags[0] ?? 'Selected')
+      : `${String(filter.tags.length)} tags selected`;
+
+  return [
+    {
+      tagKey: '__FILTERED__',
+      displayLabel,
+      tasks: filteredTasks,
+      totalCount: filteredTasks.length,
+    },
+  ];
+}
+
+/**
+ * Get count of untagged tasks.
+ * Excludes archived tasks.
+ *
+ * @param tasks - All tasks
+ * @returns Number of tasks without tags
+ */
+export function selectUntaggedCount(tasks: Task[]): number {
+  return countUntaggedTasks(tasks);
+}
+
+// ============================================================================
 // View Selector Configuration
 // ============================================================================
 
